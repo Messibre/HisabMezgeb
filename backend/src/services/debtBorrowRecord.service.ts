@@ -43,6 +43,7 @@ export const createBorrowRecord = async (
   amount: number,
   itemsDescription: string,
   note?: string,
+  id?: string,
 ): Promise<BorrowRecord> => {
   const customer = await prisma.debtCustomer.findUnique({
     where: {
@@ -56,7 +57,12 @@ export const createBorrowRecord = async (
     throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Debt customer not found', [], ERROR_CODES.CUSTOMER_NOT_FOUND);
   }
 
+  // Sent again after a lost reply.
+  const saved = id && (await prisma.debtBorrowRecord.findFirst({ where: { id, accountId, customerId, deletedAt: null } }));
+  if (saved) return toBorrowRecord(saved);
+
   const data: {
+    id?: string;
     customerId: string;
     accountId: string;
     date: Date;
@@ -74,6 +80,7 @@ export const createBorrowRecord = async (
   if (note !== undefined) {
     data.note = note;
   }
+  if (id) data.id = id;
 
   const record = await prisma.debtBorrowRecord.create({ data });
   return toBorrowRecord(record);

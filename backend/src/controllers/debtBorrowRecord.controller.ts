@@ -12,7 +12,7 @@ import {
 export const createBorrowRecordHandler = asyncHandler(async (req: AuthRequest, res: Response) => {
   const accountId = req.accountId!;
   const { id: customerId } = req.params;
-  const { date, amount, itemsDescription, note } = req.body;
+  const { id, date, amount, itemsDescription, note } = req.body;
 
   const record = await createBorrowRecord(
     accountId,
@@ -21,6 +21,7 @@ export const createBorrowRecordHandler = asyncHandler(async (req: AuthRequest, r
     amount,
     itemsDescription,
     note,
+    id,
   );
 
   res

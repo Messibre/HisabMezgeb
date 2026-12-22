@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { newRecordIdSchema } from './recordId.schema.js';
 
 const dateSchema = z.coerce
   .date()
@@ -6,6 +7,7 @@ const dateSchema = z.coerce
 
 export const createDebtCustomerSchema = z.object({
   body: z.object({
+    id: newRecordIdSchema,
     name: z.string().min(1, 'Customer name is required').max(100),
     note: z.string().max(500).optional(),
   }),

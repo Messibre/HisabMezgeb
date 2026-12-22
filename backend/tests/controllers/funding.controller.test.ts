@@ -101,6 +101,7 @@ describe('Funding Controller', () => {
         'salary_injection',
         5000,
         'Monthly salary',
+        undefined,
       );
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(
@@ -128,6 +129,7 @@ describe('Funding Controller', () => {
         expect.any(Date),
         'salary_injection',
         5000,
+        undefined,
         undefined,
       );
     });

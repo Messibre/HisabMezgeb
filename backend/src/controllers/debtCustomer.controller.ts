@@ -26,9 +26,9 @@ export const listCustomersHandler = asyncHandler(async (req: AuthRequest, res: R
 
 export const createCustomerHandler = asyncHandler(async (req: AuthRequest, res: Response) => {
   const accountId = req.accountId!;
-  const { name, note } = req.body;
+  const { id, name, note } = req.body;
 
-  const customer = await createCustomer(accountId, { name, note });
+  const customer = await createCustomer(accountId, { name, note, id });
 
   res
     .status(HTTP_STATUS.CREATED)

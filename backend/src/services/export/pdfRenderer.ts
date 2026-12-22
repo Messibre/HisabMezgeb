@@ -211,7 +211,7 @@ export async function renderDocumentToPdf(model: DocumentModel): Promise<Buffer>
         const oldBottom = doc.page.margins.bottom;
         doc.page.margins.bottom = 0;
         doc.font('Ethiopic').fontSize(8).fillColor('#9CA3AF').text(
-          `Hisab Mezgeb — Page ${i + 1} of ${range.count}`,
+          `Hisab Mezgeb — ${i + 1} / ${range.count}`,
           margin,
           doc.page.height - 24,
           { align: 'center', width: contentWidth, lineBreak: false },

@@ -44,6 +44,7 @@ export const createPayment = async (
   date: Date,
   amount: number,
   note?: string,
+  id?: string,
 ): Promise<{ payment: PaymentRecord; newBalance: number }> => {
   // The balance check and the insert run in one transaction with the customer row
   // locked, so two overlapping payments can never overpay the balance.
@@ -63,12 +64,18 @@ export const createPayment = async (
     await lockCustomer(tx, customerId);
 
     const currentBalance = await calculateCustomerBalance(customerId, tx);
+
+    // Sent again after a lost reply: before the balance check, which it already passed.
+    const saved = id && (await tx.debtPayment.findFirst({ where: { id, accountId, customerId, deletedAt: null } }));
+    if (saved) return { payment: toPaymentRecord(saved), newBalance: currentBalance };
+
     if (new Prisma.Decimal(amount).greaterThan(currentBalance)) {
       throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Payment cannot exceed the amount owed', [], ERROR_CODES.PAYMENT_EXCEEDS_BALANCE);
     }
 
     // Never touches income – FR-23
     const data: {
+      id?: string;
       customerId: string;
       accountId: string;
       date: Date;
@@ -84,6 +91,7 @@ export const createPayment = async (
     if (note !== undefined) {
       data.note = note;
     }
+    if (id) data.id = id;
 
     const payment = await tx.debtPayment.create({ data });
 

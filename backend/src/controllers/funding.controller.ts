@@ -24,9 +24,9 @@ export const listFundingHandler = asyncHandler(async (req: AuthRequest, res: Res
 
 export const createFundingHandler = asyncHandler(async (req: AuthRequest, res: Response) => {
   const accountId = req.accountId!;
-  const { date, type, amount, note } = req.body;
+  const { id, date, type, amount, note } = req.body;
 
-  const entry = await createFunding(accountId, new Date(date), type, amount, note);
+  const entry = await createFunding(accountId, new Date(date), type, amount, note, id);
 
   res
     .status(HTTP_STATUS.CREATED)

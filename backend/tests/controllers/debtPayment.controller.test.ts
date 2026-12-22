@@ -66,6 +66,7 @@ describe('DebtPayment Controller', () => {
         expect.any(Date),
         500,
         'Payment received',
+        undefined,
       );
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(
@@ -93,6 +94,7 @@ describe('DebtPayment Controller', () => {
         'cust-456',
         expect.any(Date),
         500,
+        undefined,
         undefined,
       );
     });
