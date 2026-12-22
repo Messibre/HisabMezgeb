@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import EntriesPage from '@/pages/entries/EntriesPage';
 import api from '@/lib/axios';
-import { todayLocal } from '@/lib/date';
+import { addDays, todayLocal } from '@/lib/date';
 
 vi.mock('@/lib/axios', () => ({
   default: {
@@ -43,6 +43,7 @@ function renderEntriesPage(initialEntries = ['/entries']) {
 describe('EntriesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
 
     // Default mock responses
     mockApi.get.mockImplementation((url: string) => {
@@ -90,7 +91,7 @@ describe('EntriesPage', () => {
     const amountInput = screen.getByLabelText(/^Amount/i);
     fireEvent.change(amountInput, { target: { value: '1500' } });
 
-    const noteInput = screen.getByPlaceholderText(/Add a note/i);
+    const noteInput = screen.getByPlaceholderText(/market day/i);
     fireEvent.change(noteInput, { target: { value: 'Daily sales' } });
 
     const saveBtn = screen.getByRole('button', { name: /Save Entry/i });
@@ -125,10 +126,13 @@ describe('EntriesPage', () => {
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
-      expect(mockApi.post).toHaveBeenCalledWith('/expenses', expect.objectContaining({
-        amount: 0,
-        categoryId: 'cat-1',
-      }));
+      expect(mockApi.post).toHaveBeenCalledWith(
+        '/expenses',
+        expect.objectContaining({
+          amount: 0,
+          categoryId: 'cat-1',
+        })
+      );
     });
   });
 
@@ -186,15 +190,15 @@ describe('EntriesPage', () => {
     renderEntriesPage(['/entries?type=income']);
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/Already recorded for/i);
+      expect(screen.getByRole('status')).toHaveTextContent(/Recorded for/i);
     });
 
-    const editItBtn = screen.getByRole('button', { name: /Edit it/i });
+    const editItBtn = screen.getByRole('button', { name: /Edit what is recorded/i });
     fireEvent.click(editItBtn);
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Update Entry/i })).toBeInTheDocument();
-      expect(screen.getByLabelText(/^Amount/i)).toHaveValue('2500');
+      expect(screen.getByLabelText(/^Amount/i)).toHaveValue('2,500');
     });
   });
 
@@ -212,7 +216,7 @@ describe('EntriesPage', () => {
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/Already recorded for/i);
+      expect(screen.getByRole('status')).toHaveTextContent(/Recorded for/i);
     });
   });
 
@@ -221,9 +225,7 @@ describe('EntriesPage', () => {
     mockApi.get.mockImplementation((url: string) => {
       if (url.startsWith('/income')) {
         return Promise.resolve({
-          data: [
-            { id: 'inc-1', date: today, amount: 500, note: 'Tea sales' },
-          ],
+          data: [{ id: 'inc-1', date: today, amount: 500, note: 'Tea sales' }],
         });
       }
       return Promise.resolve({ data: [] });
@@ -231,14 +233,127 @@ describe('EntriesPage', () => {
 
     renderEntriesPage(['/entries?type=income']);
 
-    await waitFor(() => {
-      expect(screen.getByText('Tea sales')).toBeInTheDocument();
-    });
-
-    const card = screen.getByText('Tea sales').closest('button');
+    // The page also shows the note in the "already recorded" notice, so look for the row.
+    const card = await screen.findByRole('button', { name: /Tea sales/ });
     expect(card).toBeInTheDocument();
     expect(card).toHaveTextContent(/Today|Yesterday/i);
     // Verify no ISO timestamp or 12:00:00 format
     expect(screen.queryByText(/\d{2}:\d{2}:\d{2}/)).not.toBeInTheDocument();
+  });
+
+  it('?date= chooses the day and ?edit= opens that saved entry', async () => {
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.startsWith('/income')
+          ? [{ id: 'inc-9', date: '2026-10-20', amount: 700, note: null }]
+          : [],
+      })
+    );
+    renderEntriesPage(['/entries?type=income&date=2026-10-20&edit=inc-9']);
+
+    expect(await screen.findByRole('button', { name: /Update Entry/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Amount/i)).toHaveValue('700');
+  });
+
+  it('yesterday is one tap and is what gets sent', async () => {
+    mockApi.post.mockResolvedValueOnce({ data: { id: 'inc-2', date: '2026-01-01', amount: 90 } });
+    renderEntriesPage(['/entries?type=income']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Yesterday' }));
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '90' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Entry/i }));
+
+    await waitFor(() =>
+      expect(mockApi.post).toHaveBeenCalledWith(
+        '/income',
+        expect.objectContaining({ date: addDays(todayLocal(), -1) })
+      )
+    );
+  });
+
+  it('extra money is never saved under a kind he did not choose', async () => {
+    renderEntriesPage(['/entries?type=funding']);
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '90' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Entry/i }));
+
+    expect(await screen.findByText(/select a funding type/i)).toBeInTheDocument();
+    expect(mockApi.post).not.toHaveBeenCalled();
+  });
+
+  it('adds a second purchase of the same kind to the entry of that day', async () => {
+    const day = todayLocal();
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.includes('/expense-categories')
+          ? [{ id: 'cat-2', name: 'Rent', group: 'business', isActive: true }]
+          : [
+              {
+                id: 'e1',
+                date: day,
+                categoryId: 'cat-2',
+                categoryName: 'Rent',
+                amount: 2450,
+                note: null,
+              },
+            ],
+      })
+    );
+    // The first reply gets lost: trying again must send the same total, not add once more.
+    mockApi.patch.mockRejectedValueOnce({ code: 'ERR_NETWORK', message: 'Network Error' });
+    mockApi.patch.mockResolvedValue({ data: {} });
+    renderEntriesPage(['/entries?type=expense']);
+
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '850.5' } });
+    fireEvent.click(await screen.findByRole('radio', { name: 'Rent' }));
+    expect(await screen.findByText(/total becomes ETB 3,300.50/)).toBeInTheDocument();
+    for (let tap = 1; tap <= 2; tap++) {
+      const add = await screen.findByRole('button', { name: 'Add it' });
+      fireEvent.click(add);
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(tap));
+    }
+    for (const [url, body] of mockApi.patch.mock.calls) {
+      expect(url).toBe('/expenses/e1');
+      expect(body).toEqual({ amount: 3300.5 });
+    }
+    expect(mockApi.post).not.toHaveBeenCalled();
+  });
+
+  it('brings typed text back with its day, says so, and can start fresh', async () => {
+    const first = renderEntriesPage(['/entries?type=expense']);
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '777' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Yesterday' }));
+    expect(screen.queryByText(/typed this before/)).not.toBeInTheDocument();
+    first.unmount();
+
+    renderEntriesPage(['/entries?type=expense']);
+    expect(await screen.findByText(/typed this before/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Amount/i)).toHaveValue('777');
+    expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start fresh' }));
+    expect(screen.getByLabelText(/^Amount/i)).toHaveValue('');
+    expect(screen.getByRole('radio', { name: 'Today' })).toBeChecked();
+  });
+
+  it('clearing a note is really saved, and deleting names the amount first', async () => {
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.startsWith('/income')
+          ? [{ id: 'inc-9', date: '2026-10-20', amount: 700, note: 'Holiday' }]
+          : [],
+      })
+    );
+    mockApi.patch.mockResolvedValueOnce({ data: {} });
+    renderEntriesPage(['/entries?type=income&date=2026-10-20&edit=inc-9']);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Delete/i }));
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(/700/);
+    expect(mockApi.delete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    fireEvent.change(screen.getByLabelText(/^Note/i), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /Update Entry/i }));
+    await waitFor(() =>
+      expect(mockApi.patch).toHaveBeenCalledWith('/income/inc-9', { amount: 700, note: '' })
+    );
   });
 });

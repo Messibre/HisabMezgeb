@@ -67,8 +67,14 @@ export const createFunding = async (
   type: FundingType,
   amount: number,
   note?: string,
+  id?: string,
 ): Promise<FundingEntry> => {
+  // Sent again after a lost reply.
+  const saved = id && (await prisma.fundingEntry.findFirst({ where: { id, accountId, deletedAt: null } }));
+  if (saved) return toFundingEntry(saved);
+
   const data: {
+    id?: string;
     accountId: string;
     date: Date;
     type: FundingType;
@@ -84,6 +90,7 @@ export const createFunding = async (
   if (note !== undefined) {
     data.note = note;
   }
+  if (id) data.id = id;
 
   const entry = await prisma.fundingEntry.create({ data });
   return toFundingEntry(entry);

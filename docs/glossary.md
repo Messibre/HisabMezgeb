@@ -10,6 +10,8 @@ Every screen, export and message uses the term in this table. If a new string ne
 | Funding out (returned) | የተመለሰ ተጨማሪ ገንዘብ | ዝተመልሰ ተወሳኺ ገንዘብ | Reports | needs Meseret |
 | Custom range | የተወሰነ ጊዜ | ዝተወሰነ ግዜ | Reports period chip, Entries period menu | needs Meseret |
 | Total | ጠቅላላ | ጠቕላላ | Reports cards | OK |
+| Customer debt (what one person took and has not paid) | ዕዳ | ዕዳ | Debts, save messages (`save.kinds.borrow`) | needs Meseret |
+| Customer payment | ክፍያ | ክፍሊት | Debts, save messages | needs Meseret |
 | Income | ገቢ | ኣታዊ | everywhere | OK |
 | Expense | ወጪ | ወጻኢ | everywhere | OK |
 
@@ -21,5 +23,7 @@ Money signs (enforced in `MoneyText`, `src/lib/money.ts`):
 | Shop expense, funding out | − | red |
 | Personal / family draw | none | neutral |
 | Owed to you | none | neutral |
+| A customer's debt record | none | neutral |
+| A customer's payment | none (it is not income) | plain text colour |
 | Zero | none ("0", never "-0" or "+0") | — |
 | Unknown (loading failed) | "—" | — |

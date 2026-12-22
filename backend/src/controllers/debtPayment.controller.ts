@@ -12,9 +12,16 @@ import {
 export const createPaymentHandler = asyncHandler(async (req: AuthRequest, res: Response) => {
   const accountId = req.accountId!;
   const { id: customerId } = req.params;
-  const { date, amount, note } = req.body;
+  const { id, date, amount, note } = req.body;
 
-  const result = await createPayment(accountId, customerId as string, new Date(date), amount, note);
+  const result = await createPayment(
+    accountId,
+    customerId as string,
+    new Date(date),
+    amount,
+    note,
+    id,
+  );
 
   res
     .status(HTTP_STATUS.CREATED)

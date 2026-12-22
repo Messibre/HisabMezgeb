@@ -18,6 +18,7 @@ export type CustomerHistoryItem = {
   date: Date;
   amount: number;
   itemsDescription: string | null;
+  note: string | null;
 };
 
 export type CustomerDetail = {
@@ -120,9 +121,24 @@ export const createCustomer = async (
   data: {
     name: string;
     note?: string;
+    id?: string;
   },
 ): Promise<CustomerWithBalance> => {
+  // Sent again after a lost reply.
+  const saved = data.id && (await prisma.debtCustomer.findFirst({ where: { id: data.id, accountId, deletedAt: null } }));
+  if (saved) {
+    return {
+      id: saved.id,
+      name: saved.name,
+      note: saved.note,
+      balance: await calculateCustomerBalance(saved.id),
+      createdAt: saved.createdAt,
+      updatedAt: saved.updatedAt,
+    };
+  }
+
   const createData: {
+    id?: string;
     accountId: string;
     name: string;
     note?: string | null;
@@ -134,6 +150,7 @@ export const createCustomer = async (
   if (data.note !== undefined) {
     createData.note = data.note;
   }
+  if (data.id) createData.id = data.id;
 
   const customer = await prisma.debtCustomer.create({
     data: createData,
@@ -196,6 +213,7 @@ export const getCustomerWithHistory = async (
         date: payment.date,
         amount: payment.amount.toNumber(),
         itemsDescription: null,
+        note: payment.note,
       });
       j++;
     } else {
@@ -205,6 +223,7 @@ export const getCustomerWithHistory = async (
         date: borrow.date,
         amount: borrow.amount.toNumber(),
         itemsDescription: borrow.itemsDescription,
+        note: borrow.note,
       });
       i++;
     }

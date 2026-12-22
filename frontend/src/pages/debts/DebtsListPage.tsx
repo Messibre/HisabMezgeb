@@ -1,279 +1,196 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, X, Plus, Users, UserPlus } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import AppHeader from '@/components/common/AppHeader';
-import MoneyText from '@/components/common/MoneyText';
-import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { useSubmitGuard } from '@/hooks/useSubmitGuard';
-import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
-import { toUserError } from '@/lib/errors';
-import SkeletonRow from '@/components/common/SkeletonRow';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
-import BottomSheet from '@/components/common/BottomSheet';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
-import { useDebtCustomers, useCreateDebtCustomer } from '@/hooks/useDebtCustomers';
+import { LedgerList } from '@/components/common/LedgerList';
+import SkeletonRow from '@/components/common/SkeletonRow';
+import TextInput from '@/components/common/TextInput';
+import { Button } from '@/components/ui/button';
+import { buildDebtCustomerDetailPath } from '@/constants';
+import { useDebtCustomers } from '@/hooks/useDebtCustomers';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useReportSummary } from '@/hooks/useReportSummary';
 import { todayLocal } from '@/lib/date';
-import { buildDebtCustomerDetailPath } from '@/constants';
-import { CustomerCard } from './components/CustomerCard';
-import type { DebtCustomer } from '@/types/api';
-import { useDocumentMeta } from '@/hooks/useDocumentMeta';
+import { toUserError } from '@/lib/errors';
+import { AddBorrowSheet } from './components/AddBorrowSheet';
+import { CustomerRow } from './components/CustomerRow';
+import { FittedMoney } from './components/FittedMoney';
+import { byDebt, findCustomers } from './debts';
 
+/** URL: ?q= keeps the search, so going back from a customer returns to the same result. */
 export default function DebtsListPage() {
   const { t } = useTranslation();
   useDocumentMeta({ titleKey: 'pages.debts', noindex: true });
   const navigate = useNavigate();
+  const { customerId: openCustomerId } = useParams<{ customerId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  // Search input state synchronized with ?q=
-  const initialQuery = searchParams.get('q') || '';
-  const [searchValue, setSearchValue] = useState(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
-
-  // Debounce search input by 300ms
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchValue);
-      if (searchValue.trim()) {
-        setSearchParams({ q: searchValue.trim() }, { replace: true });
-      } else {
-        setSearchParams({}, { replace: true });
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchValue, setSearchParams]);
+  const [searchText, setSearchText] = useState(searchParams.get('q') ?? '');
+  /** null while closed; otherwise the name to start with. */
+  const [newDebtFor, setNewDebtFor] = useState<string | null>(null);
 
   const today = todayLocal();
-  const { data: reportData } = useReportSummary(today, today);
-  // Unknown (loading or failed) stays null and renders a dash, never 0.
-  const totalOwed = reportData?.totalOwedByCustomers ?? null;
+  const { data: summary } = useReportSummary(today, today);
+  const { data: customers, isError, error, fetchStatus, refetch } = useDebtCustomers();
 
-  const {
-    data: customers = [],
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useDebtCustomers(debouncedQuery.trim() || undefined);
+  const query = searchText.trim();
+  const shown = useMemo(() => {
+    const all = customers ?? [];
+    return (query ? findCustomers(all, query) : [...all]).sort(byDebt);
+  }, [customers, query]);
+  const hasNobody = customers?.length === 0;
 
-  // Sort: highest balance first, then name; settled (balance === 0) at bottom
-  const sortedCustomers = useMemo(() => {
-    return [...customers].sort((a: DebtCustomer, b: DebtCustomer) => {
-      const aSettled = a.balance <= 0;
-      const bSettled = b.balance <= 0;
+  const search = (text: string) => {
+    setSearchText(text);
+    setSearchParams(
+      (prev) => {
+        if (text.trim()) prev.set('q', text.trim());
+        else prev.delete('q');
+        return prev;
+      },
+      { replace: true, preventScrollReset: true }
+    );
+  };
 
-      if (aSettled && !bSettled) return 1;
-      if (!aSettled && bSettled) return -1;
-
-      if (!aSettled && !bSettled) {
-        if (b.balance !== a.balance) {
-          return b.balance - a.balance;
-        }
+  const list = () => {
+    if (!customers) {
+      if (isError) {
+        return (
+          <ErrorState message={t(toUserError(error).messageKey)} onRetry={() => void refetch()} />
+        );
       }
-
-      return a.name.localeCompare(b.name);
-    });
-  }, [customers]);
-
-  const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newNote, setNewNote] = useState('');
-  const [nameError, setNameError] = useState('');
-
-  const createCustomer = useCreateDebtCustomer();
-  const isOnline = useOnlineStatus();
-  const { run: runGuarded, busy: isSubmitting } = useSubmitGuard();
-  const showSaved = useSaveFeedbackStore((st) => st.showSaved);
-  const showFailed = useSaveFeedbackStore((st) => st.showFailed);
-
-  const handleOpenNewCustomer = (prefilledName = '') => {
-    setNewName(prefilledName);
-    setNewNote('');
-    setNameError('');
-    setIsNewCustomerOpen(true);
-  };
-
-  const handleCreateCustomer = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isOnline) return;
-    void runGuarded(submitCustomer);
-  };
-
-  const submitCustomer = async () => {
-    const trimmedName = newName.trim();
-    if (!trimmedName) {
-      setNameError(t('debts.nameRequired', 'Customer name is required'));
-      return;
+      // Without internet the request waits. Saying "no debts yet" here would be a lie.
+      if (fetchStatus === 'paused') return <ErrorState message={t('errors.offline.message')} />;
+      return (
+        <div className="space-y-2">
+          <SkeletonRow />
+          <SkeletonRow />
+          <SkeletonRow />
+        </div>
+      );
     }
-    if (trimmedName.length > 100) {
-      setNameError(t('debts.nameTooLong', 'Name must be 100 characters or less'));
-      return;
+    if (hasNobody) {
+      return (
+        <EmptyState
+          title={t('debts.noCustomers')}
+          description={t('debts.noCustomersHint')}
+          actionLabel={t('debts.addBorrow')}
+          onAction={() => setNewDebtFor('')}
+        />
+      );
     }
-
-    try {
-      const created = await createCustomer.mutateAsync({
-        name: trimmedName,
-        note: newNote.trim() || undefined,
-      });
-
-      showSaved({ kind: 'customer', name: trimmedName, recordId: created.id });
-      setIsNewCustomerOpen(false);
-      navigate(buildDebtCustomerDetailPath(created.id));
-    } catch (err) {
-      showFailed({ kind: 'customer', message: t(toUserError(err).messageKey) });
+    if (shown.length === 0) {
+      return (
+        <EmptyState
+          title={t('debts.noCustomerFound', { text: query })}
+          actionLabel={t('debts.addCustomerNamed', { text: query })}
+          onAction={() => setNewDebtFor(query)}
+        />
+      );
     }
+    return (
+      <LedgerList>
+        {shown.map((customer) => (
+          <CustomerRow
+            key={customer.id}
+            customer={customer}
+            isSelected={customer.id === openCustomerId}
+          />
+        ))}
+      </LedgerList>
+    );
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
-      <AppHeader title={t('pages.debts', 'Debts')} />
+    <>
+      <AppHeader title={t('pages.debts')} headingTag={openCustomerId ? 'h2' : 'h1'} />
 
-      <div className="mx-auto max-w-md sm:max-w-2xl lg:max-w-[1100px] px-4 py-3 space-y-4">
-        <div role="search" className="relative">
-          <div className="relative flex items-center">
-            <Search className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
-            <input
-              type="text"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              placeholder={t('debts.searchPlaceholder', 'Search customer by name')}
-              className="w-full h-11 pl-10 pr-10 rounded-full border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
-            />
-            {searchValue && (
-              <button
+      <div className="mx-auto max-w-xl space-y-6 px-4 pt-2 lg:max-w-none lg:px-8">
+        {!hasNobody && (
+          <>
+            <div className="space-y-4">
+              <div className="@container rounded-xl border border-border bg-card p-5">
+                <p className="text-sm font-medium text-muted-foreground">{t('money.owedToYou')}</p>
+                <FittedMoney amount={summary?.totalOwedByCustomers ?? null} size="page" />
+              </div>
+              <Button
                 type="button"
-                onClick={() => setSearchValue('')}
-                className="absolute right-3 p-1 rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                aria-label={t('debts.clearSearch', 'Clear search')}
+                size="lg"
+                // With a customer open beside the list (PC), the main action is over there.
+                variant={openCustomerId ? 'outline' : 'default'}
+                className="w-full"
+                onClick={() => setNewDebtFor('')}
               >
-                <X className="w-4 h-4" />
-              </button>
+                <Plus aria-hidden="true" />
+                {t('debts.addBorrow')}
+              </Button>
+            </div>
+
+            <div role="search">
+              <FormField htmlFor="customer-search" label={t('debts.searchLabel')}>
+                <TextInput
+                  id="customer-search"
+                  type="text"
+                  inputMode="search"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  value={searchText}
+                  onChange={(e) => search(e.target.value)}
+                  placeholder={t('debts.searchPlaceholder')}
+                  leadingIcon={<Search className="h-5 w-5" aria-hidden="true" />}
+                  trailingElement={
+                    searchText && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('debts.clearSearch')}
+                        onClick={() => {
+                          search('');
+                          document.getElementById('customer-search')?.focus();
+                        }}
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    )
+                  }
+                />
+              </FormField>
+            </div>
+          </>
+        )}
+
+        <section aria-labelledby="customers-title" className="space-y-3">
+          <div
+            className={
+              hasNobody
+                ? 'sr-only'
+                : 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
+            }
+          >
+            <h2 id="customers-title" className="text-lg font-bold text-foreground">
+              {t('debts.customers')}
+            </h2>
+            {shown.length > 1 && (
+              <p className="text-sm text-muted-foreground">{t('debts.orderHint')}</p>
             )}
           </div>
-        </div>
-
-        <div className="bg-card border border-border/40 rounded-2xl p-5 text-center shadow-[0px_2px_12px_rgba(0,0,0,0.04)]">
-          <span className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-            {t('money.owedToYou', 'Owed to you')}
-          </span>
-          <MoneyText amount={totalOwed} tone="owed" size="xl" />
-        </div>
-
-        <div className="space-y-2.5">
-          {isLoading ? (
-            <div className="space-y-2">
-              <SkeletonRow />
-              <SkeletonRow />
-              <SkeletonRow />
-            </div>
-          ) : isError ? (
-            <ErrorState
-              message={t(toUserError(error).messageKey)}
-              onRetry={() => refetch()}
-            />
-          ) : sortedCustomers.length === 0 ? (
-            debouncedQuery.trim() ? (
-              <div className="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-card/60 border border-border/30">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground mb-3">
-                  <Search className="w-6 h-6" />
-                </div>
-                <h3 className="text-sm font-semibold text-foreground mb-3">
-                  {t('debts.noCustomerFound', {
-                    text: debouncedQuery.trim(),
-                    defaultValue: `No customer found for “${debouncedQuery.trim()}”`,
-                  })}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => handleOpenNewCustomer(debouncedQuery.trim())}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span>
-                    {t('debts.addCustomerNamed', {
-                      text: debouncedQuery.trim(),
-                      defaultValue: `Add “${debouncedQuery.trim()}”`,
-                    })}
-                  </span>
-                </button>
-              </div>
-            ) : (
-              <EmptyState
-                icon={<Users className="w-8 h-8" />}
-                title={t('debts.noCustomers', 'No customers yet. Tap + to add one.')}
-              />
-            )
-          ) : (
-            sortedCustomers.map((customer) => (
-              <CustomerCard key={customer.id} customer={customer} />
-            ))
-          )}
-        </div>
+          {list()}
+        </section>
       </div>
 
-      <button
-        type="button"
-        onClick={() => handleOpenNewCustomer('')}
-        aria-label={t('debts.addCustomerAria', 'Add customer')}
-        className="fixed bottom-20 right-4 z-40 lg:bottom-8 lg:right-8 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Plus className="w-6 h-6" aria-hidden="true" />
-      </button>
-
-      <BottomSheet
-        open={isNewCustomerOpen}
-        onOpenChange={setIsNewCustomerOpen}
-        title={t('debts.newCustomer', 'New Customer')}
-      >
-        <form onSubmit={handleCreateCustomer} className="space-y-4 pt-1">
-          <FormField
-            label={t('debts.customerName', 'Customer Name')}
-            id="new-customer-name"
-            error={nameError}
-          >
-            <PillInput
-              id="new-customer-name"
-              value={newName}
-              onChange={(e) => {
-                setNewName(e.target.value);
-                setNameError('');
-              }}
-              placeholder={t('debts.namePlaceholder', 'Enter customer name')}
-            />
-          </FormField>
-
-          <FormField
-            label={t('debts.noteLabel', 'Note')}
-            id="new-customer-note"
-            optional
-          >
-            <PillInput
-              id="new-customer-note"
-              value={newNote}
-              onChange={(e) => setNewNote(e.target.value)}
-              placeholder={t('debts.notePlaceholder', 'e.g. phone or place (optional)')}
-            />
-          </FormField>
-
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={createCustomer.isPending || isSubmitting || !isOnline}
-              aria-describedby={!isOnline ? 'customer-offline-notice' : undefined}
-              className="w-full h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
-            >
-              {createCustomer.isPending || isSubmitting
-                ? t('common.loading', 'Loading...')
-                : t('debts.saveCustomer', 'Save Customer')}
-            </button>
-            {!isOnline && <OfflineSaveNotice id="customer-offline-notice" />}
-          </div>
-        </form>
-      </BottomSheet>
-    </div>
+      <AddBorrowSheet
+        open={newDebtFor !== null}
+        onOpenChange={(open) => !open && setNewDebtFor(null)}
+        initialName={newDebtFor ?? ''}
+        onSaved={(customerId) => navigate(buildDebtCustomerDetailPath(customerId))}
+        onEditRecord={(customerId, recordId) =>
+          navigate(`${buildDebtCustomerDetailPath(customerId)}?edit=${recordId}`)
+        }
+      />
+    </>
   );
 }

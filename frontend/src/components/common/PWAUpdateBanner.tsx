@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { usePWAUpdate } from '@/hooks/usePWAUpdate';
+import { Button } from '@/components/ui/button';
 
 /**
  * Small banner shown when a new service worker version is waiting.
@@ -16,38 +17,20 @@ export function PWAUpdateBanner() {
   return (
     <div
       role="alert"
-      className="fixed bottom-16 left-4 right-4 z-50 mx-auto max-w-md rounded-lg border border-border bg-card p-3 shadow-lg"
+      className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-height)+0.75rem)] z-40 mx-auto flex max-w-md flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-border bg-card py-2 pl-4 pr-2 shadow-floating lg:bottom-6"
     >
-      {offlineReady && (
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-foreground">
-            {t('pwa.offlineReady', 'Ready to work offline')}
-          </p>
-          <button
-            type="button"
-            onClick={dismissOfflineReady}
-            className="shrink-0 rounded-md bg-muted px-3 py-1.5 text-xs font-medium text-foreground"
-          >
-            {t('pwa.dismiss', 'OK')}
-          </button>
-        </div>
-      )}
-
-      {updateReady && (
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-foreground">
-            {t('pwa.updateAvailable', 'New version available')}
-          </p>
-          <button
-            type="button"
-            onClick={applyUpdate}
-            className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground"
-          >
-            {t('pwa.update', 'Update')}
-          </button>
-        </div>
+      <p className="min-w-0 flex-1 basis-40 text-sm font-medium text-foreground">
+        {updateReady ? t('pwa.updateAvailable') : t('pwa.offlineReady')}
+      </p>
+      {updateReady ? (
+        <Button type="button" onClick={applyUpdate}>
+          {t('pwa.update')}
+        </Button>
+      ) : (
+        <Button variant="secondary" type="button" onClick={dismissOfflineReady}>
+          {t('pwa.dismiss')}
+        </Button>
       )}
     </div>
   );
 }
-

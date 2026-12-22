@@ -41,8 +41,8 @@ describe('language choice', () => {
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
   });
 
-  it('index.html sets lang before first paint with the same rules', () => {
-    const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+  it('app.html sets lang before first paint with the same rules', () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '../app.html'), 'utf8');
     expect(html).toMatch(/<html lang="am">/);
     expect(html).toContain("localStorage.getItem('hisabMezgebLanguage')");
     expect(html).toMatch(/base === 'ti' \|\| base === 'am'/);

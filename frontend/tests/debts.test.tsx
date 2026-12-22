@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import DebtsListPage from '@/pages/debts/DebtsListPage';
@@ -29,12 +29,17 @@ function renderDebtsListPage(initialEntries = ['/debts']) {
       <MemoryRouter initialEntries={initialEntries}>
         <Routes>
           <Route path="/debts" element={<DebtsListPage />} />
-          <Route path="/debts/:customerId" element={<div data-testid="customer-detail-page">Customer Detail</div>} />
+          <Route
+            path="/debts/:customerId"
+            element={<div data-testid="customer-detail-page">Customer Detail</div>}
+          />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
   );
 }
+
+const names = () => screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent);
 
 describe('DebtsListPage', () => {
   beforeEach(() => {
@@ -74,7 +79,7 @@ describe('DebtsListPage', () => {
       expect(screen.getByText('4,850')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText(/Search customer by name/i);
+    const searchInput = screen.getByLabelText('Find a customer');
     fireEvent.change(searchInput, { target: { value: 'Sara' } });
 
     // Total owed remains 4,850
@@ -88,93 +93,171 @@ describe('DebtsListPage', () => {
       expect(screen.getByText('አበበ')).toBeInTheDocument();
     });
 
-    const customerNames = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     // Order: አበበ (1200), Sara (850), Bethel (600), Dawit (0 - settled at bottom)
-    expect(customerNames).toEqual(['አበበ', 'Sara', 'Bethel', 'Dawit']);
-    expect(screen.getByText(/Settled/i)).toBeInTheDocument();
+    expect(names()).toEqual(['አበበ', 'Sara', 'Bethel', 'Dawit']);
+    // Paid-off customers say so in words, not only by colour.
+    expect(
+      within(screen.getByRole('link', { name: /Dawit/ })).getByText('Paid')
+    ).toBeInTheDocument();
   });
 
-  it('extracts Ge’ez avatar initial for አበበ and Latin initial for Sara', async () => {
+  it('shows who, the note and the balance in one row that opens the customer', async () => {
     renderDebtsListPage(['/debts']);
 
-    await waitFor(() => {
-      expect(screen.getByText('አበበ')).toBeInTheDocument();
-    });
-
-    // Avatar for አበበ should be "አ"
-    expect(screen.getByText('አ')).toBeInTheDocument();
-    // Avatar for Sara should be "S"
-    expect(screen.getByText('S')).toBeInTheDocument();
+    const row = await screen.findByRole('link', { name: /Sara/ });
+    expect(row).toHaveAttribute('href', '/debts/c1');
+    expect(row).toHaveTextContent('Shop 4');
+    expect(row).toHaveTextContent('850');
   });
 
-  it('debounces search input and requests search query', async () => {
+  it('searches while typing, by name or note, without asking the server again', async () => {
     renderDebtsListPage(['/debts']);
+    await screen.findByText('Sara');
+    const requests = mockApi.get.mock.calls.length;
 
-    const searchInput = screen.getByPlaceholderText(/Search customer by name/i);
-    fireEvent.change(searchInput, { target: { value: 'Sara' } });
+    const searchInput = screen.getByLabelText('Find a customer');
+    fireEvent.change(searchInput, { target: { value: 'sar' } });
+    expect(names()).toEqual(['Sara']);
 
-    await waitFor(
-      () => {
-        expect(mockApi.get).toHaveBeenCalledWith('/debt-customers?search=Sara');
-      },
-      { timeout: 1000 }
-    );
+    fireEvent.change(searchInput, { target: { value: 'shop 4' } });
+    expect(names()).toEqual(['Sara']);
+
+    // The same sound typed with the other letter (ዐ for አ) finds the same person.
+    fireEvent.change(searchInput, { target: { value: 'ዐበበ' } });
+    expect(names()).toEqual(['አበበ']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(names()).toHaveLength(4);
+    expect(mockApi.get.mock.calls.length).toBe(requests);
   });
 
-  it('shows search-empty state with add shortcut button', async () => {
-    mockApi.get.mockImplementation((url: string) => {
-      if (url.startsWith('/reports/summary')) {
-        return Promise.resolve({
-          data: { totalOwedByCustomers: 4850 },
-        });
-      }
-      if (url.includes('search=Unknown')) {
-        return Promise.resolve({ data: [] });
-      }
-      return Promise.resolve({ data: [] });
-    });
-
+  it('offers to record a debt for a name that was not found', async () => {
     renderDebtsListPage(['/debts?q=Unknown']);
 
-    await waitFor(() => {
-      expect(screen.getByText(/No customer found for “Unknown”/i)).toBeInTheDocument();
-    });
+    await screen.findByText(/No customer found for “Unknown”/i);
+    fireEvent.click(screen.getByRole('button', { name: /Record a debt for “Unknown”/i }));
 
-    const addShortcutBtn = screen.getByRole('button', { name: /Add “Unknown”/i });
-    expect(addShortcutBtn).toBeInTheDocument();
-
-    // Clicking add shortcut opens New Customer sheet with name pre-filled
-    fireEvent.click(addShortcutBtn);
-    expect(screen.getByLabelText(/Customer Name/i)).toHaveValue('Unknown');
+    expect(await screen.findByLabelText('Customer Name')).toHaveValue('Unknown');
+    expect(screen.getByText('“Unknown” will be added as a new customer.')).toBeInTheDocument();
   });
 
-  it('FAB opens new customer bottom sheet and saves customer', async () => {
-    mockApi.post.mockResolvedValueOnce({
-      data: { id: 'new-cust-1', name: 'Kassahun', note: 'Phone: 0911000000', balance: 0 },
-    });
-
+  it('says what to do when there are no customers yet', async () => {
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.startsWith('/reports/summary') ? { totalOwedByCustomers: 0 } : [],
+      })
+    );
     renderDebtsListPage(['/debts']);
 
-    const fab = screen.getByLabelText(/Add customer/i);
-    fireEvent.click(fab);
+    await screen.findByText('No debts recorded yet');
+    expect(screen.queryByLabelText('Find a customer')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Record new debt' })).toHaveLength(1);
+  });
 
-    expect(screen.getByRole('heading', { name: /New Customer/i })).toBeInTheDocument();
+  describe('recording a new debt', () => {
+    const openSheet = async () => {
+      renderDebtsListPage(['/debts']);
+      await screen.findByText('Sara');
+      fireEvent.click(screen.getByRole('button', { name: 'Record new debt' }));
+      return screen.findByRole('dialog');
+    };
+    const type = (label: string | RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save debt' }));
 
-    const nameInput = screen.getByLabelText(/Customer Name/i);
-    fireEvent.change(nameInput, { target: { value: 'Kassahun' } });
+    beforeEach(() => {
+      sessionStorage.clear();
+      mockApi.post.mockImplementation((url: string) =>
+        Promise.resolve({
+          data: url.endsWith('/borrow-records')
+            ? { id: 'b-1' }
+            : { id: 'new-1', name: 'Kassahun', note: null, balance: 0 },
+        })
+      );
+    });
 
-    const noteInput = screen.getByLabelText(/Note/i);
-    fireEvent.change(noteInput, { target: { value: 'Phone: 0911000000' } });
+    it('adds a new customer with the debt and opens that customer', async () => {
+      await openSheet();
+      type('Customer Name', 'Kassahun');
+      type(/^Amount/, '300');
+      type('What did they take?', '2 bags of sugar');
+      type('Phone or note', 'Phone: 0911000000');
+      save();
 
-    const saveBtn = screen.getByRole('button', { name: /Save Customer/i });
-    fireEvent.click(saveBtn);
+      await screen.findByTestId('customer-detail-page');
+      expect(mockApi.post.mock.calls).toEqual([
+        [
+          '/debt-customers',
+          { id: expect.any(String), name: 'Kassahun', note: 'Phone: 0911000000' },
+        ],
+        [
+          '/debt-customers/new-1/borrow-records',
+          expect.objectContaining({ amount: 300, itemsDescription: '2 bags of sugar' }),
+        ],
+      ]);
+    });
 
-    await waitFor(() => {
-      expect(mockApi.post).toHaveBeenCalledWith('/debt-customers', {
-        name: 'Kassahun',
-        note: 'Phone: 0911000000',
+    it('does not add the same person twice when only the debt failed', async () => {
+      let failing = true;
+      mockApi.post.mockImplementation((url: string) => {
+        if (!url.endsWith('/borrow-records'))
+          return Promise.resolve({ data: { id: 'new-1', name: 'Kassahun' } });
+        return failing
+          ? Promise.reject({ response: { status: 500 } })
+          : Promise.resolve({ data: { id: 'b-1' } });
       });
-      expect(screen.getByTestId('customer-detail-page')).toBeInTheDocument();
+      await openSheet();
+      type('Customer Name', 'Kassahun');
+      type(/^Amount/, '300');
+      type('What did they take?', 'Oil');
+      save();
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(/not saved/i);
+      failing = false;
+      await screen.findByRole('button', { name: 'Save debt' });
+      save();
+
+      await screen.findByTestId('customer-detail-page');
+      const created = mockApi.post.mock.calls.filter(([url]) => url === '/debt-customers');
+      expect(created).toHaveLength(1);
+    });
+
+    it('asks first when the name is already in the list, and uses the chosen customer', async () => {
+      const sheet = await openSheet();
+      type('Customer Name', 'sara ');
+      type(/^Amount/, '50');
+      type('What did they take?', 'Bread');
+      save();
+
+      expect(
+        screen.getByText('This name is already in your list. Choose below.')
+      ).toBeInTheDocument();
+      expect(mockApi.post).not.toHaveBeenCalled();
+
+      fireEvent.click(within(sheet).getByRole('button', { name: /Sara.*Choose/ }));
+      await screen.findByRole('button', { name: 'Save debt' });
+      save();
+
+      await screen.findByTestId('customer-detail-page');
+      expect(mockApi.post.mock.calls.map(([url]) => url)).toEqual([
+        '/debt-customers/c1/borrow-records',
+      ]);
+    });
+
+    it('lets another person have the same name', async () => {
+      const sheet = await openSheet();
+      type('Customer Name', 'Sara');
+      type(/^Amount/, '50');
+      type('What did they take?', 'Bread');
+      fireEvent.click(within(sheet).getByRole('button', { name: /Someone else/ }));
+      save();
+
+      await screen.findByTestId('customer-detail-page');
+      expect(mockApi.post).toHaveBeenCalledWith('/debt-customers', {
+        id: expect.any(String),
+        name: 'Sara',
+        note: undefined,
+      });
     });
   });
 });

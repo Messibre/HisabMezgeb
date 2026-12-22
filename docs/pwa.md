@@ -7,15 +7,14 @@ This document specifies the offline and caching behavior, hosting headers, domai
 ## 1. Security & Correctness Rules
 
 1. **Static-Only Service Worker Caching**:
-   - The service worker caches **only** static assets: HTML, CSS, JavaScript, icons, favicons, brand graphics, and local webfonts.
+   - The service worker caches **only** static assets: the app shell (`app.html`), CSS, JavaScript, icons, favicons, brand graphics, and local webfonts.
    - **NEVER CACHE API DATA**: All requests matching `/api/` are strictly configured with Workbox `NetworkOnly` and are excluded from navigation fallbacks. Money figures, customer debts, and personally identifiable information must **never** sit in browser Cache Storage where they could survive a logout or be exposed on a shared mobile phone.
    - Dynamic and offline mutations are queued in the app's isolated IndexedDB storage (`HisabMezgebOffline`), which the client code controls, synchronizes, and clears on account switch.
 
-2. **Single Page Application (SPA) Fallback**:
-   - Navigation fallback is bound to `/index.html`.
-   - `navigateFallbackDenylist` blocks:
-     - `/^\/api\//` (API endpoints)
-     - `/\.[a-zA-Z0-9]+$/` (direct static files with extensions).
+2. **App Shell Fallback**:
+   - `app.html` answers for `/login`, `/register`, `/home`, `/entries`, `/debts`, `/debts/<id>`, `/reports` and `/settings`, also with a query string, and for nothing else (`navigateFallbackAllowlist`).
+   - The landing pages (`/`, `/ti`, `/en`) are never cached. They come from the network. Without internet the app opens at these addresses instead and goes to `/home`.
+   - An unknown address goes to the network and gets the real 404 page.
 
 3. **Safe Updates**:
    - Registration type is `registerType: 'prompt'`.
@@ -31,111 +30,20 @@ This document specifies the offline and caching behavior, hosting headers, domai
 
 ---
 
-## 2. Server Cache-Control Headers
+## 2. Hosting Rules
 
-Static file hosting must differentiate between unhashed shell documents and immutable content-hashed assets.
+`frontend/vercel.json` is the only place for redirects, rewrites and headers. `npm run dev` and `npm run preview` apply the same file.
 
-| Resource Type | Paths / Patterns | Recommended `Cache-Control` Header |
+| Files | `Cache-Control` | Set by |
 |---|---|---|
-| **Service Worker** | `/sw.js` | `Cache-Control: no-cache, no-store, must-revalidate` |
-| **App Manifest** | `/manifest.webmanifest`, `*.webmanifest` | `Cache-Control: no-cache, no-store, must-revalidate` |
-| **HTML Shell** | `/index.html`, `/` | `Cache-Control: no-cache, must-revalidate` |
-| **Hashed Assets** | `/assets/*` (JS, CSS, fonts) | `Cache-Control: public, max-age=31536000, immutable` |
-| **Static Icons/Images** | `/favicon.*`, `/icon-*.png`, `/apple-touch-icon.png` | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` |
+| `/assets/*` (name contains a content hash) | `public, max-age=31536000, immutable` | `vercel.json` |
+| `/sw.js`, `/manifest.webmanifest`, HTML, icons | `public, max-age=0, must-revalidate` | Vercel's default. Confirm it on the deployed site. |
 
-### Static Host Header Configurations
+Another host needs the same rules: the app addresses serve `app.html`, `/ti` and `/en` serve their own files, and everything unknown returns `404.html` with status 404. Never send unknown addresses to `index.html`, because that is the landing page.
 
-#### Nginx
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name hisabmezgeb.example.com;
-    root /var/www/hisabmezgeb/dist;
+### Updating from the version before the landing page was separate
 
-    # Service worker & Manifest: NEVER cache
-    location ~* (sw\.js|manifest\.webmanifest)$ {
-        add_header Cache-Control "no-cache, no-store, must-revalidate";
-        add_header Pragma "no-cache";
-        expires 0;
-    }
-
-    # SPA Entrypoint: Revalidate every time
-    location = /index.html {
-        add_header Cache-Control "no-cache, must-revalidate";
-    }
-
-    # Hashed build assets: Cache forever
-    location /assets/ {
-        add_header Cache-Control "public, max-age=31536000, immutable";
-    }
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
-```
-
-#### Apache (`.htaccess`)
-```apache
-<IfModule mod_headers.c>
-  # Service Worker & Manifest
-  <FilesMatch "(sw\.js|manifest\.webmanifest)$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-    Header set Pragma "no-cache"
-  </FilesMatch>
-
-  # HTML Shell
-  <FilesMatch "index\.html$">
-    Header set Cache-Control "no-cache, must-revalidate"
-  </FilesMatch>
-
-  # Hashed Assets
-  <FilesMatch "\.(js|css|woff2|woff)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-</IfModule>
-```
-
-#### Vercel (`vercel.json`)
-```json
-{
-  "headers": [
-    {
-      "source": "/(sw.js|manifest.webmanifest)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/index.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    }
-  ],
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}
-```
-
-#### Cloudflare Pages (`_headers`)
-```http
-/sw.js
-  Cache-Control: no-cache, no-store, must-revalidate
-/manifest.webmanifest
-  Cache-Control: no-cache, no-store, must-revalidate
-/index.html
-  Cache-Control: no-cache, must-revalidate
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-```
+Older installs have `index.html` in their cache and keep showing it until the person taps "Update". The new worker then removes the old files and `app.html` takes over. This was tested from commit `f1b24f5`, from `/home` and from `/`.
 
 ---
 
@@ -159,15 +67,15 @@ npm run preview
 
 ### Manual Verification Checklist (Chrome DevTools)
 1. **Application > Manifest**:
-   - Verify name ("Hisab Mezgeb"), short_name, and `start_url` (`/home`).
+   - Verify name ("ሒሳብ መዝገብ (Hisab Mezgeb)"), short_name ("ሒሳብ መዝገብ"), and `start_url` (`/home`).
    - Check icon resolutions: 192x192, 512x512, and 512x512 maskable preview.
    - Confirm theme_color (`#2e5a27`) and background_color (`#f9f9f8`).
 2. **Application > Service Workers**:
    - Verify `sw.js` activates and controls the page.
    - Toggle "Offline" checkbox in DevTools Network tab.
-   - Refresh the page: the UI shell loads instantly without network connectivity.
+   - Open `/home` and `/`: both show the app, never the landing page.
 3. **Application > Cache Storage**:
-   - Verify caches contain solely static JS, CSS, HTML, fonts (noto-sans-ethiopic, quicksand), and icons.
+   - Verify caches contain solely static JS, CSS, `app.html`, fonts (noto-sans-ethiopic, geist), and icons. No `index.html` and no `landing-*` file.
    - Confirm **zero** `/api/` entries exist in Cache Storage.
 4. **Update Flow**:
    - Make a minor visual change in `HomePage.tsx`.

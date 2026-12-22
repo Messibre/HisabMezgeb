@@ -17,22 +17,16 @@ export default function RootLayout() {
 
     // Give page time to mount
     const timer = setTimeout(() => {
-      // Find the main h1 heading or the #main landmark
-      const mainHeading = document.querySelector<HTMLElement>('main h1, h1, #main');
-      if (mainHeading) {
-        if (!mainHeading.hasAttribute('tabIndex')) {
-          mainHeading.setAttribute('tabIndex', '-1');
-        }
-        mainHeading.focus({ preventScroll: true });
-
-        const headingText = mainHeading.textContent?.trim();
-        if (headingText) {
-          setAnnouncement(`${headingText} page loaded`);
-        }
-      } else {
-        const title = document.title || 'Page loaded';
-        setAnnouncement(title);
+      const heading = document.querySelector<HTMLElement>('main h1, h1');
+      const target = heading ?? document.querySelector<HTMLElement>('#main');
+      // A page that opened with its field ready to type in keeps that focus.
+      const typing = document.activeElement instanceof HTMLInputElement;
+      if (target && !typing) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
       }
+      // Only the title: a page without one must not be read out as a whole.
+      setAnnouncement(heading?.textContent?.trim() || document.title);
     }, 100);
 
     return () => clearTimeout(timer);
@@ -43,7 +37,7 @@ export default function RootLayout() {
       {/* WCAG 2.4.1 Skip Link */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-primary focus:text-on-primary focus:font-semibold focus:rounded-xl focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-ring"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-3 focus:bg-primary focus:text-on-primary focus:font-semibold focus:rounded-xl"
       >
         {t('common.skipToContent', 'Skip to main content')}
       </a>

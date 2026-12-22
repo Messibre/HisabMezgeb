@@ -1,274 +1,260 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  Download,
-  TrendingUp,
-  TrendingDown,
-  Users,
-  Wallet,
-  ArrowDownRight,
-  ArrowUpRight,
-  FileSpreadsheet,
-} from 'lucide-react';
+import { Download, WifiOff } from 'lucide-react';
 import AppHeader from '@/components/common/AppHeader';
-import { PeriodPicker, type PeriodType } from '@/components/common/PeriodPicker';
-import StatCard from '@/components/common/StatCard';
 import CategoryBreakdownList from '@/components/common/CategoryBreakdownList';
+import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
-import { SkeletonBlock } from '@/components/common/SkeletonRow';
-import { useReportSummary } from '@/hooks/useReportSummary';
-import { useDebtsPeriodReport } from '@/hooks/useDebtsPeriodReport';
-import { useExpenseBreakdown } from '@/hooks/useExpenseBreakdown';
 import ExportSheet from '@/components/common/ExportSheet';
-import {
-  todayLocal,
-  startOfWeek,
-  endOfWeek,
-  startOfMonth,
-  endOfMonth,
-  formatDate,
-} from '@/lib/date';
+import { LedgerList, LedgerRow } from '@/components/common/LedgerList';
+import { PeriodPicker, type PeriodType } from '@/components/common/PeriodPicker';
+import { SkeletonBlock } from '@/components/common/SkeletonRow';
+import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/constants';
+import { useDebtsPeriodReport } from '@/hooks/useDebtsPeriodReport';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import DateSelect from '@/components/common/DateSelect';
+import { useExpenseBreakdown } from '@/hooks/useExpenseBreakdown';
+import { useReportSummary } from '@/hooks/useReportSummary';
+import {
+  addDays,
+  endOfMonth,
+  endOfWeek,
+  formatFullDate,
+  startOfMonth,
+  startOfWeek,
+  todayLocal,
+} from '@/lib/date';
+import { toUserError } from '@/lib/errors';
+import { CustomRangeSheet } from '@/pages/entries/components/CustomRangeSheet';
+import { ReportSection } from './components/ReportSection';
+
+/** The server refuses to build a document for a longer period. */
+const MAX_EXPORT_DAYS = 366;
 
 export default function ReportsPage() {
   const { t } = useTranslation();
   useDocumentMeta({ titleKey: 'pages.reports', noindex: true });
+  const today = todayLocal();
   const [period, setPeriod] = useState<PeriodType>('week');
-  const [customFrom, setCustomFrom] = useState(() => startOfWeek());
-  const [customTo, setCustomTo] = useState(() => todayLocal());
+  const [custom, setCustom] = useState({ from: addDays(today, -30), to: today });
+  const [showRangeSheet, setShowRangeSheet] = useState(false);
   const [showExportSheet, setShowExportSheet] = useState(false);
 
-  const { from, to } = useMemo(() => {
-    const today = todayLocal();
-    switch (period) {
-      case 'today':
-        return { from: today, to: today };
-      case 'week':
-        return { from: startOfWeek(today), to: endOfWeek(today) };
-      case 'month':
-        return { from: startOfMonth(today), to: endOfMonth(today) };
-      case 'custom':
-        return {
-          from: customFrom || today,
-          to: customTo || today,
-        };
+  const { from, to } = {
+    today: { from: today, to: today },
+    week: { from: startOfWeek(today), to: endOfWeek(today) },
+    month: { from: startOfMonth(today), to: endOfMonth(today) },
+    custom,
+  }[period];
+  const isTooLongToExport = to > addDays(from, MAX_EXPORT_DAYS);
+
+  const summaryQuery = useReportSummary(from, to);
+  const debtsQuery = useDebtsPeriodReport(from, to);
+  const breakdownQuery = useExpenseBreakdown(from, to);
+  const queries = [summaryQuery, debtsQuery, breakdownQuery];
+  const failed = queries.find((q) => q.isError);
+
+  const renderReport = () => {
+    if (queries.some((q) => q.isLoading)) {
+      return (
+        <div
+          data-testid="reports-skeleton"
+          className="space-y-8 lg:grid lg:grid-cols-2 lg:gap-12 lg:space-y-0"
+        >
+          <SkeletonBlock className="h-52 w-full rounded-xl" />
+          <SkeletonBlock className="h-52 w-full rounded-xl" />
+        </div>
+      );
     }
-  }, [period, customFrom, customTo]);
+    if (failed) {
+      return (
+        <ErrorState
+          message={t(toUserError(failed.error).messageKey)}
+          onRetry={() => queries.forEach((q) => void q.refetch())}
+        />
+      );
+    }
 
-  const {
-    data: summary,
-    isLoading: isSummaryLoading,
-    isError: isSummaryError,
-    refetch: refetchSummary,
-  } = useReportSummary(from, to);
+    const summary = summaryQuery.data;
+    const debts = debtsQuery.data;
+    const breakdown = breakdownQuery.data;
+    if (!summary || !debts || !breakdown) {
+      return <EmptyState icon={<WifiOff className="h-7 w-7" />} title={t('home.waitingOnline')} />;
+    }
 
-  const {
-    data: debtsPeriod,
-    isLoading: isDebtsLoading,
-    isError: isDebtsError,
-    refetch: refetchDebts,
-  } = useDebtsPeriodReport(from, to);
+    const isEmpty =
+      summary.totalIncome === 0 &&
+      summary.totalBusinessExpenses === 0 &&
+      summary.totalPersonalDraws === 0 &&
+      summary.totalFundingIn === 0 &&
+      summary.totalFundingOut === 0 &&
+      debts.totalNewlyBorrowed === 0 &&
+      debts.totalRepaidInPeriod === 0;
 
-  const {
-    data: expenseBreakdown,
-    isLoading: isBreakdownLoading,
-    isError: isBreakdownError,
-    refetch: refetchBreakdown,
-  } = useExpenseBreakdown(from, to);
+    const debtSection = (
+      <ReportSection id="report-debts" title={t('reports.customerDebts')}>
+        <LedgerList>
+          <LedgerRow
+            label={t('reports.newlyBorrowed')}
+            amount={debts.totalNewlyBorrowed}
+            tone="neutral"
+          />
+          <LedgerRow label={t('reports.repaid')} amount={debts.totalRepaidInPeriod} />
+          <LedgerRow
+            label={t('money.owedToYou')}
+            hint={t('reports.owedNowHint')}
+            amount={summary.totalOwedByCustomers}
+            tone="owed"
+          />
+        </LedgerList>
+      </ReportSection>
+    );
 
-  const isLoading = isSummaryLoading || isDebtsLoading || isBreakdownLoading;
-  const isError = isSummaryError || isDebtsError || isBreakdownError;
+    if (isEmpty) {
+      return (
+        <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-12 lg:space-y-0">
+          <div
+            data-testid="reports-empty-notice"
+            className="rounded-xl border border-dashed border-outline-variant px-6 py-8 text-center"
+          >
+            <p className="text-base font-semibold text-foreground">{t('reports.noData')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t('reports.noDataDescription')}</p>
+            <Button asChild variant="outline" className="mt-5">
+              <Link to={ROUTES.ENTRIES}>{t('reports.goRecord')}</Link>
+            </Button>
+          </div>
+          {debtSection}
+        </div>
+      );
+    }
 
-  const handleRefetchAll = () => {
-    void refetchSummary();
-    void refetchDebts();
-    void refetchBreakdown();
+    return (
+      <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-12 lg:space-y-0">
+        <div className="space-y-8">
+          <ReportSection id="report-money" title={t('reports.moneyInOut')}>
+            <LedgerList className="[&_.money-figures]:text-[min(1.5rem,9vw)]">
+              <LedgerRow
+                label={t('reports.totalIncome')}
+                amount={summary.totalIncome}
+                tone="in"
+                size="lg"
+              />
+              <LedgerRow
+                label={t('reports.businessExpenses')}
+                amount={summary.totalBusinessExpenses}
+                tone="out"
+                size="lg"
+              />
+              <LedgerRow
+                label={t('reports.personalDraws')}
+                amount={summary.totalPersonalDraws}
+                tone="neutral"
+                size="lg"
+              />
+            </LedgerList>
+          </ReportSection>
+
+          <ReportSection id="report-spending" title={t('reports.expenseBreakdown')}>
+            <CategoryBreakdownList
+              items={breakdown}
+              totalExpenses={summary.totalBusinessExpenses + summary.totalPersonalDraws}
+            />
+          </ReportSection>
+        </div>
+
+        <div className="space-y-8">
+          {debtSection}
+
+          <ReportSection
+            id="report-extra"
+            title={t('reports.extraMoney')}
+            hint={t('reports.extraMoneyHint')}
+          >
+            <LedgerList>
+              <LedgerRow label={t('reports.fundingIn')} amount={summary.totalFundingIn} tone="in" />
+              <LedgerRow
+                label={t('reports.fundingOut')}
+                amount={summary.totalFundingOut}
+                tone="out"
+              />
+            </LedgerList>
+          </ReportSection>
+        </div>
+      </div>
+    );
   };
 
-  const isAllZero =
-    summary &&
-    summary.totalIncome === 0 &&
-    summary.totalBusinessExpenses === 0 &&
-    summary.totalPersonalDraws === 0 &&
-    summary.totalFundingIn === 0 &&
-    summary.totalFundingOut === 0 &&
-    (!debtsPeriod ||
-      (debtsPeriod.totalNewlyBorrowed === 0 && debtsPeriod.totalRepaidInPeriod === 0));
-
   return (
-    <div className="min-h-screen bg-background pb-32">
-      <AppHeader title={t('reports.title', 'Reports')} />
+    <>
+      <AppHeader
+        title={t('reports.title')}
+        // Large text moves the button under the title instead of squeezing both.
+        className="[&>div]:flex-wrap [&>div>div]:basis-auto lg:[&>div]:mx-0 lg:[&>div]:max-w-6xl"
+        rightAction={
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isTooLongToExport}
+            aria-describedby={isTooLongToExport ? 'export-too-long' : undefined}
+            onClick={() => setShowExportSheet(true)}
+          >
+            <Download aria-hidden="true" />
+            {t('reports.export')}
+          </Button>
+        }
+      />
 
-      <div className="mx-auto max-w-md sm:max-w-2xl lg:max-w-[1100px] px-4 pt-4 space-y-6">
-        <section className="space-y-3">
-          <PeriodPicker value={period} onChange={setPeriod} />
-
-          {period === 'custom' && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-outline-variant/40 bg-card p-3">
-              <div>
-                <DateSelect
-                  label={t('reports.fromDate', 'From')}
-                  id="custom-from"
-                  value={customFrom}
-                  max={customTo}
-                  onChange={(ymd) => {
-                    setCustomFrom(ymd);
-                  }}
-                />
-              </div>
-              <div>
-                <DateSelect
-                  label={t('reports.toDate', 'To')}
-                  id="custom-to"
-                  value={customTo}
-                  min={customFrom}
-                  onChange={(ymd) => {
-                    setCustomTo(ymd);
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="text-xs text-on-surface-variant">
-            {formatDate(from)} – {formatDate(to)}
-          </div>
-        </section>
-
-        {isLoading ? (
-          <div className="space-y-4" data-testid="reports-skeleton">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              <SkeletonBlock className="h-24 w-full" />
-              <SkeletonBlock className="h-24 w-full" />
-              <SkeletonBlock className="h-24 w-full" />
-              <SkeletonBlock className="h-24 w-full" />
-              <SkeletonBlock className="h-24 col-span-2 w-full" />
-            </div>
-            <SkeletonBlock className="h-40 w-full" />
-            <SkeletonBlock className="h-24 w-full" />
-          </div>
-        ) : isError ? (
-          <ErrorState
-            message={t('errorBoundary.message', 'Please try refreshing the page.')}
-            onRetry={handleRefetchAll}
+      {/* With very large text a long amount wraps under its currency instead of being cut. */}
+      <div className="mx-auto max-w-xl space-y-6 px-4 pt-2 [&_.money-figures]:max-w-full [&_.money-figures]:flex-wrap lg:mx-0 lg:max-w-6xl lg:px-8">
+        <div className="space-y-3 sm:max-lg:[&_[role=radio]]:basis-2/5! lg:max-w-2xl">
+          <PeriodPicker
+            value={period}
+            onChange={(next) => (next === 'custom' ? setShowRangeSheet(true) : setPeriod(next))}
           />
-        ) : (
-          <>
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                {t('reports.overview', 'Overview')}
-              </h2>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                <StatCard
-                  label={t('reports.totalIncome', 'Total Income')}
-                  amount={summary?.totalIncome ?? null}
-                  tone="in"
-                  icon={<TrendingUp className="h-4 w-4 text-money-in" />}
-                />
-                <StatCard
-                  label={t('reports.businessExpenses', 'Shop Expenses')}
-                  amount={summary?.totalBusinessExpenses ?? null}
-                  tone="out"
-                  icon={<TrendingDown className="h-4 w-4 text-money-out" />}
-                />
-                <StatCard
-                  label={t('reports.personalDraws', 'Personal Draws')}
-                  amount={summary?.totalPersonalDraws ?? null}
-                  tone="neutral"
-                  icon={<Wallet className="h-4 w-4 text-money-neutral" />}
-                />
-                <StatCard
-                  label={t('money.owedToYou', 'Owed to you')}
-                  amount={summary?.totalOwedByCustomers ?? null}
-                  tone="owed"
-                  icon={<Users className="h-4 w-4 text-money-neutral" />}
-                />
-                <StatCard
-                  label={t('reports.fundingIn', 'Funding In')}
-                  amount={summary?.totalFundingIn ?? null}
-                  tone="in"
-                  icon={<ArrowDownRight className="h-4 w-4 text-money-in" />}
-                />
-                <StatCard
-                  label={t('reports.fundingOut', 'Funding Out')}
-                  amount={summary?.totalFundingOut ?? null}
-                  tone="out"
-                  icon={<ArrowUpRight className="h-4 w-4 text-money-out" />}
-                />
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                {t('reports.expenseBreakdown', 'Expense Breakdown')}
-              </h2>
-              <CategoryBreakdownList
-                items={expenseBreakdown || []}
-                totalExpenses={
-                  (summary?.totalBusinessExpenses ?? 0) + (summary?.totalPersonalDraws ?? 0)
-                }
-              />
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                {t('reports.debtActivity', 'Debt Activity (This Period)')}
-              </h2>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                <StatCard
-                  label={t('reports.newlyBorrowed', 'Newly Borrowed')}
-                  amount={debtsPeriod?.totalNewlyBorrowed ?? null}
-                  tone="neutral"
-                  size="md"
-                />
-                <StatCard
-                  label={t('reports.repaid', 'Repaid')}
-                  amount={debtsPeriod?.totalRepaidInPeriod ?? null}
-                  tone="in"
-                  size="md"
-                />
-              </div>
-            </section>
-
-            {isAllZero && (
-              <div
-                className="rounded-xl border border-outline-variant/40 bg-card p-6 text-center text-sm text-on-surface-variant"
-                data-testid="reports-empty-notice"
-              >
-                <FileSpreadsheet className="mx-auto h-8 w-8 text-on-surface-variant/60 mb-2" />
-                <p className="font-medium text-foreground">
-                  {t('reports.noData', 'No data for this period yet')}
-                </p>
-                <p className="text-xs text-on-surface-variant mt-1">
-                  {t(
-                    'reports.noDataDescription',
-                    'Transactions entered for this date range will appear here.'
-                  )}
-                </p>
-              </div>
-            )}
-
-            <section className="pt-2">
-              <button
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
+            <p role="status" className="text-balance text-sm font-medium text-foreground">
+              {from === to
+                ? formatFullDate(from)
+                : t('reports.rangeLine', { from: formatFullDate(from), to: formatFullDate(to) })}
+            </p>
+            {period === 'custom' && (
+              <Button
                 type="button"
-                onClick={() => setShowExportSheet(true)}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface-container-high border border-outline-variant/60 text-foreground font-semibold shadow-xs transition-colors hover:bg-surface-container-highest active:scale-[0.98]"
+                variant="ghost"
+                className="-ml-5"
+                onClick={() => setShowRangeSheet(true)}
               >
-                <Download className="h-4 w-4" />
-                <span>{t('reports.export', 'Export')}</span>
-              </button>
-            </section>
-          </>
-        )}
+                {t('reports.changeDates')}
+              </Button>
+            )}
+          </div>
+          {isTooLongToExport && (
+            <p id="export-too-long" className="text-sm text-muted-foreground">
+              {t('reports.exportTooLong')}
+            </p>
+          )}
+        </div>
+
+        {renderReport()}
       </div>
 
+      <CustomRangeSheet
+        open={showRangeSheet}
+        onOpenChange={setShowRangeSheet}
+        initialFrom={custom.from}
+        initialTo={custom.to}
+        onApply={(nextFrom, nextTo) => {
+          setCustom({ from: nextFrom, to: nextTo });
+          setPeriod('custom');
+        }}
+      />
       <ExportSheet
         open={showExportSheet}
         onOpenChange={setShowExportSheet}
         type="report"
         reportParams={{ from, to }}
       />
-    </div>
+    </>
   );
 }

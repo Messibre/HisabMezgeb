@@ -1,72 +1,79 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import BottomSheet from '@/components/common/BottomSheet';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
+import SaveError from '@/components/common/SaveError';
+import TextInput from '@/components/common/TextInput';
+import { Button } from '@/components/ui/button';
 import { useUpdateDebtCustomer } from '@/hooks/useDebtCustomers';
-import { toUserError } from '@/lib/errors';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useSubmitGuard } from '@/hooks/useSubmitGuard';
+import { useUnsavedInput } from '@/hooks/useUnsavedInput';
+import { saveFailure, type SaveFailure } from '@/lib/save';
+import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
+import type { DebtCustomer } from '@/types/api';
 
 interface EditCustomerSheetProps {
-  customerId: string;
-  initialName: string;
-  initialNote: string;
+  customer: DebtCustomer;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-function EditCustomerForm({
-  customerId,
-  initialName,
-  initialNote,
-  onClose,
-}: {
-  customerId: string;
-  initialName: string;
-  initialNote: string;
-  onClose: () => void;
-}) {
+function EditCustomerForm({ customer, onClose }: { customer: DebtCustomer; onClose: () => void }) {
   const { t } = useTranslation();
-  const [name, setName] = useState(initialName);
-  const [note, setNote] = useState(initialNote);
+  const [name, setName] = useState(customer.name);
+  const [note, setNote] = useState(customer.note ?? '');
   const [nameError, setNameError] = useState('');
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const updateCustomer = useUpdateDebtCustomer();
+  const isOnline = useOnlineStatus();
+  const { run, busy } = useSubmitGuard();
+  const showSaved = useSaveFeedbackStore((s) => s.showSaved);
+  useUnsavedInput(name !== customer.name || note !== (customer.note ?? ''));
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      setNameError(t('debts.nameRequired', 'Customer name is required'));
+      setNameError(t('debts.nameRequired'));
+      nameRef.current?.focus();
       return;
     }
-
+    setFailure(null);
     try {
+      // An emptied note is sent as '' so that clearing it is really saved.
       await updateCustomer.mutateAsync({
-        id: customerId,
-        payload: {
-          name: trimmed,
-          note: note.trim() || undefined,
-        },
+        id: customer.id,
+        payload: { name: trimmed, note: note.trim() },
       });
-
-      toast.success(t('common.save', 'Saved'));
+      showSaved({ kind: 'customer', action: 'updated', name: trimmed });
       onClose();
     } catch (err) {
-      toast.error(t(toUserError(err).messageKey));
+      setFailure(saveFailure(err, t));
     }
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-4 pt-1">
-      <FormField
-        label={t('debts.customerName', 'Customer Name')}
-        id="edit-customer-name"
-        error={nameError}
-      >
-        <PillInput
+    <form
+      noValidate
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (isOnline) void run(save);
+      }}
+    >
+      <FormField htmlFor="edit-customer-name" label={t('debts.customerName')} error={nameError}>
+        <TextInput
+          ref={nameRef}
           id="edit-customer-name"
+          autoComplete="off"
+          maxLength={100}
           value={name}
+          hasError={!!nameError}
+          aria-describedby={nameError ? 'edit-customer-name-error' : undefined}
           onChange={(e) => {
             setName(e.target.value);
             setNameError('');
@@ -74,56 +81,39 @@ function EditCustomerForm({
         />
       </FormField>
 
-      <FormField
-        label={t('debts.noteLabel', 'Note')}
-        id="edit-customer-note"
-        optional
-      >
-        <PillInput
+      <FormField htmlFor="edit-customer-note" label={t('debts.contactLabel')} optional>
+        <TextInput
           id="edit-customer-note"
+          maxLength={500}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder={t('debts.notePlaceholder', 'e.g. phone or place (optional)')}
+          placeholder={t('debts.notePlaceholder')}
         />
       </FormField>
 
-      <div className="pt-2">
-        <button
+      <SaveBar inSheet>
+        <SaveError kind="customer" failure={failure} />
+        <Button
           type="submit"
-          disabled={updateCustomer.isPending}
-          className="w-full h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+          size="lg"
+          className="w-full"
+          loading={busy}
+          disabled={!isOnline}
+          aria-describedby={!isOnline ? 'edit-customer-offline-notice' : undefined}
         >
-          {updateCustomer.isPending
-            ? t('common.loading', 'Loading...')
-            : t('common.save', 'Save')}
-        </button>
-      </div>
+          {t(busy ? 'common.saving' : 'entries.updateEntry')}
+        </Button>
+        {!isOnline && <OfflineSaveNotice id="edit-customer-offline-notice" />}
+      </SaveBar>
     </form>
   );
 }
 
-export function EditCustomerSheet({
-  customerId,
-  initialName,
-  initialNote,
-  open,
-  onOpenChange,
-}: EditCustomerSheetProps) {
+export function EditCustomerSheet({ customer, open, onOpenChange }: EditCustomerSheetProps) {
   const { t } = useTranslation();
-
   return (
-    <BottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t('debts.editCustomer', 'Edit customer')}
-    >
-      <EditCustomerForm
-        key={`${customerId}-${initialName}`}
-        customerId={customerId}
-        initialName={initialName}
-        initialNote={initialNote}
-        onClose={() => onOpenChange(false)}
-      />
+    <BottomSheet open={open} onOpenChange={onOpenChange} title={t('debts.editCustomer')}>
+      <EditCustomerForm customer={customer} onClose={() => onOpenChange(false)} />
     </BottomSheet>
   );
 }

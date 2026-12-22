@@ -1,94 +1,179 @@
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/hooks/useAuth';
-import { useTheme, type ThemeMode } from '@/store/theme.store';
-import { Button } from '@/components/ui/button';
-import SegmentedControl from '@/components/common/SegmentedControl';
-import { cn } from '@/lib/utils';
-import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { InstallButton } from '@/components/common/InstallPrompts';
+import { KeyRound, LogOut } from 'lucide-react';
 import AppHeader from '@/components/common/AppHeader';
+import ChoiceGroup from '@/components/common/ChoiceGroup';
+import { InstallButton } from '@/components/common/InstallPrompts';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher';
+import { Button } from '@/components/ui/button';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
+import { formatDate, todayYmdLocal, type CalendarSystem } from '@/lib/calendar';
+import { displayPhone } from '@/pages/auth/phone';
+import { useAuthStore } from '@/store/auth.store';
 import { useCalendar, useCalendarStore } from '@/store/calendar.store';
-import type { CalendarSystem } from '@/lib/calendar';
-import { setAppLanguage } from '@/lib/i18n';
+import { useTheme } from '@/store/theme.store';
+import ChangePasswordSheet from './components/ChangePasswordSheet';
+import LogoutDialog from './components/LogoutDialog';
 
-const LANGUAGES = [
-  { code: 'en', nativeLabel: 'English' },
-  { code: 'am', nativeLabel: 'አማርኛ' },
-  { code: 'ti', nativeLabel: 'ትግርኛ' },
-] as const;
+const CALENDAR_ROW = 'settings-calendar';
+
+/** One ruled row: what the setting is in words, then the choice. Side by side on a PC. */
+function SettingRow({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id?: string;
+  title: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      id={id}
+      className="px-4 py-5 lg:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:gap-8"
+    >
+      <div className="mb-3 xl:mb-0">
+        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <p className="text-sm text-muted-foreground">{hint}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   useDocumentMeta({ titleKey: 'pages.settings', noindex: true });
-  const { logout } = useAuth();
+  const account = useAuthStore((s) => s.account);
   const { mode, setMode } = useTheme();
   const calendar = useCalendar();
-  const setCalendar = useCalendarStore((st) => st.setCalendar);
+  const setCalendar = useCalendarStore((s) => s.setCalendar);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const today = todayYmdLocal();
+  const example = (system: CalendarSystem) =>
+    t('settings.calendarExample', { date: formatDate(today, i18n.language, system) });
+
+  const chooseCalendar = (next: CalendarSystem) => {
+    setCalendar(next);
+    // The layout builds the page again so every date changes; the keyboard stays where it was.
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(`#${CALENDAR_ROW} [aria-checked="true"]`)
+        ?.focus({ preventScroll: true })
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <>
       <AppHeader title={t('pages.settings')} />
-      <div className="mx-auto max-w-md sm:max-w-xl px-4 pt-4 flex flex-col gap-6">
-        <div>
-          <p className="text-sm font-medium text-foreground mb-1">{t('settings.theme', 'Theme')}</p>
-          <p className="text-xs text-muted-foreground mb-3">
-            {t('settings.themeHelper', 'Choose light, dark, or follow your device settings')}
-          </p>
-          <SegmentedControl
-            value={mode}
-            onChange={(val) => setMode(val as ThemeMode)}
-            options={[
-              { value: 'light', label: t('settings.themeLight', 'Light') },
-              { value: 'dark', label: t('settings.themeDark', 'Dark') },
-              { value: 'system', label: t('settings.themeSystem', 'System') },
-            ]}
-          />
-        </div>
 
-        <div>
-          <p className="text-sm font-medium text-foreground mb-1">{t('settings.calendar')}</p>
-          <p className="text-xs text-muted-foreground mb-3">{t('settings.calendarHelper')}</p>
-          <SegmentedControl
-            name="calendar"
-            value={calendar}
-            onChange={(val) => setCalendar(val as CalendarSystem)}
-            options={[
-              { value: 'ethiopian', label: t('settings.calendarEthiopian') },
-              { value: 'gregorian', label: t('settings.calendarGregorian') },
-            ]}
-          />
-        </div>
-
-        <div>
-          <p className="text-sm font-medium text-foreground mb-2">{t('settings.language')}</p>
-          <div className="flex gap-2">
-            {LANGUAGES.map((lang) => (
-              <button
-                key={lang.code}
+      <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-2 lg:mx-0 lg:max-w-6xl lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:px-8">
+        <section aria-labelledby="settings-account">
+          <h2 id="settings-account" className="mb-3 text-lg font-bold text-foreground">
+            {t('settings.accountTitle')}
+          </h2>
+          <div className="divide-y divide-border rounded-xl border border-border bg-card">
+            <dl className="divide-y divide-border">
+              {account?.shopName && (
+                <div className="px-4 py-3.5">
+                  <dt className="text-sm text-muted-foreground">{t('settings.shopName')}</dt>
+                  <dd className="text-lg font-semibold text-foreground">{account.shopName}</dd>
+                </div>
+              )}
+              {account && (
+                <div className="px-4 py-3.5">
+                  <dt className="text-sm text-muted-foreground">{t('auth.phoneNumberLabel')}</dt>
+                  <dd className="money-figures text-lg font-semibold text-foreground">
+                    {displayPhone(account.phoneNumber)}
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <div className="p-3">
+              <Button
                 type="button"
-                onClick={() => setAppLanguage(lang.code)}
-                className={cn(
-                  'flex-1 rounded-md border px-3 py-3 text-base',
-                  i18n.language === lang.code
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-input bg-background text-foreground'
-                )}
+                variant="outline"
+                className="w-full"
+                onClick={() => setChangingPassword(true)}
               >
-                {lang.nativeLabel}
-              </button>
-            ))}
+                <KeyRound aria-hidden="true" />
+                {t('settings.changePassword')}
+              </Button>
+            </div>
           </div>
+        </section>
+
+        <section aria-labelledby="settings-display" className="lg:row-span-2">
+          <h2 id="settings-display" className="text-lg font-bold text-foreground">
+            {t('settings.displayTitle')}
+          </h2>
+          <p className="mb-3 text-sm text-muted-foreground">{t('settings.appliesAtOnce')}</p>
+          <div className="divide-y divide-border rounded-xl border border-border bg-card">
+            <SettingRow title={t('settings.language')} hint={t('settings.languageHelper')}>
+              <LanguageSwitcher />
+            </SettingRow>
+
+            <SettingRow title={t('settings.theme')} hint={t('settings.themeHelper')}>
+              <ChoiceGroup
+                ariaLabel={t('settings.theme')}
+                value={mode}
+                onChange={setMode}
+                choices={[
+                  { value: 'light', label: t('settings.themeLight') },
+                  { value: 'dark', label: t('settings.themeDark') },
+                  { value: 'system', label: t('settings.themeSystem') },
+                ]}
+              />
+            </SettingRow>
+
+            <SettingRow
+              id={CALENDAR_ROW}
+              title={t('settings.calendar')}
+              hint={t('settings.calendarHelper')}
+            >
+              <ChoiceGroup
+                layout="stack"
+                ariaLabel={t('settings.calendar')}
+                value={calendar}
+                onChange={chooseCalendar}
+                choices={[
+                  {
+                    value: 'ethiopian',
+                    label: t('settings.calendarEthiopian'),
+                    hint: example('ethiopian'),
+                  },
+                  {
+                    value: 'gregorian',
+                    label: t('settings.calendarGregorian'),
+                    hint: example('gregorian'),
+                  },
+                ]}
+              />
+            </SettingRow>
+          </div>
+        </section>
+
+        <div className="space-y-4">
+          {/* Shows only when this phone can install the app. */}
+          <InstallButton />
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => setLoggingOut(true)}
+          >
+            <LogOut aria-hidden="true" />
+            {t('auth.logOut')}
+          </Button>
         </div>
-
-        {/* Install app button — only visible when A2HS prompt is available */}
-        <InstallButton />
-
-        <p className="text-muted-foreground text-sm">{t('pages.moreSettingsComingSoon')}</p>
-
-        <Button variant="destructive" onClick={logout} className="mt-8 h-12 text-base">
-          {t('auth.logOut')}
-        </Button>
       </div>
-    </div>
+
+      {changingPassword && <ChangePasswordSheet onClose={() => setChangingPassword(false)} />}
+      <LogoutDialog open={loggingOut} onOpenChange={setLoggingOut} />
+    </>
   );
 }

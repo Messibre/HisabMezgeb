@@ -45,7 +45,7 @@ export default function FormErrorSummary({
           {errorList.length === 1 ? (
             <p className="font-medium">{errorList[0]}</p>
           ) : (
-            <ul className="list-disc list-inside space-y-0.5 text-xs font-medium">
+            <ul className="list-disc list-inside space-y-0.5 text-sm font-medium">
               {errorList.map((err, idx) => (
                 <li key={idx}>{err}</li>
               ))}

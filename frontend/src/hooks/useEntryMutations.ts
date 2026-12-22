@@ -46,6 +46,7 @@ export const useUpdateExpense = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EXPENSES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_EXPENSE_BREAKDOWN] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
     },
   });
@@ -59,6 +60,7 @@ export const useDeleteExpense = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EXPENSES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_EXPENSE_BREAKDOWN] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
     },
   });

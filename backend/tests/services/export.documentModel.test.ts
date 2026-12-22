@@ -221,7 +221,7 @@ describe('Document Model Builders (Pure, Table-Driven)', () => {
         },
         lang: 'am',
         expectedChecks: (model) => {
-          expect(model.title).toBe('የደንበኛ ሂሳብ መግለጫ');
+          expect(model.title).toBe('የደንበኛ ሒሳብ መግለጫ');
           expect(model.entityName).toBe('ወ/ሮ "ማርታ" ታደሰ (መካነ-ኢየሱስ)');
           expect(model.currentBalanceText).toBe('ወቅታዊ ቀሪ ዕዳ፡ ብር 1,450.75');
           expect(model.closingLine).toContain('እባክዎ ቀሪ ዕዳዎን ያጠናቁ');

@@ -1,167 +1,59 @@
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Receipt, Users, ArrowRight } from 'lucide-react';
-import { useAuthStore } from '@/store/auth.store';
-import { useTodayIncome } from '@/hooks/useTodayIncome';
-import { useReportSummary } from '@/hooks/useReportSummary';
-import { todayLocal, startOfWeek } from '@/lib/date';
 import AppHeader from '@/components/common/AppHeader';
-import MoneyText from '@/components/common/MoneyText';
-import StatCard from '@/components/common/StatCard';
-import { SkeletonBlock } from '@/components/common/SkeletonRow';
-import ErrorState from '@/components/common/ErrorState';
+import { InstallBanner, IOSInstallCard } from '@/components/common/InstallPrompts';
+import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { InstallBanner, IOSInstallCard } from '@/components/common/InstallPrompts';
-import { toUserError } from '@/lib/errors';
+import { weekdayNames } from '@/lib/calendar';
+import { formatFullDate, parseLocalDate, todayLocal } from '@/lib/date';
+import { useAuthStore } from '@/store/auth.store';
+import { ShopFigures } from './components/ShopFigures';
+import { TodayIncome } from './components/TodayIncome';
 
 export default function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useDocumentMeta({ titleKey: 'pages.home', noindex: true });
-  const navigate = useNavigate();
   const { account } = useAuthStore();
-
-  const today = useMemo(() => todayLocal(), []);
-  const weekStart = useMemo(() => startOfWeek(today), [today]);
-
-  const {
-    data: todayIncome,
-    isLoading: isIncomeLoading,
-    isError: isIncomeError,
-    error: incomeError,
-    refetch: refetchIncome,
-  } = useTodayIncome();
-
-  const {
-    data: summary,
-    isLoading: isSummaryLoading,
-    isError: isSummaryError,
-    error: summaryError,
-    refetch: refetchSummary,
-  } = useReportSummary(weekStart, today);
-
+  const today = todayLocal();
   const shopName = account?.shopName?.trim();
 
   return (
-    <div className="min-h-screen bg-background pb-28">
-      <AppHeader />
+    <>
+      <AppHeader
+        title={
+          shopName ? t('home.greetingWithShop', { name: shopName }) : t('home.greetingDefault')
+        }
+        className="[&_h1]:line-clamp-2"
+      />
 
-      <InstallBanner />
-      <IOSInstallCard />
+      {/* With very large text a long amount wraps under its currency instead of being cut. */}
+      <div className="mx-auto max-w-xl px-4 [&_.money-figures]:max-w-full [&_.money-figures]:flex-wrap lg:mx-0 lg:max-w-6xl lg:px-8">
+        <p className="text-base text-muted-foreground">
+          {t('home.todayDate', {
+            weekday: weekdayNames(i18n.language)[parseLocalDate(today).getDay()],
+            date: formatFullDate(today),
+          })}
+        </p>
 
-      <div className="mx-auto max-w-md sm:max-w-2xl lg:max-w-[1100px] px-4 pt-4 space-y-6">
-        <section className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {shopName
-              ? t('home.greetingWithShop', { name: shopName, defaultValue: `Selam, ${shopName}` })
-              : t('home.greetingDefault', 'Selam')}
-          </h1>
-          <p className="text-sm text-on-surface-variant">
-            {t('home.greetingSubtitle', "Let's update your records for today.")}
-          </p>
-        </section>
-
-        <section>
-          {isIncomeLoading ? (
-            <div
-              data-testid="today-income-skeleton"
-              className="rounded-2xl bg-card border border-border/40 p-6 flex flex-col items-center justify-center space-y-3 animate-pulse"
-            >
-              <div className="h-12 w-12 rounded-full bg-surface-container-high" />
-              <div className="h-4 w-48 rounded bg-surface-container-high" />
-              <div className="h-10 w-36 rounded-full bg-surface-container-high" />
-            </div>
-          ) : isIncomeError ? (
-            <ErrorState
-              message={t(toUserError(incomeError).messageKey)}
-              onRetry={() => refetchIncome()}
-            />
-          ) : todayIncome ? (
-            <div className="rounded-2xl bg-card border border-border/40 p-5 shadow-xs flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-on-surface-variant block">
-                  {t('home.todayIncome', "Today's income")}
-                </span>
-                <MoneyText amount={todayIncome.amount} tone="in" size="xl" />
-              </div>
-              <Link
-                to={`${ROUTES.ENTRIES}?type=income&date=${today}`}
-                className="inline-flex h-9 items-center justify-center rounded-full bg-surface-container-high px-4 text-xs font-semibold text-foreground hover:bg-surface-container-highest transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {t('home.edit', 'Edit')}
+        <div className="mt-4 space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:gap-12 lg:space-y-0">
+          <div className="space-y-3">
+            <TodayIncome today={today} />
+            <Button asChild variant="outline" className="w-full">
+              <Link to={`${ROUTES.ENTRIES}?type=expense`} state={{ focusAmount: true }}>
+                {t('home.addExpense')}
               </Link>
-            </div>
-          ) : (
-            <div className="rounded-2xl bg-card border border-border/40 p-6 text-center shadow-xs space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Receipt className="h-7 w-7" aria-hidden="true" />
-              </div>
-              <p className="text-sm font-medium text-foreground">
-                {t('home.todayIncomeNotEntered', "Today's income is not entered yet.")}
-              </p>
-              <Link
-                to={`${ROUTES.ENTRIES}?type=income`}
-                className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {t('home.addTodayIncome', "+ Add Today's Income")}
-              </Link>
-            </div>
-          )}
-        </section>
-
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-foreground">
-              {t('home.thisWeekSnapshot', 'Week Snapshot')}
-            </h2>
-            <Link
-              to={ROUTES.REPORTS}
-              className="text-xs font-medium text-primary inline-flex items-center hover:underline"
-            >
-              <span>{t('pages.reports', 'Reports')}</span>
-              <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </Button>
           </div>
+          <ShopFigures today={today} />
+        </div>
 
-          {isSummaryLoading ? (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              <SkeletonBlock className="h-24 rounded-xl" />
-              <SkeletonBlock className="h-24 rounded-xl" />
-              <SkeletonBlock className="h-24 col-span-2 rounded-xl lg:col-span-1" />
-            </div>
-          ) : isSummaryError ? (
-            <ErrorState
-              message={t(toUserError(summaryError).messageKey)}
-              onRetry={() => refetchSummary()}
-            />
-          ) : (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              <StatCard
-                label={t('home.thisWeeksIncome', "This Week's Income")}
-                amount={summary?.totalIncome ?? null}
-                tone="in"
-                size="lg"
-              />
-              <StatCard
-                label={t('home.shopExpenses', 'Shop Expenses')}
-                amount={summary?.totalBusinessExpenses ?? null}
-                tone="out"
-                size="lg"
-              />
-              <StatCard
-                label={t('money.owedToYou', 'Owed to you')}
-                amount={summary?.totalOwedByCustomers ?? null}
-                tone="owed"
-                size="lg"
-                icon={<Users className="h-5 w-5" />}
-                onClick={() => navigate(ROUTES.DEBTS)}
-                className="col-span-2 lg:col-span-1"
-              />
-            </div>
-          )}
-        </section>
+        {/* After his own figures, so an offer to install never pushes the main button down. */}
+        <div className="mt-6 max-w-xl space-y-3 empty:hidden">
+          <InstallBanner />
+          <IOSInstallCard />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

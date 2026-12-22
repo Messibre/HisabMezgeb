@@ -6,30 +6,23 @@ export interface ThemeToggleProps {
   className?: string;
 }
 
+/** Icon and word: the word names what a tap switches to. */
 export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
   const { resolved, setMode } = useTheme();
   const { t } = useTranslation();
-
   const isDark = resolved === 'dark';
-
-  const handleToggle = () => {
-    // When toggling via header button, explicitly switch between light and dark
-    setMode(isDark ? 'light' : 'dark');
-  };
+  const Icon = isDark ? Sun : Moon;
 
   return (
     <button
       type="button"
-      onClick={handleToggle}
-      aria-label={t('settings.toggleTheme', 'Toggle theme')}
+      onClick={() => setMode(isDark ? 'light' : 'dark')}
+      aria-label={t('settings.toggleTheme')}
       aria-pressed={isDark}
-      className={`flex h-10 w-10 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring transition-colors ${className}`}
+      className={`flex min-h-12 items-center gap-2 rounded-full px-3 text-sm font-medium text-on-surface-variant transition-colors hover:bg-muted hover:text-foreground ${className}`}
     >
-      {isDark ? (
-        <Sun className="h-5 w-5 text-primary" aria-hidden="true" />
-      ) : (
-        <Moon className="h-5 w-5 text-foreground" aria-hidden="true" />
-      )}
+      <Icon className="h-5 w-5" aria-hidden="true" />
+      {t(isDark ? 'settings.themeLight' : 'settings.themeDark')}
     </button>
   );
 }

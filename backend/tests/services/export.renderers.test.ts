@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import PDFDocument from 'pdfkit';
 import JSZip from 'jszip';
 import { renderDocumentToPdf } from '../../src/services/export/pdfRenderer.js';
 import { renderDocumentToDocx } from '../../src/services/export/docxRenderer.js';
@@ -64,6 +65,28 @@ describe('Export Renderers (PDF and DOCX)', () => {
       // 2. Contains embedded font reference (NotoSansEthiopic)
       const binaryStr = buffer.toString('latin1');
       expect(binaryStr).toContain('NotoSansEthiopic');
+    });
+
+    it('starts every section title and note at the left margin', async () => {
+      const startX = new Map<string, number>();
+      const original = PDFDocument.prototype.text;
+      const spy = vi.spyOn(PDFDocument.prototype, 'text').mockImplementation(function (
+        this: InstanceType<typeof PDFDocument>,
+        ...args: unknown[]
+      ) {
+        if (typeof args[1] !== 'number') startX.set(String(args[0]), this.x);
+        return Reflect.apply(original, this, args);
+      });
+      const model = buildReportDocumentModel(sampleReportData, { lang: 'am', format: 'pdf' });
+      await renderDocumentToPdf(model);
+      spy.mockRestore();
+
+      expect(model.sections.length).toBeGreaterThan(1);
+      for (const section of model.sections) {
+        expect(startX.get(section.title)).toBe(40);
+        if (section.note) expect(startX.get(section.note)).toBe(40);
+      }
+      for (const note of model.notes ?? []) expect(startX.get(`• ${note}`)).toBe(40);
     });
 
     it('renders a Tigrigna report to PDF without error', async () => {

@@ -25,8 +25,9 @@ describe('PWA Build Artifacts & Configuration', () => {
     expect(manifest.display).toBe('standalone');
     expect(manifest.scope).toBe('/');
     expect(manifest.id).toBe('/');
-    expect(manifest.name).toBe('Hisab Mezgeb');
-    expect(manifest.short_name).toBe('Hisab Mezgeb');
+    expect(manifest.name).toBe('ሒሳብ መዝገብ (Hisab Mezgeb)');
+    expect(manifest.short_name).toBe('ሒሳብ መዝገብ');
+    expect(manifest.lang).toBe('am');
     expect(manifest.theme_color).toBe('#2e5a27');
     expect(manifest.background_color).toBe('#f9f9f8');
 
@@ -38,6 +39,27 @@ describe('PWA Build Artifacts & Configuration', () => {
     expect(icon192).toBeDefined();
     expect(icon512).toBeDefined();
     expect(iconMaskable).toBeDefined();
+    for (const icon of manifest.icons) expect(fs.existsSync(path.join(distDir, icon.src))).toBe(true);
+    expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
+      '/entries?type=income',
+      '/debts',
+    ]);
+  });
+
+  it('links the one manifest from the app and the public pages', () => {
+    for (const page of ['app.html', 'index.html', 'ti.html', 'en.html']) {
+      const html = fs.readFileSync(path.join(distDir, page), 'utf8');
+      expect(html.match(/rel="manifest"/g)).toHaveLength(1);
+      expect(html).toContain('href="/manifest.webmanifest"');
+    }
+  });
+
+  it('keeps the app shell on the phone, never a public page or its files', () => {
+    const swContent = fs.readFileSync(path.join(distDir, 'sw.js'), 'utf8');
+    const urls = [...swContent.matchAll(/url:"([^"]+)"/g)].map((match) => match[1]);
+    expect(urls).toContain('app.html');
+    expect(urls.filter((url) => url.endsWith('.html'))).toEqual(['app.html']);
+    expect(urls.filter((url) => /landing-|og-image/.test(url))).toEqual([]);
   });
 
   it('sw.js precache list strictly contains NO /api entries', () => {
@@ -49,6 +71,16 @@ describe('PWA Build Artifacts & Configuration', () => {
     for (const entry of matches) {
       expect(entry).not.toMatch(/\/api\//i);
     }
+  });
+
+  it('the worker answers with the shell for app addresses, also with a query string, and for nothing else', () => {
+    const swContent = fs.readFileSync(path.join(distDir, 'sw.js'), 'utf8');
+    const source = swContent.match(/allowlist:\[\/(.+?)\/\],denylist/)![1];
+    const allowed = new RegExp(source);
+    for (const url of ['/home', '/entries?type=income', '/debts', '/debts/some-id?from=list', '/login'])
+      expect(allowed.test(url), url).toBe(true);
+    for (const url of ['/', '/ti', '/en', '/?a=/home', '/homes', '/debts/a/b', '/nothing'])
+      expect(allowed.test(url), url).toBe(false);
   });
 
   it('sw.js configures denylist for /api/ and extensions in navigation route and uses NetworkOnly for /api', () => {

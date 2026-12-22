@@ -1,189 +1,275 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { Trash2 } from 'lucide-react';
+import AmountInput from '@/components/common/AmountInput';
 import BottomSheet from '@/components/common/BottomSheet';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
-import AmountInput from '@/components/common/AmountInput';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
+import SaveError from '@/components/common/SaveError';
+import TextInput from '@/components/common/TextInput';
+import { Button } from '@/components/ui/button';
 import {
-  useUpdateBorrowRecord,
   useDeleteBorrowRecord,
-  useUpdatePayment,
   useDeletePayment,
+  useUpdateBorrowRecord,
+  useUpdatePayment,
 } from '@/hooks/useDebtCustomerDetail';
-import type { DebtHistoryItem } from '@/types/api';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useSubmitGuard } from '@/hooks/useSubmitGuard';
+import { useUnsavedInput } from '@/hooks/useUnsavedInput';
+import { formatFullDate } from '@/lib/date';
+import { amountText, parseTypedAmount } from '@/lib/entries';
 import { toUserError } from '@/lib/errors';
+import { saveFailure, type SaveFailure } from '@/lib/save';
+import { formatMoney } from '@/lib/money';
+import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
+import type { DebtCustomer, DebtHistoryItem } from '@/types/api';
+import { cents } from '../debts';
+import { FittedMoney } from './FittedMoney';
 
-interface EditHistoryRecordSheetProps {
-  customerId: string;
-  record: DebtHistoryItem | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
-
-function EditRecordForm({
-  customerId,
-  record,
-  onClose,
-}: {
-  customerId: string;
+interface EditRecordProps {
+  customer: DebtCustomer;
   record: DebtHistoryItem;
   onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const isBorrow = record.kind === 'borrow';
+}
 
-  const [amount, setAmount] = useState(String(record.amount));
-  const [itemsDescription, setItemsDescription] = useState(record.itemsDescription || '');
-  const [note, setNote] = useState('');
+function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
+  const { t } = useTranslation();
+  const isDebt = record.kind === 'borrow';
+  const savedAmount = amountText(record.amount);
+  const savedItems = record.itemsDescription ?? '';
+
+  const [amount, setAmount] = useState(savedAmount);
+  const [items, setItems] = useState(savedItems);
+  /** null until he types: an untouched note is neither shown as empty nor overwritten. */
+  const [typedNote, setTypedNote] = useState<string | null>(null);
   const [amountError, setAmountError] = useState('');
   const [itemsError, setItemsError] = useState('');
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
+  const [deleteFailure, setDeleteFailure] = useState('');
+  const [askDelete, setAskDelete] = useState(false);
+  const amountRef = useRef<HTMLInputElement>(null);
+  const itemsRef = useRef<HTMLInputElement>(null);
 
+  // A server older than this app does not send notes: say so, and never overwrite one unseen.
+  const noteIsUnread = record.note === undefined;
   const updateBorrow = useUpdateBorrowRecord();
-  const deleteBorrow = useDeleteBorrowRecord();
   const updatePayment = useUpdatePayment();
+  const deleteBorrow = useDeleteBorrowRecord();
   const deletePayment = useDeletePayment();
-
-  const isSaving = updateBorrow.isPending || updatePayment.isPending;
   const isDeleting = deleteBorrow.isPending || deletePayment.isPending;
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAmountError('');
-    setItemsError('');
+  const isOnline = useOnlineStatus();
+  const { run, busy } = useSubmitGuard();
+  const showSaved = useSaveFeedbackStore((s) => s.showSaved);
+  useUnsavedInput(amount !== savedAmount || items !== savedItems || typedNote !== null);
 
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      setAmountError(t('entries.errorAmountPositive', 'Amount must be greater than 0'));
+  const typed = parseTypedAmount(amount);
+  // Without this record the customer would owe this much; a payment can be at most that.
+  const mostPayable = (cents(customer.balance) + cents(record.amount)) / 100;
+  // The server lets a debt drop below what was already paid. The extra payment would then
+  // silently cancel the next debts, so he is asked to correct the payment first.
+  const paidMoreThan = (debtAmount: number) =>
+    isDebt && cents(customer.balance) - cents(record.amount) + cents(debtAmount) < 0;
+  // Shown while he types: one more digit never makes a payment that is too large right again.
+  const tooMuch =
+    !isDebt && typed !== null && cents(typed) > cents(mostPayable)
+      ? t('debts.paymentMaxError', { balance: formatMoney(mostPayable) })
+      : '';
+
+  const save = async () => {
+    const wrongAmount =
+      typed === null
+        ? t('entries.errorAmountRequired')
+        : typed <= 0
+          ? t('entries.errorAmountPositive')
+          : paidMoreThan(typed)
+            ? t('debts.overpaidWarning')
+            : tooMuch;
+    const wrongItems = isDebt && !items.trim() ? t('debts.itemsRequired') : '';
+    setAmountError(wrongAmount);
+    setItemsError(wrongItems);
+    if (typed === null || wrongAmount || wrongItems) {
+      (wrongAmount ? amountRef : itemsRef).current?.focus();
       return;
     }
 
-    if (isBorrow && !itemsDescription.trim()) {
-      setItemsError(t('debts.itemsRequired', 'Please describe what was borrowed'));
-      return;
-    }
-
+    setFailure(null);
+    // An emptied note is sent as '' so that clearing it is really saved.
+    const changes = { amount: typed, ...(typedNote === null ? {} : { note: typedNote.trim() }) };
     try {
-      if (isBorrow) {
+      if (isDebt) {
         await updateBorrow.mutateAsync({
-          customerId,
+          customerId: customer.id,
           recordId: record.id,
-          payload: {
-            amount: parsedAmount,
-            itemsDescription: itemsDescription.trim(),
-            note: note.trim() || undefined,
-          },
+          payload: { ...changes, itemsDescription: items.trim() },
         });
       } else {
         await updatePayment.mutateAsync({
-          customerId,
+          customerId: customer.id,
           paymentId: record.id,
-          payload: {
-            amount: parsedAmount,
-            note: note.trim() || undefined,
-          },
+          payload: changes,
         });
       }
-
-      toast.success(t('common.save', 'Saved'));
+      showSaved({
+        kind: record.kind,
+        action: 'updated',
+        name: customer.name,
+        date: record.date,
+        amount: typed,
+        recordId: record.id,
+      });
       onClose();
     } catch (err) {
-      toast.error(t(toUserError(err).messageKey));
+      setFailure(saveFailure(err, t));
     }
   };
 
   const handleDelete = async () => {
+    setDeleteFailure('');
     try {
-      if (isBorrow) {
-        await deleteBorrow.mutateAsync({ customerId, recordId: record.id });
+      if (isDebt) {
+        await deleteBorrow.mutateAsync({ customerId: customer.id, recordId: record.id });
       } else {
-        await deletePayment.mutateAsync({ customerId, paymentId: record.id });
+        await deletePayment.mutateAsync({ customerId: customer.id, paymentId: record.id });
       }
-
-      toast.success(t('entries.deletedToast', 'Deleted'));
-      setShowDeleteConfirm(false);
+      showSaved({
+        kind: record.kind,
+        action: 'deleted',
+        name: customer.name,
+        date: record.date,
+        amount: record.amount,
+      });
+      setAskDelete(false);
       onClose();
     } catch (err) {
-      toast.error(t(toUserError(err).messageKey));
+      setAskDelete(false);
+      setDeleteFailure(t(toUserError(err).messageKey));
     }
   };
 
   return (
     <>
-      <form onSubmit={handleSave} className="space-y-4 pt-1">
+      <form
+        noValidate
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isOnline) void run(save);
+        }}
+      >
         <AmountInput
+          ref={amountRef}
           id="edit-record-amount"
           value={amount}
           onChange={(val) => {
             setAmount(val);
             setAmountError('');
           }}
-          error={amountError}
+          error={amountError || tooMuch}
+          isFirstField
         />
 
-        {isBorrow && (
+        {isDebt && (
           <FormField
-            label={t('debts.itemsDescriptionLabel', 'What did they take?')}
-            id="edit-record-items"
+            htmlFor="edit-record-items"
+            label={t('debts.itemsDescriptionLabel')}
             error={itemsError}
           >
-            <textarea
+            <TextInput
+              ref={itemsRef}
               id="edit-record-items"
-              rows={2}
-              value={itemsDescription}
+              maxLength={500}
+              value={items}
+              hasError={!!itemsError}
+              aria-describedby={itemsError ? 'edit-record-items-error' : undefined}
               onChange={(e) => {
-                setItemsDescription(e.target.value);
+                setItems(e.target.value);
                 setItemsError('');
               }}
-              className="w-full rounded-xl border border-input bg-card p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder={t('debts.itemsPlaceholder')}
             />
           </FormField>
         )}
 
         <FormField
-          label={t('debts.noteLabel', 'Note')}
-          id="edit-record-note"
+          htmlFor="edit-record-note"
+          label={t('debts.noteLabel')}
           optional
+          helperText={noteIsUnread ? t('debts.noteUnread') : undefined}
         >
-          <PillInput
+          <TextInput
             id="edit-record-note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={t('entries.notePlaceholder', 'Add a note (optional)')}
+            maxLength={500}
+            value={typedNote ?? record.note ?? ''}
+            aria-describedby={noteIsUnread ? 'edit-record-note-helper' : undefined}
+            onChange={(e) => setTypedNote(e.target.value)}
           />
         </FormField>
 
-        <div className="flex items-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="h-[52px] px-4 rounded-full border border-destructive/30 text-destructive hover:bg-destructive/10 flex items-center justify-center gap-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
-          >
-            <Trash2 className="w-5 h-5" />
-            <span>{t('entries.delete', 'Delete')}</span>
-          </button>
-
-          <button
+        <SaveBar inSheet>
+          <SaveError kind={record.kind} failure={failure} />
+          <Button
             type="submit"
-            disabled={isSaving}
-            className="flex-1 h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+            size="lg"
+            className="w-full"
+            loading={busy}
+            disabled={!isOnline}
+            aria-describedby={!isOnline ? 'edit-record-offline-notice' : undefined}
           >
-            {isSaving ? t('common.loading', 'Loading...') : t('common.save', 'Save')}
-          </button>
+            {t(busy ? 'common.saving' : 'entries.updateEntry')}
+          </Button>
+          {!isOnline && <OfflineSaveNotice id="edit-record-offline-notice" />}
+        </SaveBar>
+
+        <div className="border-t border-border pt-4">
+          <p className="text-sm text-muted-foreground">{t('entries.fixedDateHint')}</p>
+          {deleteFailure && (
+            <p role="alert" className="mt-3 text-sm font-medium text-destructive">
+              {t('debts.deleteFailed')} {deleteFailure}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="destructive-outline"
+            className="mt-3 w-full"
+            disabled={!isOnline || busy || paidMoreThan(0)}
+            aria-describedby={paidMoreThan(0) ? 'delete-blocked' : undefined}
+            onClick={() => setAskDelete(true)}
+          >
+            <Trash2 aria-hidden="true" />
+            {t(isDebt ? 'debts.deleteDebt' : 'debts.deletePayment')}
+          </Button>
+          {paidMoreThan(0) && (
+            <p id="delete-blocked" className="mt-2 text-sm text-foreground">
+              {t('debts.deleteBlocked')}
+            </p>
+          )}
         </div>
       </form>
 
       <ConfirmDialog
-        open={showDeleteConfirm}
-        onOpenChange={setShowDeleteConfirm}
-        title={t('debts.deleteRecordTitle', 'Delete Record?')}
-        message={t('debts.deleteRecordMessage', 'Are you sure you want to delete this record?')}
-        confirmLabel={t('entries.delete', 'Delete')}
-        onConfirm={handleDelete}
-        tone="danger"
+        open={askDelete}
+        onOpenChange={setAskDelete}
+        title={t(isDebt ? 'debts.deleteDebtTitle' : 'debts.deletePaymentTitle')}
+        subject={
+          <>
+            <p className="@container">
+              <FittedMoney amount={record.amount} tone={isDebt ? 'owed' : 'default'} />
+            </p>
+            <p className="break-words text-sm text-foreground">
+              {[customer.name, formatFullDate(record.date)].join(' · ')}
+            </p>
+            {savedItems && (
+              <p className="break-words text-sm text-muted-foreground">{savedItems}</p>
+            )}
+          </>
+        }
+        message={t(isDebt ? 'debts.deleteDebtMessage' : 'debts.deletePaymentMessage')}
+        confirmLabel={t('entries.delete')}
+        onConfirm={() => void handleDelete()}
         loading={isDeleting}
       />
     </>
@@ -191,27 +277,21 @@ function EditRecordForm({
 }
 
 export function EditHistoryRecordSheet({
-  customerId,
+  customer,
   record,
-  open,
-  onOpenChange,
-}: EditHistoryRecordSheetProps) {
+  onClose,
+}: Omit<EditRecordProps, 'record'> & { record: DebtHistoryItem | null }) {
   const { t } = useTranslation();
-
   if (!record) return null;
 
   return (
     <BottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t('debts.editRecord', 'Edit Record')}
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t(record.kind === 'borrow' ? 'debts.editDebt' : 'debts.editPayment')}
+      description={`${customer.name} · ${formatFullDate(record.date)}`}
     >
-      <EditRecordForm
-        key={record.id}
-        customerId={customerId}
-        record={record}
-        onClose={() => onOpenChange(false)}
-      />
+      <EditRecordForm key={record.id} customer={customer} record={record} onClose={onClose} />
     </BottomSheet>
   );
 }

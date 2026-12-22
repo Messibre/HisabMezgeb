@@ -1,179 +1,232 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import AmountInput from '@/components/common/AmountInput';
 import BottomSheet from '@/components/common/BottomSheet';
+import ChoiceGroup from '@/components/common/ChoiceGroup';
+import DateChoice from '@/components/common/DateChoice';
+import DraftNotice from '@/components/common/DraftNotice';
+import FormField from '@/components/common/FormField';
+import { LedgerList } from '@/components/common/LedgerList';
+import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
+import SaveError from '@/components/common/SaveError';
+import TextInput from '@/components/common/TextInput';
+import { Button } from '@/components/ui/button';
+import { useCreatePayment } from '@/hooks/useDebtCustomerDetail';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
-import { useFormDraft, clearDraft } from '@/hooks/useFormDraft';
-import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
-import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
-import { toUserError } from '@/lib/errors';
-import AmountInput from '@/components/common/AmountInput';
-import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
-import SegmentedControl from '@/components/common/SegmentedControl';
-import { useCreatePayment } from '@/hooks/useDebtCustomerDetail';
-import { todayLocal, isFutureDate } from '@/lib/date';
+import { useUnsavedInput } from '@/hooks/useUnsavedInput';
+import { isFutureDate, todayLocal } from '@/lib/date';
+import { amountText, parseTypedAmount } from '@/lib/entries';
+import {
+  newRecordId,
+  saveFailure,
+  unsureFailure,
+  unsureIdAfter,
+  type SaveFailure,
+} from '@/lib/save';
 import { formatMoney } from '@/lib/money';
-import DateSelect from '@/components/common/DateSelect';
+import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
+import { cents } from '../debts';
+import { FittedMoney } from './FittedMoney';
 
-interface AddPaymentSheetProps {
-  customerId: string;
-  balance: number;
+interface PaymentFormProps {
+  customer: { id: string; name: string; balance: number };
+  onEditRecord: (customerId: string, recordId: string) => void;
+}
+
+interface AddPaymentSheetProps extends PaymentFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function AddPaymentSheet({ customerId, balance, open, onOpenChange }: AddPaymentSheetProps) {
+function PaymentForm({
+  customer,
+  onEditRecord,
+  onClose,
+}: PaymentFormProps & { onClose: () => void }) {
   const { t } = useTranslation();
   const today = todayLocal();
-  const [paymentType, setPaymentType] = useState<'full' | 'part'>('part');
+  const { balance } = customer;
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(today);
   const [note, setNote] = useState('');
   const [amountError, setAmountError] = useState('');
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
+  /** Not empty while nobody knows whether this payment was saved. Then only the same one can be sent. */
+  const [unsureId, setUnsureId] = useState('');
+  const amountRef = useRef<HTMLInputElement>(null);
 
   const createPayment = useCreatePayment();
   const isOnline = useOnlineStatus();
-  const { run: runGuarded, busy: isSubmitting } = useSubmitGuard();
-  const showSaved = useSaveFeedbackStore((st) => st.showSaved);
-  const showFailed = useSaveFeedbackStore((st) => st.showFailed);
-  const draftKey = `payment:${customerId}`;
-  useFormDraft(draftKey, { amount, note }, (draft) => {
-    if (draft.amount) setAmount(draft.amount);
-    if (draft.note) setNote(draft.note);
-  });
+  const { run, busy } = useSubmitGuard();
+  const showSaved = useSaveFeedbackStore((s) => s.showSaved);
 
-  const handleTypeChange = (newType: string) => {
-    setPaymentType(newType as 'full' | 'part');
-    if (newType === 'full') {
-      setAmount(String(balance));
-      setAmountError('');
+  const draftKey = `payment:${customer.id}`;
+  const { wasRestored, forget } = useFormDraft(
+    draftKey,
+    { unsureId, amount, note, date: date === today ? '' : date },
+    (draft) => {
+      if (draft.unsureId) setUnsureId(draft.unsureId);
+      if (draft.amount) setAmount(draft.amount);
+      if (draft.note) setNote(draft.note);
+      if (draft.date) setDate(draft.date);
     }
-  };
+  );
+  useUnsavedInput(!!amount || !!note);
 
-  const handleAmountChange = (val: string) => {
-    setAmount(val);
+  const typed = parseTypedAmount(amount);
+  // Only a preview of what the server will work out; whole cents, so 0.30 stays 0.30.
+  const left = typed === null ? null : (cents(balance) - cents(typed)) / 100;
+  const isTooMuch = !unsureId && left !== null && left < 0;
+  const tooMuch = isTooMuch ? t('debts.paymentMaxError', { balance: formatMoney(balance) }) : '';
+
+  const startFresh = () => {
+    forget();
+    setAmount('');
+    setDate(today);
+    setNote('');
     setAmountError('');
-    // If user edits amount manually, move segmented control to 'part'
-    if (parseFloat(val) !== balance) {
-      setPaymentType('part');
-    }
+    setFailure(null);
+    setUnsureId('');
+    amountRef.current?.focus();
   };
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isOnline) return;
-    void runGuarded(submit);
-  };
-
-  const submit = async () => {
-    setAmountError('');
-
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      setAmountError(t('entries.errorAmountPositive', 'Amount must be greater than 0'));
+  const save = async () => {
+    const error =
+      typed === null
+        ? t('entries.errorAmountRequired')
+        : typed <= 0
+          ? t('entries.errorAmountPositive')
+          : isFutureDate(date)
+            ? t('entries.errorFutureDate')
+            : tooMuch;
+    if (typed === null || error) {
+      setAmountError(error);
+      amountRef.current?.focus();
       return;
     }
-
-    if (parsedAmount > balance) {
-      setAmountError(
-        t('debts.paymentMaxError', {
-          balance: formatMoney(balance),
-          defaultValue: `Cannot be more than what is owed (ETB ${formatMoney(balance)})`,
-        })
-      );
-      return;
-    }
-
-    if (isFutureDate(date)) {
-      setAmountError(t('entries.errorFutureDate', 'Date cannot be in the future'));
-      return;
-    }
-
+    setFailure(null);
+    const id = unsureId || newRecordId();
     try {
-      const created = await createPayment.mutateAsync({
-        customerId,
-        payload: {
-          date,
-          amount: parsedAmount,
-          note: note.trim() || undefined,
-        },
+      const { payment } = await createPayment.mutateAsync({
+        customerId: customer.id,
+        payload: { id, date, amount: typed, note: note.trim() || undefined },
       });
-
-      showSaved({ kind: 'payment', date, amount: parsedAmount, recordId: created?.payment?.id });
-      clearDraft(draftKey);
-      setAmount('');
-      setNote('');
-      setPaymentType('part');
-      onOpenChange(false);
+      forget();
+      showSaved({
+        kind: 'payment',
+        name: customer.name,
+        date,
+        amount: typed,
+        recordId: payment.id,
+        onFix: () => onEditRecord(customer.id, payment.id),
+      });
+      onClose();
     } catch (err) {
-      showFailed({ kind: 'payment', message: t(toUserError(err).messageKey) });
+      setFailure(saveFailure(err, t));
+      setUnsureId(unsureIdAfter(err, id, !!unsureId));
     }
   };
 
   return (
-    <BottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t('debts.addPayment', 'Add Payment')}
+    <form
+      noValidate
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (isOnline) void run(save);
+      }}
     >
-      <form onSubmit={handleSave} className="space-y-4 pt-1">
-        <SegmentedControl
-          name="payment-type"
-          value={paymentType}
-          onChange={handleTypeChange}
-          options={[
-            { value: 'full', label: t('debts.fullAmount', 'Full amount') },
-            { value: 'part', label: t('debts.partOfIt', 'Part of it') },
+      {wasRestored && <DraftNotice onStartFresh={startFresh} />}
+
+      <fieldset disabled={!!unsureId} className="min-w-0 space-y-5">
+        <ChoiceGroup
+          label={t('debts.howMuchPaid')}
+          choices={[
+            { value: 'full', label: t('debts.fullAmount') },
+            { value: 'part', label: t('debts.partOfIt') },
           ]}
+          value={left === 0 ? 'full' : 'part'}
+          onChange={(next) => {
+            setAmountError('');
+            setAmount(next === 'full' ? amountText(balance) : '');
+            if (next === 'part') amountRef.current?.focus();
+          }}
         />
 
-        <AmountInput
-          id="payment-amount"
-          value={amount}
-          onChange={handleAmountChange}
-          error={amountError}
-        />
-
-        <div className="bg-card border border-border/40 rounded-xl p-3">
-          <DateSelect
-            label={t('entries.dateLabel', 'Date')}
-            id="payment-date"
-            value={date}
-            max={today}
-            onChange={(ymd) => {
-              setDate(ymd);
+        <div className="space-y-3">
+          <AmountInput
+            ref={amountRef}
+            id="payment-amount"
+            value={amount}
+            onChange={(val) => {
+              setAmount(val);
+              setAmountError('');
             }}
+            error={amountError || tooMuch}
+            isFirstField
           />
+
+          <LedgerList>
+            {[
+              { label: t('debts.owesNow'), amount: balance },
+              { label: t('debts.leftAfter'), amount: isTooMuch ? null : (left ?? balance) },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="@container flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-3"
+              >
+                <span className="min-w-0 text-sm font-medium text-foreground">{row.label}</span>
+                <FittedMoney amount={row.amount} className="ml-auto text-right" />
+              </div>
+            ))}
+          </LedgerList>
         </div>
 
-        <FormField label={t('debts.noteLabel', 'Note')} id="payment-note" optional>
-          <PillInput
+        <DateChoice id="payment-date" value={date} onChange={setDate} />
+
+        <FormField htmlFor="payment-note" label={t('debts.noteLabel')} optional>
+          <TextInput
             id="payment-note"
+            maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={t('entries.notePlaceholder', 'Add a note (optional)')}
           />
         </FormField>
 
-        <p className="text-xs text-muted-foreground text-center bg-primary/5 border border-primary/15 rounded-xl p-3">
-          {t('debts.paymentAmountHelper', "Remember to include this cash in today's income total.")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t('debts.paymentAmountHelper')}</p>
+      </fieldset>
 
-        <div className="pt-2">
-          <button
-            type="submit"
-            disabled={createPayment.isPending || isSubmitting || !isOnline}
-            aria-describedby={!isOnline ? 'payment-offline-notice' : undefined}
-            className="w-full h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
-          >
-            {createPayment.isPending || isSubmitting
-              ? t('common.loading', 'Loading...')
-              : t('debts.savePayment', 'Save Payment')}
-          </button>
-          {!isOnline && <OfflineSaveNotice id="payment-offline-notice" />}
-        </div>
-      </form>
+      <SaveBar inSheet>
+        <SaveError kind="payment" failure={failure ?? (unsureId ? unsureFailure(t) : null)} />
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          loading={busy}
+          disabled={!isOnline}
+          aria-describedby={!isOnline ? 'payment-offline-notice' : undefined}
+        >
+          {t(busy ? 'common.saving' : 'debts.savePayment')}
+        </Button>
+        {!isOnline && <OfflineSaveNotice id="payment-offline-notice" />}
+      </SaveBar>
+    </form>
+  );
+}
+
+export function AddPaymentSheet({ open, onOpenChange, ...form }: AddPaymentSheetProps) {
+  const { t } = useTranslation();
+  return (
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('debts.addPayment')}
+      description={form.customer.name}
+    >
+      <PaymentForm {...form} onClose={() => onOpenChange(false)} />
     </BottomSheet>
   );
 }

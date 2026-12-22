@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 
 export interface SegmentedControlOption {
   value: string;
@@ -9,33 +9,42 @@ export interface SegmentedControlProps {
   options: SegmentedControlOption[];
   value: string;
   onChange: (value: string) => void;
+  /** Says what the tabs switch between, for screen readers. */
+  ariaLabel?: string;
   className?: string;
-  name?: string;
 }
 
+/** Tabs: switches what the screen below shows. To pick a value in a form, use ChoiceGroup. */
 export default function SegmentedControl({
   options,
   value,
   onChange,
+  ariaLabel,
   className = '',
 }: SegmentedControlProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const nextIndex = (index + 1) % options.length;
-      onChange(options[nextIndex].value);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const nextIndex = (index - 1 + options.length) % options.length;
-      onChange(options[nextIndex].value);
-    }
+    const step =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? 1
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? -1
+          : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (index + step + options.length) % options.length;
+    onChange(options[next].value);
+    listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
 
   return (
     <div
+      ref={listRef}
       role="tablist"
+      aria-label={ariaLabel}
       aria-orientation="horizontal"
-      className={`flex w-full items-center rounded-full bg-surface-container-low p-1 gap-1 border border-border/20 ${className}`}
+      className={`flex w-full flex-wrap gap-1 rounded-xl bg-surface-container-high p-1 ${className}`}
     >
       {options.map((opt, i) => {
         const isSelected = opt.value === value;
@@ -48,10 +57,10 @@ export default function SegmentedControl({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, i)}
-            className={`flex-1 min-h-[40px] rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`min-h-12 flex-auto rounded-md px-2 py-2 text-sm leading-tight transition-colors duration-150 ${
               isSelected
-                ? 'bg-primary text-on-primary shadow-sm'
-                : 'text-on-surface-variant hover:text-foreground hover:bg-muted/40'
+                ? 'bg-card font-bold text-primary shadow-card dark:bg-primary-container dark:text-on-primary-container'
+                : 'font-medium text-on-surface-variant hover:text-foreground'
             }`}
           >
             {opt.label}

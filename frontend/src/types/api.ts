@@ -90,6 +90,8 @@ export interface FundingEntry {
 }
 
 export interface CreateFundingPayload {
+  /** Chosen by the app, see newRecordId. */
+  id?: string;
   date: string;
   type: FundingEntry['type'];
   amount: number;
@@ -109,6 +111,8 @@ export interface DebtCustomer {
 }
 
 export interface CreateCustomerPayload {
+  /** Chosen by the app, see newRecordId. */
+  id?: string;
   name: string;
   note?: string;
 }
@@ -124,6 +128,8 @@ export interface DebtHistoryItem {
   date: string;
   amount: number;
   itemsDescription: string | null;
+  /** Missing when the server is older than this app. */
+  note?: string | null;
 }
 
 export interface DebtCustomerDetail extends DebtCustomer {
@@ -140,6 +146,8 @@ export interface BorrowRecord {
 }
 
 export interface CreateBorrowPayload {
+  /** Chosen by the app, see newRecordId. */
+  id?: string;
   date: string;
   amount: number;
   itemsDescription: string;
@@ -161,6 +169,8 @@ export interface PaymentRecord {
 }
 
 export interface CreatePaymentPayload {
+  /** Chosen by the app, see newRecordId. */
+  id?: string;
   date: string;
   amount: number;
   note?: string;

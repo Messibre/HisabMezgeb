@@ -88,7 +88,7 @@ describe('Reports Feature & Page', () => {
   });
 
   describe('CategoryBreakdownList component', () => {
-    it('renders category rows with progress bars and badges', () => {
+    it('renders category rows with signed amounts, percentages and their group in words', () => {
       render(
         <CategoryBreakdownList
           items={[
@@ -100,12 +100,15 @@ describe('Reports Feature & Page', () => {
       );
 
       expect(screen.getByText('Sugar Stock')).toBeInTheDocument();
-      expect(screen.getByText('6,000')).toBeInTheDocument();
+      expect(screen.getByText('−6,000')).toBeInTheDocument();
       expect(screen.getByText('60%')).toBeInTheDocument();
+
+      expect(screen.getByText('Shop')).toBeInTheDocument();
 
       expect(screen.getByText('Home Electricity')).toBeInTheDocument();
       expect(screen.getByText('4,000')).toBeInTheDocument();
       expect(screen.getByText('40%')).toBeInTheDocument();
+      expect(screen.getByText('Personal and family')).toBeInTheDocument();
     });
 
     it('shows empty fallback if no items or all totals are zero', () => {
@@ -124,15 +127,15 @@ describe('Reports Feature & Page', () => {
       expect(screen.getByRole('radio', { name: 'Custom range' })).toBeInTheDocument();
     });
 
-    it('displays summary overview cards with formatted amounts', () => {
+    it('displays income and spending rows with formatted amounts', () => {
       renderReportsPage();
-      expect(screen.getByText('Total Income')).toBeInTheDocument();
+      expect(screen.getByText('Total income')).toBeInTheDocument();
       expect(screen.getByText(/45,000/)).toBeInTheDocument();
 
-      expect(screen.getByText('Business Expenses')).toBeInTheDocument();
+      expect(screen.getByText('Shop expenses')).toBeInTheDocument();
       expect(screen.getByText(/12,000/)).toBeInTheDocument();
 
-      expect(screen.getByText('Personal / Family Draws')).toBeInTheDocument();
+      expect(screen.getByText('Personal and family spending')).toBeInTheDocument();
       expect(screen.getAllByText(/4,000/).length).toBeGreaterThanOrEqual(1);
 
       expect(screen.getByText('Owed to you')).toBeInTheDocument();
@@ -141,10 +144,11 @@ describe('Reports Feature & Page', () => {
 
     it('displays debt activity for the period', () => {
       renderReportsPage();
-      expect(screen.getByText('Debt Activity (This Period)')).toBeInTheDocument();
-      expect(screen.getByText('Newly Borrowed')).toBeInTheDocument();
+      expect(screen.getByText('Customer debts')).toBeInTheDocument();
+      expect(screen.getByText('Borrowed in this period')).toBeInTheDocument();
       expect(screen.getByText(/6,000/)).toBeInTheDocument();
-      expect(screen.getByText(/3,500/)).toBeInTheDocument();
+      // Repaid debt is not income, so it carries no plus.
+      expect(screen.getByText(/3,500/).textContent).not.toContain('+');
     });
 
     it('shows loading skeleton when query is in flight', () => {
@@ -198,6 +202,60 @@ describe('Reports Feature & Page', () => {
       const fromDay = within(fromGroup).getByLabelText('Day') as HTMLSelectElement;
       fireEvent.change(fromDay, { target: { value: '1' } });
       expect(fromDay.value).toBe('1');
+    });
+
+    it('explains a range that ends before it starts and does not load it', () => {
+      renderReportsPage();
+      fireEvent.click(screen.getByRole('radio', { name: 'Custom range' }));
+      const toYear = within(screen.getByRole('group', { name: 'To' })).getByLabelText(
+        'Year'
+      ) as HTMLSelectElement;
+      fireEvent.change(toYear, { target: { value: String(Number(toYear.value) - 2) } });
+      mockUseReportSummary.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+
+      expect(screen.getByRole('alert')).toHaveTextContent(/cannot be after/i);
+      expect(mockUseReportSummary).not.toHaveBeenCalled();
+    });
+
+    it('explains why a period longer than a year cannot be downloaded', () => {
+      renderReportsPage();
+      fireEvent.click(screen.getByRole('radio', { name: 'Custom range' }));
+      const fromYear = within(screen.getByRole('group', { name: 'From' })).getByLabelText(
+        'Year'
+      ) as HTMLSelectElement;
+      fireEvent.change(fromYear, { target: { value: String(Number(fromYear.value) - 2) } });
+      fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+
+      const download = screen.getByText('Export').closest('button');
+      expect(download).toBeDisabled();
+      expect(download).toHaveAccessibleDescription(/one year or less/i);
+    });
+
+    it('says what to do when nothing was recorded, and still shows what is owed', () => {
+      mockUseReportSummary.mockReturnValue({
+        data: {
+          totalIncome: 0,
+          totalBusinessExpenses: 0,
+          totalPersonalDraws: 0,
+          totalFundingIn: 0,
+          totalFundingOut: 0,
+          totalOwedByCustomers: 8500,
+        },
+        isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
+      });
+      mockUseDebtsPeriodReport.mockReturnValue({
+        data: { totalNewlyBorrowed: 0, totalRepaidInPeriod: 0 },
+        isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
+      });
+      renderReportsPage();
+      const notice = screen.getByTestId('reports-empty-notice');
+      expect(within(notice).getByRole('link')).toHaveAttribute('href', '/entries');
+      expect(screen.getByText(/8,500/)).toBeInTheDocument();
     });
   });
 });

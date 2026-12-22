@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 
 export interface EmptyStateProps {
-  icon: ReactNode;
   title: string;
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  icon?: ReactNode;
   className?: string;
 }
 
+/** Says what will appear here and, when it helps, offers the next step. */
 export default function EmptyState({
   icon,
   title,
@@ -19,25 +21,19 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-card/60 border border-border/30 ${className}`}
+      className={`flex flex-col items-center rounded-xl border border-dashed border-outline-variant px-6 py-8 text-center ${className}`}
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
-        {icon}
-      </div>
-      <h3 className="text-base font-semibold text-foreground mb-1">{title}</h3>
-      {description && (
-        <p className="text-sm text-on-surface-variant max-w-xs mb-5">
-          {description}
-        </p>
+      {icon && (
+        <div className="mb-3 text-outline" aria-hidden="true">
+          {icon}
+        </div>
       )}
+      <h3 className="max-w-sm text-base font-semibold text-foreground">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
       {actionLabel && onAction && (
-        <button
-          type="button"
-          onClick={onAction}
-          className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary shadow-xs"
-        >
+        <Button type="button" onClick={onAction} className="mt-5">
           {actionLabel}
-        </button>
+        </Button>
       )}
     </div>
   );

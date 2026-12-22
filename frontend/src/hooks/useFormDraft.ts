@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const DRAFT_PREFIX = 'hisab-draft:';
 
@@ -37,14 +37,19 @@ export function clearAllDrafts() {
  * Keeps the typed fields of an unsaved form in sessionStorage and restores them
  * once when the form mounts (after a reload or when the app is reopened).
  * Only plain form fields are stored, never server data.
+ *
+ * `wasRestored` is true while the form shows such older text; `forget` is called when
+ * it was saved or thrown away.
  */
 export function useFormDraft(
   key: string,
   fields: DraftFields,
-  restore: (draft: DraftFields) => void,
+  /** Returns false when the draft does not belong here. */
+  restore: (draft: DraftFields) => void | false
 ) {
   const restoredFor = useRef<string | null>(null);
   const restoreRef = useRef(restore);
+  const [wasRestored, setWasRestored] = useState(false);
   useEffect(() => {
     restoreRef.current = restore;
   });
@@ -53,7 +58,7 @@ export function useFormDraft(
     if (restoredFor.current === key) return;
     restoredFor.current = key;
     const draft = readDraft(key);
-    if (draft) restoreRef.current(draft);
+    if (draft && restoreRef.current(draft) !== false) setWasRestored(true);
   }, [key]);
 
   const serialized = JSON.stringify(fields);
@@ -68,4 +73,11 @@ export function useFormDraft(
       // Storage full or unavailable: drafts are a convenience only.
     }
   }, [key, serialized]);
+
+  const forget = useCallback(() => {
+    clearDraft(key);
+    setWasRestored(false);
+  }, [key]);
+
+  return { wasRestored, forget };
 }

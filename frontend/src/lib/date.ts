@@ -82,6 +82,17 @@ export function formatDate(date: Date | string, lang?: string): string {
   return formatCalendarDate(apiDate, lang || i18n.language || 'en', currentCalendar());
 }
 
+/** The date in the user's calendar, also for today and yesterday. */
+export function formatFullDate(date: Date | string): string {
+  return formatCalendarDate(toApiDate(date), i18n.language || 'en', currentCalendar());
+}
+
+/** Moves a YYYY-MM-DD date by whole days. */
+export function addDays(ymd: string, days: number): string {
+  const d = parseLocalDate(ymd);
+  return toApiDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + days));
+}
+
 export function isFutureDate(date: Date | string): boolean {
   const apiDate = toApiDate(date);
   const today = todayLocal();

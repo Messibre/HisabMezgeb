@@ -127,7 +127,7 @@ export const I18N_STRINGS: Record<
   },
   am: {
     reportTitle: 'የፋይናንስ ሪፖርት',
-    statementTitle: 'የደንበኛ ሂሳብ መግለጫ',
+    statementTitle: 'የደንበኛ ሒሳብ መግለጫ',
     period: (from, to) => `ጊዜ፡ ከ ${from} እስከ ${to}`,
     generatedOn: (date) => `የተዘጋጀበት ቀን፡ ${date}`,
     shopNameLabel: 'የሱቅ ስም',
@@ -138,7 +138,7 @@ export const I18N_STRINGS: Record<
     personalDraws: 'የግል/የቤተሰብ ወጪዎች',
     fundingIn: 'የገባ ተጨማሪ ገንዘብ',
     fundingOut: 'የተመለሰ ተጨማሪ ገንዘብ',
-    totalOwedToday: 'በደንበኞች የተያዘ ጠቅላላ ዕዳ (ዛሬ)',
+    totalOwedToday: 'ከደንበኞች የሚጠበቅ (ዛሬ)',
     totalOwedNote: 'የደንበኞች ዕዳ የዛሬውን አጠቃላይ ቀሪ ዕዳ ያሳያል (በጊዜው ያልተገደበ)።',
     incomeNote: 'ጠቅላላ ገቢ ከደንበኞች ዕዳ ክፍያ የተሰበሰበውን ጥሬ ገንዘብ ያካትታል።',
     wordFontNote:
@@ -158,7 +158,7 @@ export const I18N_STRINGS: Record<
     runningBalance: 'ቀሪ ዕዳ',
     borrowKind: 'ብድር',
     paymentKind: 'ክፍያ',
-    closingLineZero: 'ሂሳብዎ ሙሉ በሙሉ ተጠናቋል። ቀሪ ዕዳ፡ ETB 0.00። እናመሰግናለን!',
+    closingLineZero: 'ሒሳብዎ ሙሉ በሙሉ ተጠናቋል። ቀሪ ዕዳ፡ ብር 0.00። እናመሰግናለን!',
     closingLinePositive: 'እባክዎ ቀሪ ዕዳዎን ያጠናቁ። ከእኛ ጋር ስለሰሩ እናመሰግናለን።',
     financialSummary: 'የፋይናንስ ማጠቃለያ',
   },
@@ -173,9 +173,9 @@ export const I18N_STRINGS: Record<
     totalIncome: 'ጠቕላላ ኣታዊ',
     businessExpenses: 'ወጻኢታት ድኳን',
     personalDraws: 'ናይ ውልቂ/ስድራ ወጻኢታት',
-    fundingIn: 'ዝኣተወ ወፍሪ',
-    fundingOut: 'ዝተመልሰ ወፍሪ',
-    totalOwedToday: 'ብዓማዊል ዘሎ ጠቕላላ ዕዳ (ሎሚ)',
+    fundingIn: 'ዝኣተወ ተወሳኺ ገንዘብ',
+    fundingOut: 'ዝተመልሰ ተወሳኺ ገንዘብ',
+    totalOwedToday: 'ካብ ዓማዊል ዝጽበ (ሎሚ)',
     totalOwedNote: 'ናይ ዓማዊል ዕዳ ናይ ሎሚ ጠቕላላ ዘይተኸፍለ ዕዳ የርኢ (በቲ እዋን ዘይተወሰነ)።',
     incomeNote: 'ጠቕላላ ኣታዊ ካብ ክፍሊት ዕዳ ዓማዊል ዝተረኽበ ጥረ ገንዘብ የጠቓልል።',
     wordFontNote:
@@ -195,7 +195,7 @@ export const I18N_STRINGS: Record<
     runningBalance: 'ቀሪ ዕዳ',
     borrowKind: 'ልቓሕ',
     paymentKind: 'ክፍሊት',
-    closingLineZero: 'ሒሳብኩም ምሉእ ብምሉእ ተኸፊሉ። ቀሪ ዕዳ፡ ETB 0.00። ነመስግን!',
+    closingLineZero: 'ሒሳብኩም ምሉእ ብምሉእ ተኸፊሉ። ቀሪ ዕዳ፡ ብር 0.00። ነመስግን!',
     closingLinePositive: 'በጃኹም ዝተረፈ ዕዳኹም ኣጻፍፉ። ምሳና ስለ ዝሰራሕኩም ነመስግን።',
     financialSummary: 'ሓፈሻዊ ትሕዝቶ ፋይናንስ',
   },
@@ -225,7 +225,7 @@ const SYSTEM_CATEGORY_NAMES: Record<string, Record<SupportedLang, string>> = {
   'Cost of Goods': { en: 'Cost of Goods', am: 'የዕቃ ግዢ', ti: 'ዕድጊት ኣቑሑ' },
   Equb: { en: 'Equb', am: 'ዕቁብ', ti: 'ዕቑብ' },
   'Home Necessities': { en: 'Home Necessities', am: 'የቤት ፍጆታ', ti: 'ናይ ገዛ ኣድላዪ ነገራት' },
-  'Debt payment': { en: 'Debt payment', am: 'የዕዳ ክፍያ', ti: 'ክፍሊት ዕዳ' },
+  'Debt payment': { en: 'Debt payment', am: 'የራሴ ዕዳ ክፍያ', ti: 'ናይ ባዕለይ ዕዳ ክፍሊት' },
 };
 
 export function displayCategoryName(name: string, lang: SupportedLang): string {

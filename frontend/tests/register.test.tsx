@@ -29,7 +29,7 @@ describe('M8 Register Page', () => {
     renderRegisterPage();
     expect(screen.getByLabelText(/phone number/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^password/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/shop or business name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/shop name/i)).toBeInTheDocument();
     expect(screen.getByText(/\(optional\)/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
     const loginLink = screen.getByRole('link', { name: /log in/i });
@@ -42,8 +42,8 @@ describe('M8 Register Page', () => {
     const submitBtn = screen.getByRole('button', { name: /create account/i });
     fireEvent.click(submitBtn);
 
-    expect(await screen.findByText(/enter a valid phone number/i)).toBeInTheDocument();
-    expect(await screen.findByText(/password must be at least 8 characters/i)).toBeInTheDocument();
+    expect(await screen.findByText(/write your phone number/i)).toBeInTheDocument();
+    expect(await screen.findByText(/password is too short/i)).toBeInTheDocument();
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
@@ -73,7 +73,7 @@ describe('M8 Register Page', () => {
 
     const phoneInput = screen.getByLabelText(/phone number/i);
     const passwordInput = screen.getByLabelText(/^password/i);
-    const shopInput = screen.getByLabelText(/shop or business name/i);
+    const shopInput = screen.getByLabelText(/shop name/i);
     const submitBtn = screen.getByRole('button', { name: /create account/i });
 
     fireEvent.change(phoneInput, { target: { value: '0911223344' } });
@@ -105,7 +105,13 @@ describe('M8 Register Page', () => {
     fireEvent.change(passwordInput, { target: { value: 'password123' } });
     fireEvent.click(submitBtn);
 
-    expect(await screen.findByText(/this phone number is already registered/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/this phone number already has an account/i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /log in with this number/i })).toHaveAttribute(
+      'href',
+      '/login'
+    );
   });
 
   it('disables submit button and shows loading state while submitting', async () => {
@@ -133,5 +139,14 @@ describe('M8 Register Page', () => {
     await act(async () => {
       resolvePromise();
     });
+  });
+
+  it('stops a phone number with a missing digit before it becomes an account', async () => {
+    renderRegisterPage();
+    fireEvent.change(screen.getByLabelText(/phone number/i), { target: { value: '091122334' } });
+    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+    expect(await screen.findByText(/write all 10 digits/i)).toBeInTheDocument();
+    expect(mockRegister).not.toHaveBeenCalled();
   });
 });

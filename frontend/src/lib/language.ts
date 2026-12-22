@@ -13,7 +13,7 @@ const isSupported = (value: unknown): value is AppLanguage =>
  * 2. the device language when it is Tigrigna or Amharic,
  * 3. Amharic — also on an English phone.
  *
- * index.html repeats these rules in an inline script to set <html lang> before
+ * app.html repeats these rules in an inline script to set <html lang> before
  * first paint; keep the two in sync.
  */
 export function resolveInitialLanguage(

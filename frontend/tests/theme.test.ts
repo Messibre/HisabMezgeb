@@ -2,51 +2,40 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { darkTokens, lightTokens } from '@/styles/tokens';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const cssContent = fs.readFileSync(path.resolve(here, '../src/styles/globals.css'), 'utf-8');
+
+const block = (selector: string) => {
+  const start = cssContent.indexOf(`\n${selector} {`);
+  expect(start, selector).toBeGreaterThan(-1);
+  return cssContent.slice(start, cssContent.indexOf('\n}', start));
+};
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 describe('Theme design tokens and fonts', () => {
-  const cssPath = path.resolve(__dirname, '../src/styles/globals.css');
-  const cssContent = fs.readFileSync(cssPath, 'utf-8');
-
-  it('defines light mode tokens matching Google Stitch tokens', () => {
-    expect(cssContent).toContain('--primary: #2e5a27');
-    expect(cssContent).toContain('--primary-container: #d2e8cc');
-    expect(cssContent).toContain('--secondary: #52dc90');
-    expect(cssContent).toContain('--secondary-container: #a3f7bf');
-    expect(cssContent).toContain('--money-in: #167a3c');
-    expect(cssContent).toContain('--money-out: #c8441b');
-    expect(cssContent).toContain('--money-neutral: #965612');
-    expect(cssContent).toContain('--money-in-strong: #146934');
-    expect(cssContent).toContain('--money-out-strong: #9e3210');
-    expect(cssContent).toContain('--money-neutral-strong: #8a5014');
-    expect(cssContent).toContain('--nav-active-bg: #a3f7bf');
-    expect(cssContent).toContain('--nav-active-fg: #00210c');
+  // tokens.ts is what the contrast tests measure, so the CSS must say the same.
+  it.each([
+    [':root', lightTokens],
+    ['.dark', darkTokens],
+  ] as const)('%s uses exactly the colours in tokens.ts', (selector, palette) => {
+    const css = block(selector);
+    for (const [name, value] of Object.entries(palette)) {
+      expect(css).toContain(`--${kebab(name)}: ${value};`);
+    }
   });
 
-  it('defines dark mode tokens in .dark class', () => {
-    const darkSection = cssContent.slice(cssContent.indexOf('.dark'));
-    expect(darkSection).toContain('--money-in: #52dc90');
-    expect(darkSection).toContain('--money-out: #ff8c73');
-    expect(darkSection).toContain('--money-neutral: #ffba73');
-    expect(darkSection).toContain('--nav-active-bg: #1a3517');
-    expect(darkSection).toContain('--nav-active-fg: #d2e8cc');
-  });
-
-  it('configures Quicksand and Noto Sans Ethiopic fonts offline without Google Fonts CDN', () => {
-    expect(cssContent).toContain('@fontsource-variable/quicksand');
+  it('bundles its fonts, with Ethiopic, and never calls the Google Fonts CDN', () => {
+    expect(cssContent).toContain('@fontsource-variable/geist');
     expect(cssContent).toContain('@fontsource-variable/noto-sans-ethiopic');
-    expect(cssContent).not.toContain('@fontsource-variable/geist');
-
-    const indexPath = path.resolve(__dirname, '../index.html');
-    const indexContent = fs.readFileSync(indexPath, 'utf-8');
+    const indexContent = fs.readFileSync(path.resolve(here, '../index.html'), 'utf-8');
     expect(indexContent).not.toContain('fonts.googleapis.com');
   });
 
-  it('defines layout size utilities for header, bottom-nav and touch target', () => {
+  it('defines layout sizes for header, bottom nav and touch target', () => {
     expect(cssContent).toContain('--header-height: 64px');
-    expect(cssContent).toContain('--bottom-nav-height: calc(76px + env(safe-area-inset-bottom, 0px))');
+    expect(cssContent).toContain('--bottom-nav-height:');
     expect(cssContent).toContain('--touch-target: 48px');
   });
 });

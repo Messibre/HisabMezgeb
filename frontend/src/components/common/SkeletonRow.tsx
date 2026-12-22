@@ -5,7 +5,7 @@ export interface SkeletonRowProps {
 export function SkeletonRow({ className = '' }: SkeletonRowProps) {
   return (
     <div
-      className={`flex items-center justify-between gap-3 p-3.5 rounded-xl bg-card border border-border/30 motion-safe:animate-pulse ${className}`}
+      className={`flex items-center justify-between gap-3 min-h-16 px-4 py-3 rounded-xl border border-border bg-card motion-safe:animate-pulse ${className}`}
       aria-hidden="true"
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">

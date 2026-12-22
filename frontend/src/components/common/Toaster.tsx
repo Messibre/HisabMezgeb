@@ -12,8 +12,7 @@ export default function Toaster() {
       closeButton
       richColors
       toastOptions={{
-        className:
-          'rounded-2xl font-sans border border-border bg-card text-foreground shadow-lg dark:shadow-none dark:border-border',
+        className: '!rounded-xl !border-border font-sans !text-sm shadow-floating',
       }}
     />
   );

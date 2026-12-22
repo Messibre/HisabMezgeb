@@ -2,8 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
-import PasswordInput from '@/components/common/PasswordInput';
+import TextInput from '@/components/common/TextInput';
 import AmountInput from '@/components/common/AmountInput';
 import SegmentedControl from '@/components/common/SegmentedControl';
 
@@ -29,39 +28,29 @@ describe('Form components (M5)', () => {
     expect(alert).toHaveTextContent('Name is required');
   });
 
-  it('PillInput renders 48px rounded input and forwards ref', () => {
+  it('TextInput renders an input of at least 48px with a visible edge and forwards ref', () => {
     const ref = React.createRef<HTMLInputElement>();
-    render(<PillInput ref={ref} placeholder="Test input" leadingIcon={<span data-testid="icon">@</span>} />);
+    render(
+      <TextInput
+        ref={ref}
+        placeholder="Test input"
+        leadingIcon={<span data-testid="icon">@</span>}
+      />
+    );
 
     const input = screen.getByPlaceholderText('Test input');
     expect(input).toBeInTheDocument();
     expect(ref.current).toBe(input);
     expect(screen.getByTestId('icon')).toBeInTheDocument();
-    expect(input.className).toContain('rounded-full');
-  });
-
-  it('PasswordInput toggles password visibility and updates aria-pressed', () => {
-    render(<PasswordInput placeholder="Password" id="password" />);
-    const input = screen.getByPlaceholderText('Password') as HTMLInputElement;
-    expect(input.type).toBe('password');
-
-    const toggleBtn = screen.getByRole('button', { name: /password/i });
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(toggleBtn);
-    expect(input.type).toBe('text');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
-
-    fireEvent.click(toggleBtn);
-    expect(input.type).toBe('password');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(input.className).toContain('min-h-13');
+    expect(input.className).toContain('border-input');
   });
 
   it('AmountInput blocks letters/negatives and enforces 8 digits + 2 decimals max', () => {
     const onChange = vi.fn();
     render(<AmountInput value="" onChange={onChange} currency="ETB" />);
 
-    const input = screen.getByPlaceholderText('0.00');
+    const input = screen.getByPlaceholderText('0');
 
     // Valid digits
     fireEvent.change(input, { target: { value: '120.50' } });
@@ -71,6 +60,10 @@ describe('Form components (M5)', () => {
     onChange.mockClear();
     fireEvent.change(input, { target: { value: 'abc' } });
     expect(onChange).not.toHaveBeenCalled();
+
+    // Pasted with the currency and separators
+    fireEvent.change(input, { target: { value: 'ብር 1,500' } });
+    expect(onChange).toHaveBeenCalledWith('1500');
 
     // Invalid - 3 decimals
     onChange.mockClear();

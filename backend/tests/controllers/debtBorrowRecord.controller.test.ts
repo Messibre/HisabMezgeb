@@ -64,6 +64,7 @@ describe('DebtBorrowRecord Controller', () => {
         1000,
         'Items purchased',
         'First borrow',
+        undefined,
       );
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(
@@ -93,6 +94,7 @@ describe('DebtBorrowRecord Controller', () => {
         expect.any(Date),
         1000,
         'Items purchased',
+        undefined,
         undefined,
       );
     });

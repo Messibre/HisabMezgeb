@@ -82,6 +82,7 @@ export async function renderDocumentToPdf(model: DocumentModel): Promise<Buffer>
         doc.y = badgeY + 36;
       }
 
+      doc.x = margin;
       doc.moveDown(0.5);
       doc.strokeColor('#E5E7EB').lineWidth(1).moveTo(margin, doc.y).lineTo(pageWidth - margin, doc.y).stroke();
       doc.moveDown(0.8);
@@ -91,6 +92,8 @@ export async function renderDocumentToPdf(model: DocumentModel): Promise<Buffer>
           doc.addPage();
         }
 
+        // PDFKit keeps writing where the last cell began, so go back to the left edge.
+        doc.x = margin;
         doc.font('Ethiopic-Bold').fontSize(13).fillColor('#111827').text(section.title);
         doc.moveDown(0.3);
 
@@ -176,6 +179,7 @@ export async function renderDocumentToPdf(model: DocumentModel): Promise<Buffer>
           doc.y = currentY + 8;
         }
 
+        doc.x = margin;
         if (section.note) {
           doc.font('Ethiopic').fontSize(8.5).fillColor('#6B7280').text(section.note, { width: contentWidth });
           doc.moveDown(0.3);
@@ -207,7 +211,7 @@ export async function renderDocumentToPdf(model: DocumentModel): Promise<Buffer>
         const oldBottom = doc.page.margins.bottom;
         doc.page.margins.bottom = 0;
         doc.font('Ethiopic').fontSize(8).fillColor('#9CA3AF').text(
-          `Hisab Mezgeb — Page ${i + 1} of ${range.count}`,
+          `Hisab Mezgeb — ${i + 1} / ${range.count}`,
           margin,
           doc.page.height - 24,
           { align: 'center', width: contentWidth, lineBreak: false },
