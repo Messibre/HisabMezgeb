@@ -9,7 +9,7 @@ export default function OfflineSaveNotice({ id }: { id?: string }) {
       id={id}
       className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-[var(--money-neutral-strong)]"
     >
-      <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <WifiOff className="h-5 w-5 shrink-0" aria-hidden="true" />
       <span>{t('save.offline')}</span>
     </p>
   );

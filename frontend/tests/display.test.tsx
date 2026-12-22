@@ -45,21 +45,6 @@ describe('M6 Display & State Components', () => {
       expect(screen.getByText(/12,500/)).toBeInTheDocument();
       expect(screen.getByTestId('stat-accent-bar')).toBeInTheDocument();
     });
-
-    it('handles onClick as an accessible interactive card', () => {
-      const handleClick = vi.fn();
-      render(
-        <StatCard
-          label="Customer Debts"
-          amount="4500"
-          tone="out"
-          onClick={handleClick}
-        />
-      );
-      const card = screen.getByRole('button');
-      fireEvent.click(card);
-      expect(handleClick).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('SkeletonRow and SkeletonBlock', () => {

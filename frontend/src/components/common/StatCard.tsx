@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import MoneyText, { type MoneyTone, type MoneySize } from './MoneyText';
 
 export interface StatCardProps {
@@ -8,59 +7,40 @@ export interface StatCardProps {
   tone?: MoneyTone;
   size?: MoneySize;
   accentBarColor?: string;
-  icon?: ReactNode;
-  onClick?: () => void;
   className?: string;
 }
 
+/** One figure on its own. For several related figures use a LedgerList instead of a grid of cards. */
 export default function StatCard({
   label,
   amount,
   tone = 'default',
-  size = 'lg',
+  size = 'xl',
   accentBarColor,
-  icon,
-  onClick,
   className = '',
 }: StatCardProps) {
-  const CardWrapper = onClick ? 'button' : 'div';
-  const interactiveProps = onClick
-    ? {
-        type: 'button' as const,
-        onClick,
-      }
-    : {};
-
   return (
-    <CardWrapper
-      {...interactiveProps}
-      className={`relative flex flex-col justify-between rounded-xl bg-card border border-border p-4 text-left shadow-xs transition-colors overflow-hidden ${
-        onClick
-          ? 'cursor-pointer hover:bg-surface-container-high/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-          : ''
-      } ${className}`}
+    <div
+      className={`relative overflow-hidden rounded-xl border border-border bg-card p-5 ${className}`}
     >
       {accentBarColor && (
         <span
           data-testid="stat-accent-bar"
-          className="absolute left-0 top-0 bottom-0 w-1"
+          className="absolute inset-y-0 left-0 w-1"
           style={{ backgroundColor: accentBarColor }}
           aria-hidden="true"
         />
       )}
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="min-w-0 text-xs font-medium text-on-surface-variant line-clamp-2 break-words">
-          {label}
-        </span>
-        {icon && (
-          <div className="text-on-surface-variant shrink-0" aria-hidden="true">
-            {icon}
-          </div>
-        )}
-      </div>
-      <div className="min-w-0">
-        <MoneyText amount={amount} tone={tone} size={size} showSign={tone === 'in' || tone === 'out'} />
-      </div>
-    </CardWrapper>
+      <span className="block min-w-0 break-words text-sm font-medium text-on-surface-variant line-clamp-2">
+        {label}
+      </span>
+      <MoneyText
+        amount={amount}
+        tone={tone}
+        size={size}
+        showSign={tone === 'in' || tone === 'out'}
+        className="mt-1"
+      />
+    </div>
   );
 }

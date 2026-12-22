@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/quicksand';
+@import '@fontsource-variable/geist';
 @import '@fontsource-variable/noto-sans-ethiopic';
 
 @custom-variant dark (&:is(.dark *));
@@ -11,7 +11,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-sm;
+    overflow-wrap: break-word;
   }
   html {
     @apply font-sans;
@@ -20,32 +21,41 @@
     scroll-padding-bottom: var(--bottom-nav-height, 80px);
   }
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Headings take focus from script after a page change; no ring around plain text. */
+  h1[tabindex='-1']:focus-visible,
+  main:focus-visible {
+    outline: none;
   }
   ::selection {
     background-color: var(--primary);
     color: var(--on-primary);
   }
-  /*
-   * Quicksand is the primary brand font. Ge'ez script (Amharic/Tigrigna)
-   * is not in Quicksand, so Noto Sans Ethiopic takes precedence for am/ti.
-   * Both are self-hosted via @fontsource-variable for complete offline support.
-   */
-  html[lang='am'],
-  html[lang='ti'] {
-    font-family: 'Noto Sans Ethiopic Variable', 'Noto Sans Ethiopic', 'Quicksand Variable', 'Quicksand', system-ui, sans-serif;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Never leaves one word alone on the last line. */
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  select,
+  [role='radio']:not(:disabled) {
+    cursor: pointer;
   }
 }
 
 @theme inline {
   /* Typography */
   --font-heading: var(--font-sans);
-  --font-sans: 'Quicksand Variable', 'Quicksand', 'Noto Sans Ethiopic Variable', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --font-sans:
+    'Geist Variable', 'Noto Sans Ethiopic Variable', 'Noto Sans Ethiopic', system-ui, sans-serif;
 
   /* Layout dimensions */
-  --header-height: 64px;
-  --bottom-nav-height: calc(76px + env(safe-area-inset-bottom, 0px));
   --touch-target: 48px;
 
   /* Core semantic colors mapped to shadcn */
@@ -78,11 +88,12 @@
   --color-money-neutral-strong: var(--money-neutral-strong);
   --color-nav-active-bg: var(--nav-active-bg);
   --color-nav-active-fg: var(--nav-active-fg);
+  --color-nav-inactive: var(--nav-inactive);
   --color-danger: var(--danger);
   --color-danger-container: var(--danger-container);
   --color-on-danger-container: var(--on-danger-container);
 
-  /* Stitch Design-system surface tokens */
+  /* Surface tokens */
   --color-surface: var(--surface);
   --color-surface-container-lowest: var(--surface-container-lowest);
   --color-surface-container-low: var(--surface-container-low);
@@ -109,36 +120,62 @@
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
   --radius-full: var(--radius-full);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-floating: var(--shadow-floating);
+
+  /*
+   * Type scale. Nothing is smaller than 14px and running text is 16px or more, in rem
+   * so it follows the reader's text size. Line heights leave room for Ge'ez letters.
+   */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.35;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.25;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 1.2;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 1.15;
 }
 
 :root {
-  /* ── Stitch Design Tokens (Light Mode) ── */
+  /* ── Design tokens, same values as tokens.ts (Light Mode) ── */
   /* Primary */
   --primary: #2e5a27;
   --primary-hover: #24471f;
   --primary-active: #1a3517;
-  --primary-container: #d2e8cc;
+  --primary-container: #e2ecdd;
   --on-primary: #ffffff;
-  --on-primary-container: #0b1f07;
+  --on-primary-container: #1f4019;
   --primary-foreground: #ffffff;
 
   /* Secondary */
-  --secondary: #52dc90;
-  --secondary-container: #a3f7bf;
-  --on-secondary-container: #00210c;
-  --secondary-foreground: #00210c;
+  --secondary: #e2ecdd;
+  --secondary-container: #e2ecdd;
+  --on-secondary-container: #1f4019;
+  --secondary-foreground: #1f4019;
 
   /* Money semantic tokens */
-  --money-in: #167a3c;
-  --money-in-strong: #146934;
-  --money-out: #c8441b;
+  --money-in: #22702f;
+  --money-in-strong: #1c5f27;
+  --money-out: #b93c16;
   --money-out-strong: #9e3210;
-  --money-neutral: #965612;
-  --money-neutral-strong: #8a5014;
+  --money-neutral: #8a5014;
+  --money-neutral-strong: #7a4610;
 
   /* Navigation active tokens */
-  --nav-active-bg: #a3f7bf;
-  --nav-active-fg: #00210c;
+  --nav-active-bg: #e2ecdd;
+  --nav-active-fg: #1f4019;
 
   /* Danger / Destructive */
   --danger: #ba1a1a;
@@ -156,50 +193,52 @@
   --popover: #ffffff;
   --popover-foreground: #191c19;
   --surface-container-lowest: #ffffff;
-  --surface-container-low: #f3f4f3;
-  --surface-container: #eceeec;
-  --surface-container-high: #e6e8e6;
-  --surface-container-highest: #e0e2e0;
+  --surface-container-low: #f4f3f0;
+  --surface-container: #efeeea;
+  --surface-container-high: #e9e7e2;
+  --surface-container-highest: #e1dfd9;
 
   /* Text & Outlines */
   --on-surface: #191c19;
-  --on-surface-variant: #404943;
-  --outline: #6c746e;
-  --outline-variant: #c0c9c2;
-  --outline-strong: #404943;
+  --on-surface-variant: #4d5149;
+  --outline: #6b6e66;
+  --outline-variant: #d8d6cf;
+  --outline-strong: #4d5149;
 
   /* shadcn base mappings */
-  --muted: #f3f4f3;
-  --muted-foreground: #404943;
-  --accent: #f3f4f3;
+  --muted: #f4f3f0;
+  --muted-foreground: #4d5149;
+  --accent: #f4f3f0;
   --accent-foreground: #191c19;
-  --border: #828a84;
-  --input: #828a84;
+  --border: #e6e4de;
+  --input: #83857d;
   --ring: #2e5a27;
 
+  --nav-inactive: #5c5f58;
   color-scheme: light;
 
   /* Radii */
-  --radius: 16px;
+  --radius: 12px;
   --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
   --radius-full: 9999px;
 
   /* Layout sizes */
   --header-height: 64px;
-  --bottom-nav-height: calc(76px + env(safe-area-inset-bottom, 0px));
+  /* Measured by BottomTabLayout; 0 on pages without the tab bar. */
+  --bottom-nav-height: 0px;
   --touch-target: 48px;
 
   /* Shadows */
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
-  --shadow-floating: 0 4px 20px rgba(46, 90, 39, 0.25);
-  --shadow-navbar: 0 -4px 20px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-floating: 0 18px 44px -24px rgba(24, 24, 20, 0.35), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .dark {
   /* ── Dark Mode Palette ── */
+  --nav-inactive: #a3aaa2;
   color-scheme: dark;
 
   /* Surfaces & Background */
@@ -220,34 +259,34 @@
   --on-surface: #e1e3e0;
   --on-surface-variant: #c0c9c2;
   --outline: #8a938c;
-  --outline-variant: #404943;
+  --outline-variant: #3a403a;
   --outline-strong: #e1e3e0;
 
   /* Primary */
   --primary: #9ed495;
   --primary-hover: #b4e4ab;
   --primary-active: #cbf5c2;
-  --primary-container: #1a3517;
+  --primary-container: #22381e;
   --on-primary: #0b1f07;
   --on-primary-container: #d2e8cc;
   --primary-foreground: #0b1f07;
 
   /* Secondary */
-  --secondary: #52dc90;
-  --secondary-container: #003919;
-  --on-secondary-container: #a3f7bf;
-  --secondary-foreground: #00210c;
+  --secondary: #22381e;
+  --secondary-container: #22381e;
+  --on-secondary-container: #d2e8cc;
+  --secondary-foreground: #d2e8cc;
 
   /* Money semantic tokens (brightened for contrast on dark) */
-  --money-in: #52dc90;
-  --money-in-strong: #76e8a6;
+  --money-in: #8fd491;
+  --money-in-strong: #a6e2a7;
   --money-out: #ff8c73;
   --money-out-strong: #ffab99;
   --money-neutral: #ffba73;
   --money-neutral-strong: #ffd199;
 
   /* Navigation active tokens */
-  --nav-active-bg: #1a3517;
+  --nav-active-bg: #22381e;
   --nav-active-fg: #d2e8cc;
 
   /* Danger / Destructive */
@@ -262,14 +301,13 @@
   --muted-foreground: #c0c9c2;
   --accent: #1d211d;
   --accent-foreground: #e1e3e0;
-  --border: #6e7670;
+  --border: #2e332e;
   --input: #8a938c;
   --ring: #9ed495;
 
   /* Shadows (subtle in dark mode; surfaces & borders provide depth) */
   --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
   --shadow-floating: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-navbar: 0 -4px 20px rgba(0, 0, 0, 0.4);
 }
 
 /* Print and export styles always force the light look */
@@ -288,25 +326,25 @@
     --surface: #ffffff !important;
     --card: #ffffff !important;
     --card-foreground: #191c19 !important;
-    --border: #828a84 !important;
-    --input: #828a84 !important;
+    --border: #e6e4de !important;
+    --input: #83857d !important;
     --primary: #2e5a27 !important;
     --on-primary: #ffffff !important;
     --primary-foreground: #ffffff !important;
-    --primary-container: #d2e8cc !important;
-    --on-primary-container: #0b1f07 !important;
-    --secondary: #52dc90 !important;
-    --secondary-container: #a3f7bf !important;
-    --on-secondary-container: #00210c !important;
-    --muted: #f3f4f3 !important;
-    --muted-foreground: #404943 !important;
-    --surface-container-low: #f3f4f3 !important;
-    --surface-container: #eceeec !important;
-    --money-in: #167a3c !important;
-    --money-out: #c8441b !important;
-    --money-neutral: #965612 !important;
-    --nav-active-bg: #a3f7bf !important;
-    --nav-active-fg: #00210c !important;
+    --primary-container: #e2ecdd !important;
+    --on-primary-container: #1f4019 !important;
+    --secondary: #e2ecdd !important;
+    --secondary-container: #e2ecdd !important;
+    --on-secondary-container: #1f4019 !important;
+    --muted: #f4f3f0 !important;
+    --muted-foreground: #4d5149 !important;
+    --surface-container-low: #f4f3f0 !important;
+    --surface-container: #efeeea !important;
+    --money-in: #22702f !important;
+    --money-out: #b93c16 !important;
+    --money-neutral: #8a5014 !important;
+    --nav-active-bg: #e2ecdd !important;
+    --nav-active-fg: #1f4019 !important;
   }
 }
 
@@ -347,9 +385,16 @@
 }
 
 @keyframes error-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
 }
 
 .animate-shake {
@@ -366,6 +411,12 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Digits keep one width so columns of money line up. */
+@utility money-figures {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 /* No layout shift on desktop when a page becomes scrollable. */

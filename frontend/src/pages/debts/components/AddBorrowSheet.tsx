@@ -9,7 +9,7 @@ import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
 import { toUserError } from '@/lib/errors';
 import AmountInput from '@/components/common/AmountInput';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import { useCreateBorrowRecord } from '@/hooks/useDebtCustomerDetail';
 import { todayLocal, isFutureDate } from '@/lib/date';
 import DateSelect from '@/components/common/DateSelect';
@@ -134,7 +134,7 @@ export function AddBorrowSheet({ customerId, open, onOpenChange }: AddBorrowShee
         </FormField>
 
         <FormField label={t('debts.noteLabel', 'Note')} id="borrow-note" optional>
-          <PillInput
+          <TextInput
             id="borrow-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}

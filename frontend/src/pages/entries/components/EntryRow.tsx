@@ -1,88 +1,49 @@
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Landmark, Clock } from 'lucide-react';
 import MoneyText from '@/components/common/MoneyText';
 import { formatDate } from '@/lib/date';
+import { entryKindLabel, entryTone, type EntryItem } from '@/lib/entries';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
-import { categoryLabel, fundingTypeLabel } from '@/lib/categories';
-import type { IncomeEntry, ExpenseWithCategory, FundingEntry } from '@/types/api';
 
-export type EntryItem =
-  | ({ entryType: 'income' } & IncomeEntry)
-  | ({ entryType: 'expense' } & ExpenseWithCategory)
-  | ({ entryType: 'funding' } & FundingEntry);
-
-interface EntryListCardProps {
+interface EntryRowProps {
   entry: EntryItem;
+  personalCategoryIds: ReadonlySet<string>;
   onClick: () => void;
-  syncStatus?: 'pending' | 'synced';
 }
 
-export function EntryListCard({ entry, onClick, syncStatus }: EntryListCardProps) {
+/** One line of the ledger: the day, what it was, and the amount. The whole line opens it. */
+export function EntryRow({ entry, personalCategoryIds, onClick }: EntryRowProps) {
   const { t } = useTranslation();
-  const isIncome = entry.entryType === 'income';
-  const isExpense = entry.entryType === 'expense';
   const isHighlighted = useSaveFeedbackStore((st) => st.highlightId === entry.id);
-
-  const subtitle = isIncome
-    ? entry.note || ''
-    : isExpense
-    ? entry.note
-      ? `${categoryLabel(entry.categoryName, t)} • ${entry.note}`
-      : categoryLabel(entry.categoryName, t)
-    : entry.note
-    ? `${fundingTypeLabel(entry.type, t)} • ${entry.note}`
-    : fundingTypeLabel(entry.type, t);
+  const details = [entryKindLabel(entry, t), entry.note].filter(Boolean).join(' · ');
 
   return (
     <button
       type="button"
       onClick={onClick}
       data-highlighted={isHighlighted || undefined}
-      className={`w-full bg-card hover:bg-muted/50 border border-border rounded-xl p-3.5 flex items-center justify-between text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[56px] ${
-        isHighlighted ? 'ring-2 ring-primary bg-primary/5' : ''
+      className={`flex min-h-16 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors duration-150 hover:bg-muted focus-visible:outline-offset-[-3px] ${
+        isHighlighted ? 'bg-primary-container' : ''
       }`}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <div
-          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-            isIncome
-              ? 'bg-money-in/10 text-money-in'
-              : isExpense
-              ? 'bg-money-out/10 text-money-out'
-              : 'bg-primary/10 text-primary'
-          }`}
-        >
-          {isIncome ? (
-            <ArrowDown className="w-5 h-5" />
-          ) : isExpense ? (
-            <ArrowUp className="w-5 h-5" />
-          ) : (
-            <Landmark className="w-5 h-5" />
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="font-medium text-foreground text-sm truncate">
-              {formatDate(entry.date)}
-            </span>
-            {syncStatus === 'pending' && (
-              <Clock className="w-3.5 h-3.5 text-muted-foreground animate-pulse" aria-label="Pending sync" />
-            )}
-          </div>
-          {subtitle && (
-            <p className="text-xs text-muted-foreground truncate mt-0.5">{subtitle}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="shrink-0 text-right pl-3">
+      <span className="min-w-0 flex-1 basis-32">
+        <span className="block text-sm font-semibold text-foreground">
+          {formatDate(entry.date)}
+        </span>
+        {details && (
+          <span className="block break-words text-sm text-muted-foreground">{details}</span>
+        )}
+      </span>
+      <span className="ml-auto text-right">
         <MoneyText
           amount={entry.amount}
-          tone={isIncome ? 'in' : isExpense ? 'out' : 'neutral'}
+          tone={entryTone(entry, personalCategoryIds)}
+          showSign
           size="md"
         />
-      </div>
+        <span className="block text-xs font-medium text-primary underline underline-offset-4">
+          {t('common.edit')}
+        </span>
+      </span>
     </button>
   );
 }

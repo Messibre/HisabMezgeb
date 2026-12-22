@@ -1,65 +1,85 @@
 import { useTranslation } from 'react-i18next';
-import { CircleCheck, CircleAlert, X } from 'lucide-react';
+import { CircleCheck, CircleAlert } from 'lucide-react';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import { formatDate } from '@/lib/date';
-import { formatMoney } from '@/lib/money';
+import MoneyText from './MoneyText';
 
 /**
- * One confirmation for every save, in the thumb area above the bottom tab bar.
- * Success repeats what was saved and hides after 4 s; a failure stays until dismissed.
+ * One message for every save, in the thumb area above the bottom tab bar.
+ * It appears only after the server confirmed, repeats what was saved and offers to
+ * fix it. A failure stays until dismissed.
  */
 export default function SaveConfirmation() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const current = useSaveFeedbackStore((s) => s.current);
   const dismiss = useSaveFeedbackStore((s) => s.dismiss);
 
   if (!current) return null;
 
   const isSaved = current.status === 'saved';
-  const kindLabel = t(`save.kinds.${current.kind}`);
-  const Icon = isSaved ? CircleCheck : CircleAlert;
-
-  let detail: string | null = null;
-  if (current.status === 'saved') {
-    const parts = [
-      current.name,
-      current.date ? formatDate(current.date) : null,
-      current.amount !== undefined
-        ? `${formatMoney(current.amount, { lang: i18n.language })} ${t('common.currency', 'ETB')}`
-        : null,
-    ].filter(Boolean);
-    detail = parts.length ? parts.join(' · ') : null;
-  } else {
-    detail = current.message;
-  }
+  const kind = t(`save.kinds.${current.kind}`);
+  const buttonClass =
+    'min-h-12 rounded-full px-4 text-sm font-bold underline-offset-4 hover:underline focus-visible:outline-current';
 
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:bottom-6 lg:left-64"
-    >
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+0.75rem)] z-50 flex justify-center px-3 lg:bottom-6 lg:left-64">
       <div
         key={current.id}
         role={isSaved ? 'status' : 'alert'}
         data-testid="save-confirmation"
-        className={`pointer-events-auto flex min-h-14 w-full max-w-md items-center gap-3 rounded-2xl px-4 py-3 shadow-lg ${
-          isSaved ? 'bg-primary text-primary-foreground' : 'bg-destructive text-white'
+        className={`animate-row-enter pointer-events-auto w-full max-w-md rounded-2xl pb-1 pl-4 pr-2 pt-3 shadow-floating ${
+          isSaved ? 'bg-foreground text-background' : 'bg-destructive text-destructive-foreground'
         }`}
       >
-        <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="text-lg font-bold leading-tight">
-            {isSaved ? t('save.saved', { kind: kindLabel }) : t('save.failed', { kind: kindLabel })}
-          </p>
-          {detail && <p className="mt-0.5 text-sm opacity-90 break-words">{detail}</p>}
+        <div className="flex items-start gap-3 pr-2">
+          {isSaved ? (
+            <CircleCheck className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
+          ) : (
+            <CircleAlert className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold">
+              {current.status === 'saved'
+                ? t(
+                    current.action === 'updated'
+                      ? 'save.updated'
+                      : current.action === 'deleted'
+                        ? 'save.deleted'
+                        : 'save.saved',
+                    { kind }
+                  )
+                : t('save.failed', { kind })}
+            </p>
+            {current.status === 'saved' ? (
+              <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                {current.amount !== undefined && (
+                  <MoneyText amount={current.amount} size="lg" className="!text-inherit" />
+                )}
+                {current.name && <span>{current.name}</span>}
+                {current.date && <span>{formatDate(current.date)}</span>}
+              </p>
+            ) : (
+              <p className="text-sm">{current.message}</p>
+            )}
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={t('save.dismiss')}
-          className="shrink-0 rounded-full p-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="flex justify-end">
+          {current.status === 'saved' && current.onFix && (
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={() => {
+                current.onFix?.();
+                dismiss();
+              }}
+            >
+              {t('common.edit')}
+            </button>
+          )}
+          <button type="button" onClick={dismiss} className={buttonClass}>
+            {t('save.dismiss')}
+          </button>
+        </div>
       </div>
     </div>
   );

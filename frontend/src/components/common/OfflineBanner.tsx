@@ -47,11 +47,11 @@ export function OfflineBanner() {
       data-testid="offline-banner"
       className={`flex w-full items-center justify-center gap-2 px-4 py-2 text-center text-sm font-medium ${
         offline
-          ? 'bg-[var(--money-neutral)]/15 text-[var(--money-neutral-strong)]'
+          ? 'bg-[var(--money-neutral)]/12 text-[var(--money-neutral-strong)]'
           : 'bg-primary/10 text-primary'
       }`}
     >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
       <span>{offline ? t('common.offlineBanner') : t('common.backOnline')}</span>
     </div>
   );

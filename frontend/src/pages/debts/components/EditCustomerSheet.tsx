@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import BottomSheet from '@/components/common/BottomSheet';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import { useUpdateDebtCustomer } from '@/hooks/useDebtCustomers';
 import { toUserError } from '@/lib/errors';
 
@@ -64,7 +64,7 @@ function EditCustomerForm({
         id="edit-customer-name"
         error={nameError}
       >
-        <PillInput
+        <TextInput
           id="edit-customer-name"
           value={name}
           onChange={(e) => {
@@ -74,12 +74,8 @@ function EditCustomerForm({
         />
       </FormField>
 
-      <FormField
-        label={t('debts.noteLabel', 'Note')}
-        id="edit-customer-note"
-        optional
-      >
-        <PillInput
+      <FormField label={t('debts.noteLabel', 'Note')} id="edit-customer-note" optional>
+        <TextInput
           id="edit-customer-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -93,9 +89,7 @@ function EditCustomerForm({
           disabled={updateCustomer.isPending}
           className="w-full h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
         >
-          {updateCustomer.isPending
-            ? t('common.loading', 'Loading...')
-            : t('common.save', 'Save')}
+          {updateCustomer.isPending ? t('common.loading', 'Loading...') : t('common.save', 'Save')}
         </button>
       </div>
     </form>

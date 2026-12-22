@@ -54,24 +54,24 @@ export default function MoneyText({
     switch (size) {
       case 'sm':
         return {
-          wrapper: 'text-sm font-medium',
-          currency: 'text-xs font-normal mr-1 opacity-80',
+          wrapper: 'text-sm font-semibold',
+          currency: 'text-xs font-medium mr-1',
         };
       case 'lg':
         return {
-          wrapper: 'text-lg font-bold',
-          currency: 'text-sm font-normal mr-1.5 opacity-80',
+          wrapper: 'text-xl font-bold',
+          currency: 'text-[0.7em] font-medium mr-1.5',
         };
       case 'xl':
         return {
-          wrapper: 'text-2xl font-bold tracking-tight',
-          currency: 'text-sm font-normal mr-1.5 opacity-80',
+          wrapper: 'text-3xl font-bold',
+          currency: 'text-[0.7em] font-medium mr-1.5',
         };
       case 'md':
       default:
         return {
           wrapper: 'text-base font-semibold',
-          currency: 'text-xs font-normal mr-1 opacity-80',
+          currency: 'text-xs font-medium mr-1',
         };
     }
   };
@@ -89,12 +89,15 @@ export default function MoneyText({
 
   return (
     <span
-      className={`inline-flex items-baseline font-mono-numbers ${getToneClass()} ${sizeStyle.wrapper} ${className}`}
+      className={`inline-flex items-baseline money-figures ${getToneClass()} ${sizeStyle.wrapper} ${className}`}
     >
       {showCurrency && !isUnknown && (
         <span className={sizeStyle.currency}>{effectiveCurrency}</span>
       )}
-      <span>{sign}{formattedValue}</span>
+      <span>
+        {sign}
+        {formattedValue}
+      </span>
       {toneLabel && <span className="sr-only"> ({toneLabel})</span>}
     </span>
   );

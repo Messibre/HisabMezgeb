@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import EntriesPage from '@/pages/entries/EntriesPage';
 import SaveConfirmation from '@/components/common/SaveConfirmation';
-import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
+import { SAVED_VISIBLE_MS, useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
 import { useFormDraft, clearAllDrafts, DRAFT_PREFIX } from '@/hooks/useFormDraft';
 import api from '@/lib/axios';
@@ -102,13 +102,13 @@ describe('honest saving', () => {
     expect(screen.queryByTestId('save-confirmation')).not.toBeInTheDocument();
   });
 
-  it('the success confirmation hides itself after 4 seconds', () => {
+  it('the success confirmation hides itself after a while', () => {
     vi.useFakeTimers();
     try {
       render(<SaveConfirmation />);
       act(() => useSaveFeedbackStore.getState().showSaved({ kind: 'income', amount: 10 }));
       expect(screen.getByTestId('save-confirmation')).toBeInTheDocument();
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(SAVED_VISIBLE_MS));
       expect(screen.queryByTestId('save-confirmation')).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();

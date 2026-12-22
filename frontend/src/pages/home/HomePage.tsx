@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Receipt, Users, ArrowRight } from 'lucide-react';
+import { Receipt, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import { useTodayIncome } from '@/hooks/useTodayIncome';
 import { useReportSummary } from '@/hooks/useReportSummary';
@@ -19,7 +19,6 @@ import { toUserError } from '@/lib/errors';
 export default function HomePage() {
   const { t } = useTranslation();
   useDocumentMeta({ titleKey: 'pages.home', noindex: true });
-  const navigate = useNavigate();
   const { account } = useAuthStore();
 
   const today = useMemo(() => todayLocal(), []);
@@ -154,8 +153,6 @@ export default function HomePage() {
                 amount={summary?.totalOwedByCustomers ?? null}
                 tone="owed"
                 size="lg"
-                icon={<Users className="h-5 w-5" />}
-                onClick={() => navigate(ROUTES.DEBTS)}
                 className="col-span-2 lg:col-span-1"
               />
             </div>

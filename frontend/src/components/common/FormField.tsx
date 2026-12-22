@@ -27,15 +27,12 @@ export default function FormField({
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <div className="flex items-center justify-between">
-        <label
-          htmlFor={effectiveHtmlFor}
-          className="text-sm font-semibold text-foreground tracking-tight"
-        >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <label htmlFor={effectiveHtmlFor} className="text-sm font-semibold text-foreground">
           {label}
         </label>
         {optional && (
-          <span className="text-xs text-muted-foreground font-normal">
+          <span className="text-sm text-muted-foreground font-normal">
             {t('common.optional', { defaultValue: '(optional)' })}
           </span>
         )}
@@ -44,13 +41,17 @@ export default function FormField({
       {children}
 
       {helperText && !error && (
-        <p id={`${effectiveHtmlFor}-helper`} className="text-xs text-muted-foreground">
+        <p id={`${effectiveHtmlFor}-helper`} className="text-sm text-muted-foreground">
           {helperText}
         </p>
       )}
 
       {error && (
-        <p id={`${effectiveHtmlFor}-error`} role="alert" className="text-xs font-medium text-destructive">
+        <p
+          id={`${effectiveHtmlFor}-error`}
+          role="alert"
+          className="text-sm font-medium text-destructive"
+        >
           {error}
         </p>
       )}

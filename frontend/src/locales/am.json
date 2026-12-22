@@ -1,11 +1,12 @@
 {
   "nav": {
     "home": "ቤት",
-    "entries": "ምዝገባዎች",
+    "entries": "መዝገብ",
     "debts": "ዕዳዎች",
-    "reports": "ሪፖርቶች",
+    "reports": "ሪፖርት",
     "settings": "ቅንብሮች",
-    "sidebar": "ዋና ማውጫ"
+    "sidebar": "ዋና ማውጫ",
+    "bottom": "የታች ማውጫ"
   },
   "auth": {
     "loginTitle": "ግባ",
@@ -48,7 +49,6 @@
     "optional": "(አማራጭ)",
     "today": "ዛሬ",
     "yesterday": "ትናንት",
-    "comingSoon": "በቅርቡ ይመጣል።",
     "loading": "በመጫን ላይ...",
     "save": "አስቀምጥ",
     "cancel": "ይቅር",
@@ -59,7 +59,10 @@
     "expense": "ወጪ",
     "options": "ተጨማሪ አማራጮች",
     "skipToContent": "ወደ ዋናው ይዘት እለፍ",
-    "backOnline": "ኢንተርኔት ተመልሷል"
+    "backOnline": "ኢንተርኔት ተመልሷል",
+    "close": "ዝጋ",
+    "edit": "አስተካክል",
+    "saving": "በመመዝገብ ላይ..."
   },
   "pages": {
     "home": "ቤት",
@@ -68,8 +71,7 @@
     "customerDetail": "የደንበኛ ዝርዝር",
     "customerIdLabel": "የደንበኛ መታወቂያ:",
     "reports": "ሪፖርቶች",
-    "settings": "ቅንብሮች",
-    "moreSettingsComingSoon": "ተጨማሪ ቅንብሮች በቅርቡ ይመጣሉ።"
+    "settings": "ቅንብሮች"
   },
   "settings": {
     "language": "ቋንቋ",
@@ -95,7 +97,7 @@
   },
   "errorBoundary": {
     "title": "የሆነ ስህተት ተፈጥሯል።",
-    "message": "እባክዎ ገጹን እንደገና ያድሱ።",
+    "message": "የመዘገቡት አልጠፋም። እንደገና ይሞክሩ።",
     "goHome": "ወደ ቤት ሂድ"
   },
   "errors": {
@@ -191,7 +193,7 @@
     "incomeAmountHelper": "ዛሬ የተቀበሉት ጠቅላላ ጥሬ ገንዘብ፡ ሽያጭ እና የደንበኞች ክፍያዎች አንድ ላይ።",
     "dateLabel": "ቀን",
     "noteLabel": "ማስታወሻ",
-    "notePlaceholder": "ማስታወሻ ያክሉ (አማራጭ)",
+    "notePlaceholder": "ለምሳሌ፡ የገበያ ቀን",
     "categoryLabel": "ምድብ",
     "businessGroup": "ንግድ",
     "personalGroup": "የግል / ቤተሰብ",
@@ -200,7 +202,7 @@
     "borrowedIn": "ብድር የተወሰደ",
     "borrowedRepaid": "ብድር የተመለሰ",
     "saveEntry": "መዝግብ",
-    "updateEntry": "አዘምን",
+    "updateEntry": "ለውጡን መዝግብ",
     "recentEntries": "የቅርብ ጊዜ መዛግብት",
     "periodToday": "ዛሬ",
     "periodThisWeek": "ይህ ሳምንት",
@@ -208,23 +210,28 @@
     "periodCustom": "የተወሰነ ጊዜ",
     "filterPeriod": "የጊዜ ማጣሪያ",
     "customRangeTitle": "የተወሰነ የቀን ክልል ይምረጡ",
-    "applyRange": "ተግብር",
+    "applyRange": "አሳይ",
     "editEntry": "መዝገብ አስተካክል",
     "deleteEntry": "መዝገብ ሰርዝ",
     "deleteConfirmTitle": "መዝገቡ ይሰረዝ?",
-    "deleteConfirmMessage": "ይህንን መዝገብ መሰረዝ እርግጠኛ ነዎት? በኋላ እንደገና ማስገባት ይችላሉ።",
+    "deleteConfirmMessage": "ይህ መዝገብ ከዝርዝሩ ይጠፋል። በኋላ እንደገና መመዝገብ ይችላሉ።",
     "delete": "ሰርዝ",
-    "noEntries": "እስካሁን ምንም መዛግብት የሉም። የመጀመሪያዎን ከላይ ያክሉ።",
-    "savedToast": "ተቀምጧል",
-    "updatedToast": "ተዘምኗል",
+    "noEntries": "በዚህ ጊዜ የተመዘገበ ነገር የለም።",
     "deletedToast": "ተሰርዟል",
-    "duplicateRecorded": "ለ{{date}} አስቀድሞ ተመዝግቧል፡ {{currency}} {{amount}}።",
+    "duplicateRecorded": "ለ{{date}} አስቀድሞ ተመዝግቧል",
     "editIt": "አስተካክለው",
     "errorAmountRequired": "መጠን ያስገቡ",
     "errorAmountPositive": "መጠኑ ከ 0 በላይ መሆን አለበት",
     "errorCategoryRequired": "እባክዎ ምድብ ይምረጡ",
     "errorFundingTypeRequired": "እባክዎ የተጨማሪ ገንዘብ አይነት ይምረጡ",
-    "errorFutureDate": "የወደፊት ቀን መሆን አይችልም"
+    "errorFutureDate": "የወደፊት ቀን መሆን አይችልም",
+    "typeLabel": "የሚመዘገበው ዓይነት",
+    "incomeAmountHelperOther": "በዚህ ቀን የተቀበሉት ጠቅላላ ጥሬ ገንዘብ፡ ሽያጭ እና የደንበኞች ክፍያዎች አንድ ላይ።",
+    "duplicateHint": "ስህተት ካለ ይህን ያስተካክሉ። ሁለት ጊዜ አይመዘገብም።",
+    "recentDays": "ያለፉት 14 ቀናት",
+    "fixedFieldsHint": "ቀኑ ወይም ምድቡ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ።",
+    "fixedDateHint": "ቀኑ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ።",
+    "errorRangeOrder": "የመጀመሪያው ቀን ከመጨረሻው ቀን በኋላ መሆን አይችልም።"
   },
   "debts": {
     "totalOwed": "ጠቅላላ የሚፈለግ",
@@ -391,11 +398,11 @@
     "shareStatement": "የሂሳብ መግለጫ አጋራ",
     "shareStatementTitle": "የደንበኛ ሂሳብ መግለጫ አጋራ",
     "exportReportTitle": "ሪፖርት አውርድ",
-    "format": "ቅርጸት",
-    "language": "ቋንቋ",
-    "pdfFormat": "PDF (ለማተም እና ለማጋራት የተመረጠ)",
-    "docxFormat": "Word (.docx - የሚስተካከል)",
-    "csvFormat": "CSV (ኤክሴል)",
+    "format": "የሰነዱ ዓይነት",
+    "language": "የሰነዱ ቋንቋ",
+    "pdfFormat": "ለማየት፣ ለማተም እና ለመላክ የሚመች",
+    "docxFormat": "ሰነዱን በኋላ መቀየር ከፈለጉ",
+    "csvFormat": "በኤክሴል (Excel) ለመክፈት",
     "download": "አውርድ",
     "downloading": "በማውረድ ላይ...",
     "share": "አጋራ",
@@ -435,7 +442,9 @@
       "payment": "ክፍያ",
       "customer": "ደንበኛ"
     },
-    "tryAgain": "እባክዎ እንደገና ይሞክሩ።"
+    "tryAgain": "እባክዎ እንደገና ይሞክሩ።",
+    "updated": "{{kind}} ተስተካክሏል",
+    "deleted": "{{kind}} ተሰርዟል"
   },
   "brand": {
     "name": "ሒሳብ መዝገብ"
@@ -449,6 +458,7 @@
   "date": {
     "day": "ቀን",
     "month": "ወር",
-    "year": "ዓመት"
+    "year": "ዓመት",
+    "otherDay": "ሌላ ቀን"
   }
 }

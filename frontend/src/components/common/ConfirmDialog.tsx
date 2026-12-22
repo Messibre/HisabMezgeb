@@ -1,153 +1,82 @@
-import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { AlertDialog } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useReturnFocus } from '@/hooks/useReturnFocus';
 
 export interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   message: string;
+  /** Exactly what the action is about, e.g. the date and amount that will be deleted. */
+  subject?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel?: () => void;
   tone?: 'danger' | 'default';
   loading?: boolean;
-  className?: string;
 }
 
+/** Asks once before something is lost. The safe choice is focused first. */
 export default function ConfirmDialog({
   open,
   onOpenChange,
   title,
   message,
+  subject,
   confirmLabel,
   cancelLabel,
   onConfirm,
   onCancel,
   tone = 'danger',
   loading = false,
-  className = '',
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
-  const effectiveConfirm = confirmLabel || t('common.save', 'Confirm');
-  const effectiveCancel = cancelLabel || t('common.cancel', 'Cancel');
+  const returnFocus = useReturnFocus();
 
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const cancelBtnRef = useRef<HTMLButtonElement>(null);
-  const triggerElementRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    triggerElementRef.current = document.activeElement as HTMLElement;
-
-    // Focus initial element (cancel button by default)
-    const timer = setTimeout(() => {
-      cancelBtnRef.current?.focus();
-    }, 50);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onCancel?.();
-        onOpenChange(false);
-        return;
-      }
-
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('keydown', handleKeyDown);
-      triggerElementRef.current?.focus?.();
-    };
-  }, [open, onCancel, onOpenChange]);
-
-  if (!open) return null;
-
-  const handleCancelClick = () => {
-    onCancel?.();
-    onOpenChange(false);
+  const handleOpenChange = (next: boolean) => {
+    if (loading) return;
+    if (!next) onCancel?.();
+    onOpenChange(next);
   };
 
-  const isDanger = tone === 'danger';
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        aria-hidden="true"
-        onClick={loading ? undefined : handleCancelClick}
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
-      />
-
-      <div
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-message"
-        tabIndex={-1}
-        className={`relative z-10 w-full max-w-sm rounded-2xl bg-card border border-border p-6 shadow-xl focus:outline-none ${className}`}
-      >
-        <div className="flex items-center gap-3 mb-3">
-          {isDanger && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive">
-              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-            </div>
-          )}
-          <h2 id="confirm-dialog-title" className="text-lg font-bold text-foreground">
+    <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className="fixed inset-0 z-[60] bg-black/50" />
+        <AlertDialog.Content
+          {...returnFocus}
+          className="fixed left-1/2 top-1/2 z-[60] max-h-[92dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-background p-6 focus:outline-none"
+        >
+          <AlertDialog.Title className="text-lg font-bold text-foreground">
             {title}
-          </h2>
-        </div>
+          </AlertDialog.Title>
+          {subject && (
+            <div className="mt-4 rounded-xl border border-border bg-card px-4 py-3">{subject}</div>
+          )}
+          <AlertDialog.Description className="mt-3 text-sm text-muted-foreground">
+            {message}
+          </AlertDialog.Description>
 
-        <p id="confirm-dialog-message" className="text-sm text-on-surface-variant mb-6 leading-relaxed">
-          {message}
-        </p>
-
-        <div className="flex items-center justify-end gap-3">
-          <button
-            ref={cancelBtnRef}
-            type="button"
-            disabled={loading}
-            onClick={handleCancelClick}
-            className="inline-flex h-12 min-h-[48px] items-center justify-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          >
-            {effectiveCancel}
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onConfirm}
-            className={`inline-flex h-12 min-h-[48px] items-center justify-center rounded-full px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 shadow-xs ${
-              isDanger
-                ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
-                : 'bg-primary text-primary-foreground hover:bg-primary/90'
-            }`}
-          >
-            {loading ? t('common.loading', 'Loading...') : effectiveConfirm}
-          </button>
-        </div>
-      </div>
-    </div>
+          <div className="mt-6 grid gap-3">
+            <Button
+              variant={tone === 'danger' ? 'destructive' : 'default'}
+              type="button"
+              loading={loading}
+              onClick={onConfirm}
+            >
+              {loading ? t('common.loading') : (confirmLabel ?? t('common.save'))}
+            </Button>
+            <AlertDialog.Cancel asChild>
+              <Button variant="outline" type="button" disabled={loading}>
+                {cancelLabel ?? t('common.cancel')}
+              </Button>
+            </AlertDialog.Cancel>
+          </div>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
   );
 }

@@ -1,11 +1,12 @@
 {
   "nav": {
     "home": "ገዛ",
-    "entries": "መዝገባት",
+    "entries": "መዝገብ",
     "debts": "ዕዳታት",
-    "reports": "ጸብጻባት",
+    "reports": "ጸብጻብ",
     "settings": "ቅጥዕታት",
-    "sidebar": "ቀንዲ መምርሒ"
+    "sidebar": "ቀንዲ መምርሒ",
+    "bottom": "ናይ ታሕቲ መምርሒ"
   },
   "auth": {
     "loginTitle": "እቶ",
@@ -48,7 +49,6 @@
     "optional": "(ኣማራጺ)",
     "today": "ሎሚ",
     "yesterday": "ትማሊ",
-    "comingSoon": "ኣብ ቀረባ እዋን ክመጽእ እዩ።",
     "loading": "ኣብ ምጽዓን...",
     "save": "ኣቐምጥ",
     "cancel": "ስረዝ",
@@ -59,7 +59,10 @@
     "expense": "ወጻኢ",
     "options": "ተወሳኺ ምርጫታት",
     "skipToContent": "ናብ ቀንዲ ትሕዝቶ ሕለፍ",
-    "backOnline": "ኢንተርኔት ተመሊሱ"
+    "backOnline": "ኢንተርኔት ተመሊሱ",
+    "close": "ዕጸው",
+    "edit": "ኣስተኻኽል",
+    "saving": "ይምዝገብ ኣሎ..."
   },
   "pages": {
     "home": "ቤት",
@@ -68,8 +71,7 @@
     "customerDetail": "ዝርዝር ዓሚል",
     "customerIdLabel": "መለለዪ ዓሚል:",
     "reports": "ጸብጻባት",
-    "settings": "ቅጥዕታት",
-    "moreSettingsComingSoon": "ተወሳኺ ቅጥዕታት ኣብ ቀረባ እዋን ክመጽእ እዩ።"
+    "settings": "ቅጥዕታት"
   },
   "settings": {
     "language": "ቋንቋ",
@@ -95,7 +97,7 @@
   },
   "errorBoundary": {
     "title": "ገለ ጌጋ ተፈጢሩ።",
-    "message": "በጃኹም ገጽ እንደገና ኣሐድስዎ።",
+    "message": "ዝመዝገብኩምዎ ኣይጠፍአን። ደጊምኩም ፈትኑ።",
     "goHome": "ናብ ገዛ ኺድ"
   },
   "errors": {
@@ -191,7 +193,7 @@
     "incomeAmountHelper": "ሎሚ ዝተቐበልካዮ ጠቕላላ ጥረ ገንዘብ፡ መሸጣን ናይ ዓማዊል ክፍሊትን ሓቢሩ።",
     "dateLabel": "ዕለት",
     "noteLabel": "መተሓሳሰቢ",
-    "notePlaceholder": "መተሓሳሰቢ ወስኽ (ኣማራጺ)",
+    "notePlaceholder": "ንኣብነት፡ መዓልቲ ዕዳጋ",
     "categoryLabel": "ምድብ",
     "businessGroup": "ንግዲ",
     "personalGroup": "ውልቃዊ / ስድራ",
@@ -200,7 +202,7 @@
     "borrowedIn": "ልቓሕ ዝተወሰደ",
     "borrowedRepaid": "ልቓሕ ዝተመልሰ",
     "saveEntry": "መዝግብ",
-    "updateEntry": "ኣዘምን",
+    "updateEntry": "ለውጢ መዝግብ",
     "recentEntries": "ናይ ቀረባ እዋን መዛግብቲ",
     "periodToday": "ሎሚ",
     "periodThisWeek": "እዚ ሰሙን",
@@ -208,23 +210,28 @@
     "periodCustom": "ዝተወሰነ ግዜ",
     "filterPeriod": "ናይ ግዜ መጻረዪ",
     "customRangeTitle": "ዝተወሰነ ናይ ዕለት ክልል ምረጽ",
-    "applyRange": "ኣግብር",
+    "applyRange": "ኣርኢ",
     "editEntry": "መዝገብ ኣመዓራሪ",
     "deleteEntry": "መዝገብ ሰርዝ",
     "deleteConfirmTitle": "መዝገብ ይሰረዝ?",
-    "deleteConfirmMessage": "ነዚ መዝገብ ክትሰርዞ ርግጸኛ ዲኻ? ጸኒሕካ እንደገና ከተእትዎ ትኽእል ኢኻ።",
+    "deleteConfirmMessage": "እዚ መዝገብ ካብቲ ዝርዝር ክጠፍእ እዩ። ጸኒሕኩም ደጊምኩም ክትምዝግቡዎ ትኽእሉ ኢኹም።",
     "delete": "ሰርዝ",
-    "noEntries": "ገና ዝኾነ መዛግብቲ የለን። ናይ መጀመርታኻ ኣብ ላዕሊ ወስኽ።",
-    "savedToast": "ተዓቂቡ",
-    "updatedToast": "ተመሓይሹ",
+    "noEntries": "ኣብዚ እዋን ዝተመዝገበ ነገር የለን።",
     "deletedToast": "ተሰሪዙ",
-    "duplicateRecorded": "ንዕለት {{date}} ድሮ ተመዝጊቡ ኣሎ፡ {{currency}} {{amount}}።",
+    "duplicateRecorded": "ን{{date}} ድሮ ተመዝጊቡ ኣሎ",
     "editIt": "ኣመዓራርዮ",
     "errorAmountRequired": "መጠን የእቱ",
     "errorAmountPositive": "መጠኑ ካብ 0 ንላዕሊ ክኸውን ኣለዎ",
     "errorCategoryRequired": "በጃኹም ምድብ ምረጹ",
     "errorFundingTypeRequired": "በጃኹም ዓይነት ተወሳኺ ገንዘብ ምረጹ",
-    "errorFutureDate": "ናይ መጻኢ ዕለት ክኸውን ኣይኽእልን"
+    "errorFutureDate": "ናይ መጻኢ ዕለት ክኸውን ኣይኽእልን",
+    "typeLabel": "ዓይነት ዝምዝገብ",
+    "incomeAmountHelperOther": "ኣብዚ መዓልቲ ዝተቐበልካዮ ጠቕላላ ጥረ ገንዘብ፡ መሸጣን ናይ ዓማዊል ክፍሊትን ሓቢሩ።",
+    "duplicateHint": "ጌጋ እንተሃልዩ ነዚ ኣስተኻኽሉ። ክልተ ግዜ ኣይምዝገብን።",
+    "recentDays": "ዝሓለፉ 14 መዓልታት",
+    "fixedFieldsHint": "ዕለቱ ወይ ምድቡ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ።",
+    "fixedDateHint": "ዕለቱ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ።",
+    "errorRangeOrder": "እቲ ናይ መጀመርታ ዕለት ድሕሪ ናይ መወዳእታ ዕለት ክኸውን ኣይኽእልን።"
   },
   "debts": {
     "totalOwed": "ጠቕላላ ዝድለ",
@@ -391,11 +398,11 @@
     "shareStatement": "ናይ ሒሳብ መግለጺ ኣካፍል",
     "shareStatementTitle": "ናይ ዓሚል ሒሳብ መግለጺ ኣካፍል",
     "exportReportTitle": "ጸብጻብ ኣውርድ",
-    "format": "ቅርጺ",
-    "language": "ቋንቋ",
-    "pdfFormat": "PDF (ንሕትመት ንምክፋልን ዝምረጽ)",
-    "docxFormat": "Word (.docx - ዝዕረ)",
-    "csvFormat": "CSV (ኤክሴል)",
+    "format": "ዓይነት ሰነድ",
+    "language": "ቋንቋ ሰነድ",
+    "pdfFormat": "ንምርኣይ፣ ንምሕታምን ንምልኣኽን ዝጥዕም",
+    "docxFormat": "ነቲ ሰነድ ጸኒሕኩም ክትቅይርዎ እንተደሊኹም",
+    "csvFormat": "ብኤክሴል (Excel) ንምኽፋት",
     "download": "ኣውርድ",
     "downloading": "የውርድ ኣሎ...",
     "share": "ኣካፍል",
@@ -435,7 +442,9 @@
       "payment": "ክፍሊት",
       "customer": "ዓሚል"
     },
-    "tryAgain": "በጃኹም እንደገና ፈትኑ።"
+    "tryAgain": "በጃኹም እንደገና ፈትኑ።",
+    "updated": "{{kind}} ተኣሪሙ",
+    "deleted": "{{kind}} ተሰሪዙ"
   },
   "brand": {
     "name": "ሒሳብ መዝገብ"
@@ -449,6 +458,7 @@
   "date": {
     "day": "መዓልቲ",
     "month": "ወርሒ",
-    "year": "ዓመት"
+    "year": "ዓመት",
+    "otherDay": "ካልእ መዓልቲ"
   }
 }

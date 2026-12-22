@@ -15,16 +15,13 @@ import { toast } from 'sonner';
 import AppHeader from '@/components/common/AppHeader';
 import MoneyText from '@/components/common/MoneyText';
 import SkeletonRow from '@/components/common/SkeletonRow';
-import SkeletonBlock from '@/components/common/SkeletonBlock';
+import { SkeletonBlock } from '@/components/common/SkeletonRow';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import ExportSheet from '@/components/common/ExportSheet';
 import { toUserError } from '@/lib/errors';
-import {
-  useDebtCustomerDetail,
-  useDeleteDebtCustomer,
-} from '@/hooks/useDebtCustomerDetail';
+import { useDebtCustomerDetail, useDeleteDebtCustomer } from '@/hooks/useDebtCustomerDetail';
 import { AddBorrowSheet } from './components/AddBorrowSheet';
 import { AddPaymentSheet } from './components/AddPaymentSheet';
 import { EditCustomerSheet } from './components/EditCustomerSheet';
@@ -41,13 +38,7 @@ export default function DebtCustomerDetailPage() {
 
   const isEnglish = i18n.language === 'en';
 
-  const {
-    data: customer,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useDebtCustomerDetail(customerId);
+  const { data: customer, isLoading, isError, error, refetch } = useDebtCustomerDetail(customerId);
 
   const deleteCustomer = useDeleteDebtCustomer();
 
@@ -82,10 +73,7 @@ export default function DebtCustomerDetailPage() {
   if (isNotFound) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader
-          title={t('debts.ledgerTitle', 'Ledger')}
-          onBack={() => navigate('/debts')}
-        />
+        <AppHeader title={t('debts.ledgerTitle', 'Ledger')} onBack={() => navigate('/debts')} />
         <div className="mx-auto max-w-md sm:max-w-2xl lg:max-w-[1100px] p-4 pt-12">
           <EmptyState
             icon={<AlertTriangle className="w-8 h-8 text-destructive" />}
@@ -105,10 +93,7 @@ export default function DebtCustomerDetailPage() {
   if (isError) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader
-          title={t('debts.ledgerTitle', 'Ledger')}
-          onBack={() => navigate('/debts')}
-        />
+        <AppHeader title={t('debts.ledgerTitle', 'Ledger')} onBack={() => navigate('/debts')} />
         <div className="mx-auto max-w-md sm:max-w-2xl lg:max-w-[1100px] p-4">
           <ErrorState
             message={t(userError?.messageKey || 'errors.server.message')}
@@ -243,9 +228,7 @@ export default function DebtCustomerDetailPage() {
               {isSettled ? (
                 <div className="flex items-center justify-center gap-2 text-money-in py-1">
                   <Check className="w-6 h-6" />
-                  <span className="text-xl font-bold">
-                    {t('debts.allPaid', 'All paid')}
-                  </span>
+                  <span className="text-xl font-bold">{t('debts.allPaid', 'All paid')}</span>
                 </div>
               ) : (
                 <MoneyText amount={customer.balance} tone="owed" size="xl" />

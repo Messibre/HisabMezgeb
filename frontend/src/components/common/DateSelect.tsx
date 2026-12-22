@@ -30,7 +30,15 @@ const YEARS_BACK = 5;
  * Day / Month / Year selects in the user's calendar (13 months in the Ethiopian one).
  * Always emits a Gregorian YYYY-MM-DD. Future dates are not offered.
  */
-export default function DateSelect({ value, onChange, max, min, label, id, className = '' }: DateSelectProps) {
+export default function DateSelect({
+  value,
+  onChange,
+  max,
+  min,
+  label,
+  id,
+  className = '',
+}: DateSelectProps) {
   const { t, i18n } = useTranslation();
   const calendar = useCalendar();
   const autoId = useId();
@@ -39,7 +47,9 @@ export default function DateSelect({ value, onChange, max, min, label, id, class
 
   const current = fromGregorianYmd(value, calendar);
   const maxDate = fromGregorianYmd(maxYmd, calendar);
-  const minDate = min ? fromGregorianYmd(min, calendar) : { year: maxDate.year - YEARS_BACK, month: 1, day: 1 };
+  const minDate = min
+    ? fromGregorianYmd(min, calendar)
+    : { year: maxDate.year - YEARS_BACK, month: 1, day: 1 };
   const names = monthNames(i18n.language, calendar);
 
   const years = useMemo(() => {
@@ -71,12 +81,12 @@ export default function DateSelect({ value, onChange, max, min, label, id, class
   };
 
   const selectClass =
-    'h-12 min-w-0 rounded-xl border border-input bg-card px-2 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary';
+    'min-h-12 min-w-0 rounded-lg border-[1.5px] border-input bg-card px-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30';
 
   return (
     <fieldset className={`min-w-0 ${className}`} data-testid="date-select">
-      {label && <legend className="mb-1 text-xs font-semibold text-muted-foreground">{label}</legend>}
-      <div className="grid grid-cols-[4.5rem_1fr_5.5rem] gap-2">
+      {label && <legend className="mb-2 text-sm font-semibold text-foreground">{label}</legend>}
+      <div className="grid grid-cols-[minmax(4.25rem,1fr)_minmax(7rem,2fr)_minmax(5.25rem,1.2fr)] gap-2 max-[20em]:grid-cols-1">
         <label className="sr-only" htmlFor={`${baseId}-day`}>
           {t('date.day')}
         </label>

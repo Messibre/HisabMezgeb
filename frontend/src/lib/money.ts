@@ -5,6 +5,12 @@ export function isValidMoneyAmount(val: string): boolean {
   return AMOUNT_REGEX.test(val);
 }
 
+/** Adds separators to text that is still being typed: "2500." becomes "2,500.". */
+export function groupThousands(raw: string): string {
+  const [whole, ...rest] = raw.split('.');
+  return [whole.replace(/\B(?=(\d{3})+$)/g, ','), ...rest].join('.');
+}
+
 export interface FormatMoneyOptions {
   showCurrency?: boolean;
   currency?: string;

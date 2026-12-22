@@ -49,7 +49,7 @@ export default function SettingsPage() {
           <p className="text-sm font-medium text-foreground mb-1">{t('settings.calendar')}</p>
           <p className="text-xs text-muted-foreground mb-3">{t('settings.calendarHelper')}</p>
           <SegmentedControl
-            name="calendar"
+            ariaLabel={t('settings.calendar', 'Calendar')}
             value={calendar}
             onChange={(val) => setCalendar(val as CalendarSystem)}
             options={[
@@ -82,8 +82,6 @@ export default function SettingsPage() {
 
         {/* Install app button — only visible when A2HS prompt is available */}
         <InstallButton />
-
-        <p className="text-muted-foreground text-sm">{t('pages.moreSettingsComingSoon')}</p>
 
         <Button variant="destructive" onClick={logout} className="mt-8 h-12 text-base">
           {t('auth.logOut')}

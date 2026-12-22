@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import PasswordInput from '@/components/common/PasswordInput';
 import AmountInput from '@/components/common/AmountInput';
 import SegmentedControl from '@/components/common/SegmentedControl';
@@ -29,15 +29,16 @@ describe('Form components (M5)', () => {
     expect(alert).toHaveTextContent('Name is required');
   });
 
-  it('PillInput renders 48px rounded input and forwards ref', () => {
+  it('TextInput renders an input of at least 48px with a visible edge and forwards ref', () => {
     const ref = React.createRef<HTMLInputElement>();
-    render(<PillInput ref={ref} placeholder="Test input" leadingIcon={<span data-testid="icon">@</span>} />);
+    render(<TextInput ref={ref} placeholder="Test input" leadingIcon={<span data-testid="icon">@</span>} />);
 
     const input = screen.getByPlaceholderText('Test input');
     expect(input).toBeInTheDocument();
     expect(ref.current).toBe(input);
     expect(screen.getByTestId('icon')).toBeInTheDocument();
-    expect(input.className).toContain('rounded-full');
+    expect(input.className).toContain('min-h-13');
+    expect(input.className).toContain('border-input');
   });
 
   it('PasswordInput toggles password visibility and updates aria-pressed', () => {
@@ -61,7 +62,7 @@ describe('Form components (M5)', () => {
     const onChange = vi.fn();
     render(<AmountInput value="" onChange={onChange} currency="ETB" />);
 
-    const input = screen.getByPlaceholderText('0.00');
+    const input = screen.getByPlaceholderText('0');
 
     // Valid digits
     fireEvent.change(input, { target: { value: '120.50' } });

@@ -95,6 +95,7 @@ export const useUpdateBorrowRecord = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEBT_CUSTOMERS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_DEBTS_PERIOD] });
     },
   });
 };
@@ -111,6 +112,7 @@ export const useDeleteBorrowRecord = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEBT_CUSTOMERS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_DEBTS_PERIOD] });
     },
   });
 };
@@ -135,6 +137,7 @@ export const useUpdatePayment = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEBT_CUSTOMERS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_DEBTS_PERIOD] });
     },
   });
 };
@@ -151,6 +154,7 @@ export const useDeletePayment = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEBT_CUSTOMERS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_DEBTS_PERIOD] });
     },
   });
 };
@@ -164,6 +168,7 @@ export const useDeleteDebtCustomer = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEBT_CUSTOMERS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_DEBTS_PERIOD] });
     },
   });
 };

@@ -1,15 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Download,
-  TrendingUp,
-  TrendingDown,
-  Users,
-  Wallet,
-  ArrowDownRight,
-  ArrowUpRight,
-  FileSpreadsheet,
-} from 'lucide-react';
+import { Download, FileSpreadsheet } from 'lucide-react';
 import AppHeader from '@/components/common/AppHeader';
 import { PeriodPicker, type PeriodType } from '@/components/common/PeriodPicker';
 import StatCard from '@/components/common/StatCard';
@@ -164,37 +155,31 @@ export default function ReportsPage() {
                   label={t('reports.totalIncome', 'Total Income')}
                   amount={summary?.totalIncome ?? null}
                   tone="in"
-                  icon={<TrendingUp className="h-4 w-4 text-money-in" />}
                 />
                 <StatCard
                   label={t('reports.businessExpenses', 'Shop Expenses')}
                   amount={summary?.totalBusinessExpenses ?? null}
                   tone="out"
-                  icon={<TrendingDown className="h-4 w-4 text-money-out" />}
                 />
                 <StatCard
                   label={t('reports.personalDraws', 'Personal Draws')}
                   amount={summary?.totalPersonalDraws ?? null}
                   tone="neutral"
-                  icon={<Wallet className="h-4 w-4 text-money-neutral" />}
                 />
                 <StatCard
                   label={t('money.owedToYou', 'Owed to you')}
                   amount={summary?.totalOwedByCustomers ?? null}
                   tone="owed"
-                  icon={<Users className="h-4 w-4 text-money-neutral" />}
                 />
                 <StatCard
                   label={t('reports.fundingIn', 'Funding In')}
                   amount={summary?.totalFundingIn ?? null}
                   tone="in"
-                  icon={<ArrowDownRight className="h-4 w-4 text-money-in" />}
                 />
                 <StatCard
                   label={t('reports.fundingOut', 'Funding Out')}
                   amount={summary?.totalFundingOut ?? null}
                   tone="out"
-                  icon={<ArrowUpRight className="h-4 w-4 text-money-out" />}
                 />
               </div>
             </section>

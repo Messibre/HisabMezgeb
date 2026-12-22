@@ -3,7 +3,7 @@ import { render, screen, act } from '@testing-library/react';
 import i18n from '@/lib/i18n';
 import { formatDate, startOfMonth, endOfMonth } from '@/lib/date';
 import { useCalendarStore } from '@/store/calendar.store';
-import { EntryListCard } from '@/pages/entries/components/EntryListCard';
+import { EntryRow } from '@/pages/entries/components/EntryRow';
 
 describe('dates in the chosen calendar', () => {
   beforeEach(() => {
@@ -38,8 +38,9 @@ describe('dates in the chosen calendar', () => {
   it('a history card shows the Ethiopian date', async () => {
     await act(() => i18n.changeLanguage('am'));
     render(
-      <EntryListCard
+      <EntryRow
         entry={{ entryType: 'income', id: 'i1', date: '2026-11-14', amount: 100, note: null } as never}
+        personalCategoryIds={new Set()}
         onClick={() => {}}
       />
     );

@@ -6,7 +6,7 @@ import BottomSheet from '@/components/common/BottomSheet';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import AmountInput from '@/components/common/AmountInput';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import {
   useUpdateBorrowRecord,
   useDeleteBorrowRecord,
@@ -143,12 +143,8 @@ function EditRecordForm({
           </FormField>
         )}
 
-        <FormField
-          label={t('debts.noteLabel', 'Note')}
-          id="edit-record-note"
-          optional
-        >
-          <PillInput
+        <FormField label={t('debts.noteLabel', 'Note')} id="edit-record-note" optional>
+          <TextInput
             id="edit-record-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}

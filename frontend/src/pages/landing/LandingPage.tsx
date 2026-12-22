@@ -79,7 +79,7 @@ export default function LandingPage() {
             <Button
               asChild
               variant="outline"
-              size="sm"
+
               className="h-11 min-h-[44px] px-3.5 text-sm font-semibold rounded-lg border-border/60 hover:bg-muted"
             >
               <Link to={ROUTES.LOGIN}>{t('landing.header.login', 'Log in')}</Link>

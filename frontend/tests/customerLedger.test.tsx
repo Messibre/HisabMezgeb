@@ -116,7 +116,7 @@ describe('DebtCustomerDetailPage (Ledger)', () => {
     fireEvent.click(fullOption);
 
     const amountInput = screen.getByLabelText(/^Amount/i);
-    expect(amountInput).toHaveValue('1500');
+    expect(amountInput).toHaveValue('1,500');
 
     // Editing amount changes segmented control to "Part of it"
     fireEvent.change(amountInput, { target: { value: '800' } });

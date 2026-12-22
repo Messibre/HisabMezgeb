@@ -14,7 +14,7 @@ import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import BottomSheet from '@/components/common/BottomSheet';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import { useDebtCustomers, useCreateDebtCustomer } from '@/hooks/useDebtCustomers';
 import { useReportSummary } from '@/hooks/useReportSummary';
 import { todayLocal } from '@/lib/date';
@@ -171,10 +171,7 @@ export default function DebtsListPage() {
               <SkeletonRow />
             </div>
           ) : isError ? (
-            <ErrorState
-              message={t(toUserError(error).messageKey)}
-              onRetry={() => refetch()}
-            />
+            <ErrorState message={t(toUserError(error).messageKey)} onRetry={() => refetch()} />
           ) : sortedCustomers.length === 0 ? (
             debouncedQuery.trim() ? (
               <div className="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-card/60 border border-border/30">
@@ -235,7 +232,7 @@ export default function DebtsListPage() {
             id="new-customer-name"
             error={nameError}
           >
-            <PillInput
+            <TextInput
               id="new-customer-name"
               value={newName}
               onChange={(e) => {
@@ -246,12 +243,8 @@ export default function DebtsListPage() {
             />
           </FormField>
 
-          <FormField
-            label={t('debts.noteLabel', 'Note')}
-            id="new-customer-note"
-            optional
-          >
-            <PillInput
+          <FormField label={t('debts.noteLabel', 'Note')} id="new-customer-note" optional>
+            <TextInput
               id="new-customer-note"
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}

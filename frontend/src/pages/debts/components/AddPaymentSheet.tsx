@@ -9,7 +9,7 @@ import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
 import { toUserError } from '@/lib/errors';
 import AmountInput from '@/components/common/AmountInput';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import SegmentedControl from '@/components/common/SegmentedControl';
 import { useCreatePayment } from '@/hooks/useDebtCustomerDetail';
 import { todayLocal, isFutureDate } from '@/lib/date';
@@ -119,7 +119,7 @@ export function AddPaymentSheet({ customerId, balance, open, onOpenChange }: Add
     >
       <form onSubmit={handleSave} className="space-y-4 pt-1">
         <SegmentedControl
-          name="payment-type"
+          ariaLabel={t('debts.addPayment')}
           value={paymentType}
           onChange={handleTypeChange}
           options={[
@@ -148,7 +148,7 @@ export function AddPaymentSheet({ customerId, balance, open, onOpenChange }: Add
         </div>
 
         <FormField label={t('debts.noteLabel', 'Note')} id="payment-note" optional>
-          <PillInput
+          <TextInput
             id="payment-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}

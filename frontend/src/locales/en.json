@@ -5,7 +5,8 @@
     "debts": "Debts",
     "reports": "Reports",
     "settings": "Settings",
-    "sidebar": "Main navigation"
+    "sidebar": "Main navigation",
+    "bottom": "Bottom Navigation"
   },
   "auth": {
     "loginTitle": "Log In",
@@ -48,7 +49,6 @@
     "optional": "(optional)",
     "today": "Today",
     "yesterday": "Yesterday",
-    "comingSoon": "Coming soon.",
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
@@ -59,7 +59,10 @@
     "expense": "Expense",
     "options": "More options",
     "skipToContent": "Skip to main content",
-    "backOnline": "Back online"
+    "backOnline": "Back online",
+    "close": "Close",
+    "edit": "Edit",
+    "saving": "Saving..."
   },
   "pages": {
     "home": "Home",
@@ -68,8 +71,7 @@
     "customerDetail": "Customer Detail",
     "customerIdLabel": "Customer ID:",
     "reports": "Reports",
-    "settings": "Settings",
-    "moreSettingsComingSoon": "More settings coming soon."
+    "settings": "Settings"
   },
   "settings": {
     "language": "Language",
@@ -95,7 +97,7 @@
   },
   "errorBoundary": {
     "title": "Something went wrong.",
-    "message": "Please try refreshing the page.",
+    "message": "What you saved is not lost. Please try again.",
     "goHome": "Go to Home"
   },
   "errors": {
@@ -191,7 +193,7 @@
     "incomeAmountHelper": "Total cash you received today: sales and customer payments together.",
     "dateLabel": "Date",
     "noteLabel": "Note",
-    "notePlaceholder": "Add a note (optional)",
+    "notePlaceholder": "e.g. market day",
     "categoryLabel": "Category",
     "businessGroup": "Business",
     "personalGroup": "Personal / Family",
@@ -208,23 +210,28 @@
     "periodCustom": "Custom range",
     "filterPeriod": "Filter period",
     "customRangeTitle": "Select Custom Range",
-    "applyRange": "Apply Range",
+    "applyRange": "Show",
     "editEntry": "Edit Entry",
     "deleteEntry": "Delete Entry",
     "deleteConfirmTitle": "Delete Entry?",
-    "deleteConfirmMessage": "Are you sure you want to delete this entry? It can be entered again later.",
+    "deleteConfirmMessage": "This entry will disappear from your list. You can record it again later.",
     "delete": "Delete",
-    "noEntries": "No entries yet. Add your first one above.",
-    "savedToast": "Saved",
-    "updatedToast": "Updated",
+    "noEntries": "Nothing recorded in this period yet.",
     "deletedToast": "Deleted",
-    "duplicateRecorded": "Already recorded for {{date}}: {{currency}} {{amount}}.",
+    "duplicateRecorded": "Already recorded for {{date}}",
     "editIt": "Edit it",
     "errorAmountRequired": "Enter an amount",
     "errorAmountPositive": "Amount must be greater than 0",
     "errorCategoryRequired": "Please select a category",
     "errorFundingTypeRequired": "Please select a funding type",
-    "errorFutureDate": "Date cannot be in the future"
+    "errorFutureDate": "Date cannot be in the future",
+    "typeLabel": "What to record",
+    "incomeAmountHelperOther": "Total cash you received that day: sales and customer payments together.",
+    "duplicateHint": "If it is wrong, change this one. It is never recorded twice.",
+    "recentDays": "Last 14 days",
+    "fixedFieldsHint": "If the date or category is wrong, delete this and record it again.",
+    "fixedDateHint": "If the date is wrong, delete this and record it again.",
+    "errorRangeOrder": "The first day cannot be after the last day."
   },
   "debts": {
     "totalOwed": "Total Owed",
@@ -391,11 +398,11 @@
     "shareStatement": "Share statement",
     "shareStatementTitle": "Share Customer Statement",
     "exportReportTitle": "Export Report",
-    "format": "Format",
-    "language": "Language",
-    "pdfFormat": "PDF (Recommended for printing & sharing)",
-    "docxFormat": "Word (.docx - Editable)",
-    "csvFormat": "CSV (Spreadsheet)",
+    "format": "File type",
+    "language": "Document language",
+    "pdfFormat": "Best for reading, printing and sending",
+    "docxFormat": "If you want to change the document later",
+    "csvFormat": "To open in Excel",
     "download": "Download",
     "downloading": "Preparing download...",
     "share": "Share",
@@ -435,7 +442,9 @@
       "payment": "Payment",
       "customer": "Customer"
     },
-    "tryAgain": "Please try again."
+    "tryAgain": "Please try again.",
+    "updated": "{{kind}} updated",
+    "deleted": "{{kind}} deleted"
   },
   "brand": {
     "name": "Hisab Mezgeb"
@@ -449,6 +458,7 @@
   "date": {
     "day": "Day",
     "month": "Month",
-    "year": "Year"
+    "year": "Year",
+    "otherDay": "Other day"
   }
 }

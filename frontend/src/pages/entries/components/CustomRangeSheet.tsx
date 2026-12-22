@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BottomSheet from '@/components/common/BottomSheet';
-import { todayLocal, isFutureDate } from '@/lib/date';
 import DateSelect from '@/components/common/DateSelect';
+import { Button } from '@/components/ui/button';
+import { isFutureDate, todayLocal } from '@/lib/date';
 
 interface CustomRangeSheetProps {
   open: boolean;
@@ -28,11 +29,11 @@ export function CustomRangeSheet({
   const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
     if (isFutureDate(from) || isFutureDate(to)) {
-      setError(t('entries.errorFutureDate', 'Date cannot be in the future'));
+      setError(t('entries.errorFutureDate'));
       return;
     }
     if (from > to) {
-      setError('Start date must be before or equal to end date');
+      setError(t('entries.errorRangeOrder'));
       return;
     }
     setError('');
@@ -40,53 +41,36 @@ export function CustomRangeSheet({
     onOpenChange(false);
   };
 
+  const change = (set: (ymd: string) => void) => (ymd: string) => {
+    set(ymd);
+    setError('');
+  };
+
   return (
-    <BottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t('entries.customRangeTitle', 'Select Custom Range')}
-    >
-      <form onSubmit={handleApply} className="space-y-4">
-        <div className="grid grid-cols-1 gap-3">
-          <div>
-            <DateSelect
-              label={t('reports.fromDate', 'From')}
-              id="custom-from"
-              value={from}
-              max={today}
-              onChange={(ymd) => {
-                setFrom(ymd);
-                setError('');
-              }}
-            />
-          </div>
-
-          <div>
-            <DateSelect
-              label={t('reports.toDate', 'To')}
-              id="custom-to"
-              value={to}
-              max={today}
-              onChange={(ymd) => {
-                setTo(ymd);
-                setError('');
-              }}
-            />
-          </div>
-        </div>
-
+    <BottomSheet open={open} onOpenChange={onOpenChange} title={t('entries.customRangeTitle')}>
+      <form onSubmit={handleApply} className="space-y-5">
+        <DateSelect
+          label={t('reports.fromDate')}
+          id="custom-from"
+          value={from}
+          max={today}
+          onChange={change(setFrom)}
+        />
+        <DateSelect
+          label={t('reports.toDate')}
+          id="custom-to"
+          value={to}
+          max={today}
+          onChange={change(setTo)}
+        />
         {error && (
-          <p role="alert" className="text-xs font-medium text-destructive">
+          <p role="alert" className="text-sm font-medium text-destructive">
             {error}
           </p>
         )}
-
-        <button
-          type="submit"
-          className="w-full h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm"
-        >
-          {t('entries.applyRange', 'Apply Range')}
-        </button>
+        <Button type="submit" size="lg" className="w-full">
+          {t('entries.applyRange')}
+        </Button>
       </form>
     </BottomSheet>
   );

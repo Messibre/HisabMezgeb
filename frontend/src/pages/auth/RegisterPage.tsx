@@ -8,7 +8,7 @@ import { Phone, Store, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import AuthShell from '@/components/common/AuthShell';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import PasswordInput from '@/components/common/PasswordInput';
 import { createPhoneSchema } from '@/lib/validation';
 import { getAuthErrorMessage } from '@/lib/authErrors';
@@ -23,7 +23,9 @@ export default function RegisterPage() {
 
   const registerSchema = z.object({
     phoneNumber: createPhoneSchema(t('auth.errorPhoneRequired', 'Enter a valid phone number')),
-    password: z.string().min(8, t('auth.errorPasswordMin', 'Password must be at least 8 characters')),
+    password: z
+      .string()
+      .min(8, t('auth.errorPasswordMin', 'Password must be at least 8 characters')),
     shopName: z.string().optional(),
   });
 
@@ -72,7 +74,7 @@ export default function RegisterPage() {
           label={t('auth.phoneNumberLabel', 'Phone Number')}
           error={errors.phoneNumber?.message}
         >
-          <PillInput
+          <TextInput
             id="register-phone"
             type="tel"
             inputMode="tel"
@@ -105,7 +107,7 @@ export default function RegisterPage() {
           optional
           error={errors.shopName?.message}
         >
-          <PillInput
+          <TextInput
             id="register-shop"
             type="text"
             autoComplete="organization"

@@ -116,17 +116,24 @@ describe('Keyboard Walk-through & Interaction Tests', () => {
 
     // Cancel button receives initial focus
     await vi.waitFor(() => {
-      const cancelBtn = dialog?.querySelector('button');
+      const cancelBtn = [...(dialog?.querySelectorAll('button') ?? [])].find(
+        (b) => b.textContent === 'Cancel'
+      );
+      expect(cancelBtn).toBeDefined();
       expect(document.activeElement).toBe(cancelBtn);
     });
 
     // Press Escape to dismiss
     act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      );
     });
 
-    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
-    expect(document.activeElement).toBe(triggerBtn);
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+      expect(document.activeElement).toBe(triggerBtn);
+    });
   });
 
   it('navigates PeriodPicker options with Left/Right and Up/Down arrow keys', () => {

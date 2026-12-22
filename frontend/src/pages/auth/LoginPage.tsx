@@ -8,7 +8,7 @@ import { Phone, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import AuthShell from '@/components/common/AuthShell';
 import FormField from '@/components/common/FormField';
-import PillInput from '@/components/common/PillInput';
+import TextInput from '@/components/common/TextInput';
 import PasswordInput from '@/components/common/PasswordInput';
 import { createPhoneSchema } from '@/lib/validation';
 import { getAuthErrorMessage } from '@/lib/authErrors';
@@ -64,7 +64,7 @@ export default function LoginPage() {
           label={t('auth.phoneNumberLabel', 'Phone Number')}
           error={errors.phoneNumber?.message}
         >
-          <PillInput
+          <TextInput
             id="login-phone"
             type="tel"
             inputMode="tel"

@@ -1,128 +1,119 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { Trash2 } from 'lucide-react';
+import AmountInput from '@/components/common/AmountInput';
 import BottomSheet from '@/components/common/BottomSheet';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
-import AmountInput from '@/components/common/AmountInput';
-import { formatDate } from '@/lib/date';
+import FormField from '@/components/common/FormField';
+import MoneyText from '@/components/common/MoneyText';
+import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveError from '@/components/common/SaveError';
+import TextInput from '@/components/common/TextInput';
+import { Button } from '@/components/ui/button';
 import {
-  useUpdateIncome,
+  useDeleteExpense,
+  useDeleteFunding,
   useDeleteIncome,
   useUpdateExpense,
-  useDeleteExpense,
   useUpdateFunding,
-  useDeleteFunding,
+  useUpdateIncome,
 } from '@/hooks/useEntryMutations';
-import type { EntryItem } from './EntryListCard';
-import { categoryLabel, fundingTypeLabel } from '@/lib/categories';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useSubmitGuard } from '@/hooks/useSubmitGuard';
+import { useUnsavedInput } from '@/hooks/useUnsavedInput';
+import { formatDate, formatFullDate } from '@/lib/date';
+import { entryKindLabel, entryTone, parseTypedAmount, type EntryItem } from '@/lib/entries';
 import { toUserError } from '@/lib/errors';
+import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 
 interface EditEntrySheetProps {
   entry: EntryItem | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
-
-interface EditEntryFormProps {
-  entry: EntryItem;
+  personalCategoryIds: ReadonlySet<string>;
   onClose: () => void;
 }
 
-function EditEntryForm({ entry, onClose }: EditEntryFormProps) {
+function EditEntryForm({
+  entry,
+  personalCategoryIds,
+  onClose,
+}: EditEntrySheetProps & { entry: EntryItem }) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState(String(entry.amount));
-  const [note, setNote] = useState(entry.note || '');
+  const [note, setNote] = useState(entry.note ?? '');
   const [amountError, setAmountError] = useState('');
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [failure, setFailure] = useState('');
+  const [askDelete, setAskDelete] = useState(false);
 
   const updateIncome = useUpdateIncome();
-  const deleteIncome = useDeleteIncome();
   const updateExpense = useUpdateExpense();
-  const deleteExpense = useDeleteExpense();
   const updateFunding = useUpdateFunding();
+  const deleteIncome = useDeleteIncome();
+  const deleteExpense = useDeleteExpense();
   const deleteFunding = useDeleteFunding();
+  const update = { income: updateIncome, expense: updateExpense, funding: updateFunding }[
+    entry.entryType
+  ];
+  const remove = { income: deleteIncome, expense: deleteExpense, funding: deleteFunding }[
+    entry.entryType
+  ];
 
-  const isIncome = entry.entryType === 'income';
-  const isExpense = entry.entryType === 'expense';
-  const isFunding = entry.entryType === 'funding';
+  const isOnline = useOnlineStatus();
+  const { run, busy } = useSubmitGuard();
+  const showSaved = useSaveFeedbackStore((s) => s.showSaved);
+  useUnsavedInput(amount !== String(entry.amount) || note !== (entry.note ?? ''));
 
-  const isSaving =
-    updateIncome.isPending ||
-    updateExpense.isPending ||
-    updateFunding.isPending;
-  const isDeleting =
-    deleteIncome.isPending ||
-    deleteExpense.isPending ||
-    deleteFunding.isPending;
+  const kind = entryKindLabel(entry, t);
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedAmount = parseFloat(amount);
-
-    if (isNaN(parsedAmount) || amount === '') {
-      setAmountError(t('entries.errorAmountRequired', 'Enter an amount'));
-      return;
-    }
-
-    if (isFunding && parsedAmount <= 0) {
-      setAmountError(t('entries.errorAmountPositive', 'Amount must be greater than 0'));
-      return;
-    }
-
-    if ((isIncome || isExpense) && parsedAmount < 0) {
-      setAmountError(t('entries.errorAmountRequired', 'Enter an amount'));
-      return;
-    }
-
-    setAmountError('');
-
+  const save = async () => {
+    const parsed = parseTypedAmount(amount);
+    if (parsed === null) return setAmountError(t('entries.errorAmountRequired'));
+    if (entry.entryType === 'funding' && parsed <= 0)
+      return setAmountError(t('entries.errorAmountPositive'));
+    setFailure('');
     try {
-      if (isIncome) {
-        await updateIncome.mutateAsync({
-          id: entry.id,
-          payload: { amount: parsedAmount, note: note || undefined },
-        });
-      } else if (isExpense) {
-        await updateExpense.mutateAsync({
-          id: entry.id,
-          payload: { amount: parsedAmount, note: note || undefined },
-        });
-      } else {
-        await updateFunding.mutateAsync({
-          id: entry.id,
-          payload: { amount: parsedAmount, note: note || undefined },
-        });
-      }
-
-      toast.success(t('entries.updatedToast', 'Updated'));
+      // An emptied note is sent as '' so that clearing it is really saved.
+      await update.mutateAsync({ id: entry.id, payload: { amount: parsed, note: note.trim() } });
+      showSaved({
+        kind: entry.entryType,
+        action: 'updated',
+        date: entry.date,
+        amount: parsed,
+        recordId: entry.id,
+      });
       onClose();
     } catch (err) {
-      toast.error(t(toUserError(err).messageKey));
+      setFailure(t(toUserError(err).messageKey));
     }
   };
 
   const handleDelete = async () => {
+    setFailure('');
     try {
-      if (isIncome) {
-        await deleteIncome.mutateAsync(entry.id);
-      } else if (isExpense) {
-        await deleteExpense.mutateAsync(entry.id);
-      } else {
-        await deleteFunding.mutateAsync(entry.id);
-      }
-
-      toast.success(t('entries.deletedToast', 'Deleted'));
-      setShowDeleteConfirm(false);
+      await remove.mutateAsync(entry.id);
+      showSaved({
+        kind: entry.entryType,
+        action: 'deleted',
+        date: entry.date,
+        amount: entry.amount,
+      });
+      setAskDelete(false);
       onClose();
     } catch (err) {
-      toast.error(t(toUserError(err).messageKey));
+      setAskDelete(false);
+      setFailure(t(toUserError(err).messageKey));
     }
   };
 
   return (
     <>
-      <form onSubmit={handleSave} className="space-y-4">
+      <form
+        noValidate
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isOnline) void run(save);
+        }}
+      >
         <AmountInput
           id="edit-amount"
           value={amount}
@@ -133,80 +124,100 @@ function EditEntryForm({ entry, onClose }: EditEntryFormProps) {
           error={amountError}
         />
 
-        <div>
-          <label htmlFor="edit-note" className="block text-xs font-medium text-muted-foreground mb-1">
-            {t('entries.noteLabel', 'Note')}
-          </label>
-          <input
+        <FormField htmlFor="edit-note" label={t('entries.noteLabel')} optional>
+          <TextInput
             id="edit-note"
-            type="text"
+            maxLength={255}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={t('entries.notePlaceholder', 'Add a note (optional)')}
-            className="w-full h-11 px-3 rounded-lg border border-input bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+            placeholder={t('entries.notePlaceholder')}
           />
+        </FormField>
+
+        <SaveError kind={entry.entryType} message={failure} />
+
+        <div>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={busy}
+            disabled={!isOnline}
+            aria-describedby={!isOnline ? 'edit-offline-notice' : undefined}
+          >
+            {t(busy ? 'common.saving' : 'entries.updateEntry')}
+          </Button>
+          {!isOnline && <OfflineSaveNotice id="edit-offline-notice" />}
         </div>
 
-        <div className="flex items-center gap-3 pt-2">
-          <button
+        <div className="border-t border-border pt-4">
+          <p className="text-sm text-muted-foreground">
+            {t(entry.entryType === 'income' ? 'entries.fixedDateHint' : 'entries.fixedFieldsHint')}
+          </p>
+          <Button
             type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="h-[52px] px-4 rounded-full border border-destructive/30 text-destructive hover:bg-destructive/10 flex items-center justify-center gap-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
-            aria-label={t('entries.deleteEntry', 'Delete Entry')}
+            variant="destructive-outline"
+            className="mt-3 w-full"
+            disabled={!isOnline || busy}
+            onClick={() => setAskDelete(true)}
           >
-            <Trash2 className="w-5 h-5" />
-            <span>{t('entries.delete', 'Delete')}</span>
-          </button>
-
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="flex-1 h-[52px] rounded-full bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
-          >
-            {isSaving ? t('common.loading', 'Loading...') : t('entries.updateEntry', 'Update Entry')}
-          </button>
+            <Trash2 aria-hidden="true" />
+            {t('entries.deleteEntry')}
+          </Button>
         </div>
       </form>
 
       <ConfirmDialog
-        open={showDeleteConfirm}
-        onOpenChange={setShowDeleteConfirm}
-        title={t('entries.deleteConfirmTitle', 'Delete Entry?')}
-        message={t('entries.deleteConfirmMessage', 'Are you sure you want to delete this entry? It can be entered again later.')}
-        confirmLabel={t('entries.delete', 'Delete')}
-        onConfirm={handleDelete}
-        tone="danger"
-        loading={isDeleting}
+        open={askDelete}
+        onOpenChange={setAskDelete}
+        title={t('entries.deleteConfirmTitle')}
+        subject={
+          <>
+            <MoneyText
+              amount={entry.amount}
+              tone={entryTone(entry, personalCategoryIds)}
+              showSign
+              size="lg"
+            />
+            <p className="text-sm text-foreground">
+              {[t(`save.kinds.${entry.entryType}`), kind, formatDate(entry.date)]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            {entry.note && <p className="text-sm text-muted-foreground">{entry.note}</p>}
+          </>
+        }
+        message={t('entries.deleteConfirmMessage')}
+        confirmLabel={t('entries.delete')}
+        onConfirm={() => void handleDelete()}
+        loading={remove.isPending}
       />
     </>
   );
 }
 
-export function EditEntrySheet({ entry, open, onOpenChange }: EditEntrySheetProps) {
+export function EditEntrySheet({ entry, personalCategoryIds, onClose }: EditEntrySheetProps) {
   const { t } = useTranslation();
-
   if (!entry) return null;
-
-  const isExpense = entry.entryType === 'expense';
-  const isFunding = entry.entryType === 'funding';
 
   return (
     <BottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t('entries.editEntry', 'Edit Entry')}
-      description={`${formatDate(entry.date)} • ${
-        isExpense
-          ? categoryLabel(entry.categoryName, t)
-          : isFunding
-            ? fundingTypeLabel(entry.type, t)
-            : t('entries.tabIncome')
-      }`}
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('entries.editEntry')}
+      description={[
+        t(`save.kinds.${entry.entryType}`),
+        entryKindLabel(entry, t),
+        formatFullDate(entry.date),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     >
       <EditEntryForm
         key={entry.id}
         entry={entry}
-        onClose={() => onOpenChange(false)}
+        personalCategoryIds={personalCategoryIds}
+        onClose={onClose}
       />
     </BottomSheet>
   );
