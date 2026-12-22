@@ -71,7 +71,7 @@ export default function SettingsPage() {
     <>
       <AppHeader title={t('pages.settings')} />
 
-      <div className="mx-auto grid max-w-xl gap-6 px-4 pt-2 lg:mx-0 lg:max-w-6xl lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:px-8">
+      <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-2 lg:mx-0 lg:max-w-6xl lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:px-8">
         <section aria-labelledby="settings-account">
           <h2 id="settings-account" className="mb-3 text-lg font-bold text-foreground">
             {t('settings.accountTitle')}
