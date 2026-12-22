@@ -76,10 +76,8 @@ export function useDocumentMeta({
         document.head.appendChild(robotsMeta);
       }
       robotsMeta.setAttribute('content', 'noindex, nofollow');
-    } else if (robotsMeta && noindex === false) {
-      robotsMeta.parentNode?.removeChild(robotsMeta);
-      robotsMeta = null;
     }
+    // A robots tag that came with app.html stays: no page of the app is listed.
 
     return () => {
       // Cleanup robots meta if created by this hook

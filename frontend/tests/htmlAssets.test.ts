@@ -3,101 +3,142 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import sharp from 'sharp';
+import { renderDocument } from '@/site/document';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.resolve(rootDir, 'public');
-const htmlPath = path.resolve(rootDir, 'index.html');
+const SITE = 'https://shop.test';
+const site = { siteUrl: SITE, googleVerification: 'token"1' };
 
-describe('HTML metadata and local asset integrity', () => {
-  const htmlContent = fs.readFileSync(htmlPath, 'utf8');
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
+const content = (doc: Document, name: string) =>
+  doc.querySelector(`meta[name="${name}"], meta[property="${name}"]`)?.getAttribute('content');
 
-  it('reads index.html and verifies title and description lengths', () => {
-    const titleMatch = htmlContent.match(/<title>([^<]+)<\/title>/);
-    expect(titleMatch).not.toBeNull();
-    const title = titleMatch![1].trim();
-    expect(title.length).toBeLessThan(60);
-    // Link previews (WhatsApp, Telegram) do not run JS: Amharic first, then English.
-    expect(title).toBe('ሒሳብ መዝገብ – የገቢና የዕዳ መዝገብ | Hisab Mezgeb');
+const PAGES = [
+  { file: 'index.html', lang: 'am', url: `${SITE}/`, locale: 'am_ET', image: 'og-image.png' },
+  { file: 'ti.html', lang: 'ti', url: `${SITE}/ti`, locale: 'ti_ET', image: 'og-image-ti.png' },
+  { file: 'en.html', lang: 'en', url: `${SITE}/en`, locale: 'en_US', image: 'og-image-en.png' },
+];
 
-    const descMatch = htmlContent.match(
-      /<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i
-    );
-    expect(descMatch).not.toBeNull();
-    const desc = descMatch![1].trim();
-    expect(desc.length).toBeLessThan(160);
+describe.each(PAGES)('public page $file', ({ file, lang, url, locale, image }) => {
+  const html = renderDocument(file, '', site);
+  const doc = parse(html);
+
+  it('has its language, a title and a description of a useful length', () => {
+    expect(doc.documentElement.lang).toBe(lang);
+    expect(doc.title).toContain('Hisab Mezgeb');
+    expect(doc.title.length).toBeLessThan(65);
+    expect(content(doc, 'description')!.length).toBeLessThan(160);
+    expect(content(doc, 'robots')).toBeUndefined();
   });
 
-  it('verifies viewport-fit=cover, color-scheme and light/dark theme-color tags', () => {
-    expect(htmlContent).toContain('viewport-fit=cover');
-    expect(htmlContent).toMatch(
-      /<meta[^>]*name=["']color-scheme["'][^>]*content=["']light dark["']/i
-    );
-    expect(htmlContent).toMatch(
-      /<meta[^>]*name=["']theme-color["'][^>]*media=["']\(prefers-color-scheme:\s*light\)["'][^>]*content=["']#f9f9f8["']/i
-    );
-    expect(htmlContent).toMatch(
-      /<meta[^>]*name=["']theme-color["'][^>]*media=["']\(prefers-color-scheme:\s*dark\)["'][^>]*content=["']#111411["']/i
-    );
+  it('carries the whole text without JavaScript', () => {
+    expect(doc.querySelectorAll('h1')).toHaveLength(1);
+    expect(doc.querySelectorAll('h2').length).toBeGreaterThanOrEqual(4);
+    expect(doc.querySelector('a[href="/register"]')).not.toBeNull();
+    expect(doc.querySelector('header a[href="/login"]')).not.toBeNull();
   });
 
-  it('verifies canonical, Open Graph, and Twitter card tags', () => {
-    expect(htmlContent).toMatch(
-      /<link[^>]*rel=["']canonical["'][^>]*href=["']%VITE_SITE_URL%\/["']/i
+  it('names itself as canonical and points to every language', () => {
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url);
+    const alternates = [...doc.querySelectorAll('link[rel="alternate"]')].map(
+      (l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`
     );
-    expect(htmlContent).toMatch(/<meta[^>]*property=["']og:type["'][^>]*content=["']website["']/i);
-    expect(htmlContent).toMatch(
-      /<meta[^>]*property=["']og:site_name["'][^>]*content=["']Hisab Mezgeb["']/i
-    );
-    expect(htmlContent).toMatch(
-      /<meta[^>]*property=["']og:image["'][^>]*content=["']%VITE_SITE_URL%\/og-image\.png["']/i
-    );
-    expect(htmlContent).toMatch(
-      /<meta[^>]*property=["']og:image:width["'][^>]*content=["']1200["']/i
-    );
-    expect(htmlContent).toMatch(
-      /<meta[^>]*property=["']og:image:height["'][^>]*content=["']630["']/i
-    );
-    expect(htmlContent).toMatch(/<meta[^>]*property=["']og:locale["'][^>]*content=["']am_ET["']/i);
-    expect(htmlContent).toMatch(/<meta[^>]*property=["']og:locale:alternate["'][^>]*content=["']en_US["']/i);
-    expect(htmlContent).toMatch(
-      /<meta[^>]*name=["']twitter:card["'][^>]*content=["']summary_large_image["']/i
-    );
-    expect(htmlContent).toMatch(
-      /<meta[^>]*name=["']twitter:image["'][^>]*content=["']%VITE_SITE_URL%\/og-image\.png["']/i
-    );
+    expect(alternates).toEqual([
+      `am ${SITE}/`,
+      `ti ${SITE}/ti`,
+      `en ${SITE}/en`,
+      `x-default ${SITE}/`,
+    ]);
   });
 
-  it('verifies every referenced local asset in index.html exists in public/', () => {
-    // Links with href starting with / or %VITE_SITE_URL%/
-    const hrefMatches = Array.from(
-      htmlContent.matchAll(/href=["'](\/[^"']+|%VITE_SITE_URL%\/([^"']+))["']/g)
-    );
-    for (const match of hrefMatches) {
-      const relativePath = match[2] || match[1];
-      const cleanPath = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;
-      if (!cleanPath || cleanPath === '/') continue;
+  it('has a complete link preview with an image that exists', () => {
+    expect(content(doc, 'og:url')).toBe(url);
+    expect(content(doc, 'og:locale')).toBe(locale);
+    expect(doc.querySelectorAll('meta[property="og:locale:alternate"]')).toHaveLength(2);
+    expect(content(doc, 'og:title')).toBeTruthy();
+    expect(content(doc, 'og:image')).toBe(`${SITE}/${image}`);
+    expect(content(doc, 'twitter:image')).toBe(`${SITE}/${image}`);
+    expect(content(doc, 'og:image:width')).toBe('1200');
+    expect(content(doc, 'og:image:height')).toBe('630');
+    expect(content(doc, 'og:image:alt')).toBeTruthy();
+    expect(content(doc, 'twitter:image:alt')).toBeTruthy();
+    expect(content(doc, 'twitter:card')).toBe('summary_large_image');
+    expect(fs.existsSync(path.join(publicDir, image))).toBe(true);
+  });
 
-      const fullPath = path.join(publicDir, cleanPath);
-      expect(fs.existsSync(fullPath), `Referenced local asset does not exist: ${cleanPath}`).toBe(
-        true
-      );
+  it('claims no rating and no price in its structured data', () => {
+    const data = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+    const types = data['@graph'].map((item: { '@type': string }) => item['@type']);
+    expect(types).toEqual(['WebSite', 'WebApplication']);
+    expect(JSON.stringify(data)).not.toMatch(/aggregateRating|"review"|"offers"|"price"/);
+  });
+
+  it('has the Search Console tag only when a value is set', () => {
+    expect(content(doc, 'google-site-verification')).toBe('token"1');
+    const without = renderDocument(file, '', { siteUrl: SITE, googleVerification: '' });
+    expect(without).not.toContain('google-site-verification');
+  });
+
+  it('leaves out everything that needs a full address when none is configured', () => {
+    const bare = parse(renderDocument(file, '', { siteUrl: '', googleVerification: '' }));
+    expect(bare.querySelector('link[rel="canonical"], link[rel="alternate"]')).toBeNull();
+    expect(content(bare, 'og:url')).toBeUndefined();
+    expect(content(bare, 'og:image')).toBeUndefined();
+    expect(content(bare, 'twitter:image')).toBeUndefined();
+    expect(content(bare, 'og:title')).toBeTruthy();
+  });
+
+  it('keeps viewport-fit, color-scheme and theme colours', () => {
+    expect(content(doc, 'viewport')).toContain('viewport-fit=cover');
+    expect(content(doc, 'color-scheme')).toBe('light dark');
+    const colours = [...doc.querySelectorAll('meta[name="theme-color"]')].map(
+      (m) => `${m.getAttribute('media')} ${m.getAttribute('content')}`
+    );
+    expect(colours).toEqual([
+      '(prefers-color-scheme: light) #f9f9f8',
+      '(prefers-color-scheme: dark) #111411',
+    ]);
+  });
+
+  it('refers only to local files that exist', () => {
+    const files = [...doc.querySelectorAll('head link[href^="/"], script[src]')].map(
+      (el) => el.getAttribute('href') ?? el.getAttribute('src')!
+    );
+    expect(files.length).toBeGreaterThan(4);
+    for (const ref of files) {
+      const found = [publicDir, rootDir].some((dir) => fs.existsSync(path.join(dir, ref)));
+      expect(found, `Missing file: ${ref}`).toBe(true);
     }
+  });
+});
 
-    // Metas with content pointing to image assets
-    const metaMatches = Array.from(
-      htmlContent.matchAll(/content=["'](%VITE_SITE_URL%\/([^"']+))["']/g)
-    );
-    for (const match of metaMatches) {
-      const assetFile = match[2];
-      const fullPath = path.join(publicDir, assetFile);
-      expect(fs.existsSync(fullPath), `Referenced meta image does not exist: ${assetFile}`).toBe(
-        true
-      );
-    }
+describe('app.html and 404.html', () => {
+  const app = parse(
+    renderDocument('app.html', fs.readFileSync(path.join(rootDir, 'app.html'), 'utf8'), site)
+  );
+
+  it('are never listed by search engines', () => {
+    expect(content(app, 'robots')).toBe('noindex');
+    expect(content(parse(renderDocument('404.html', '', site)), 'robots')).toBe('noindex');
   });
 
+  it('the app shell holds no landing page, no canonical and no customer address in referrers', () => {
+    expect(app.querySelector('h1')).toBeNull();
+    expect(app.querySelector('#root')?.innerHTML).toBe('');
+    expect(app.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(content(app, 'referrer')).toBe('strict-origin');
+  });
+
+  it('a shared link to /register still has a preview', () => {
+    expect(content(app, 'og:title')).toBeTruthy();
+    expect(content(app, 'og:image')).toBe(`${SITE}/og-image.png`);
+  });
+});
+
+describe('Icons and preview images', () => {
   it('verifies brand/logo.svg and favicon.svg exist and are valid SVGs', () => {
     const logoPath = path.join(publicDir, 'brand', 'logo.svg');
     const faviconSvgPath = path.join(publicDir, 'favicon.svg');
@@ -144,46 +185,17 @@ describe('HTML metadata and local asset integrity', () => {
     expect(icon512Maskable.hasAlpha).toBe(false);
   });
 
-  it('verifies og-image.png is a real PNG of 1200x630 and has NO transparency', async () => {
-    const ogPath = path.join(publicDir, 'og-image.png');
-    expect(fs.existsSync(ogPath)).toBe(true);
-
-    const meta = await sharp(ogPath).metadata();
+  it.each(PAGES)('$image is a PNG of 1200x630, under 300 KB', async ({ image }) => {
+    const file = path.join(publicDir, image);
+    const meta = await sharp(file).metadata();
     expect(meta.format).toBe('png');
-    expect(meta.width).toBe(1200);
-    expect(meta.height).toBe(630);
+    expect([meta.width, meta.height]).toEqual([1200, 630]);
     expect(meta.hasAlpha).toBe(false);
+    expect(fs.statSync(file).size).toBeLessThan(300 * 1024);
   });
 
-  it('verifies site.webmanifest is valid JSON with required fields and existent icons', () => {
-    const manifestPath = path.join(publicDir, 'site.webmanifest');
-    expect(fs.existsSync(manifestPath)).toBe(true);
-
-    const raw = fs.readFileSync(manifestPath, 'utf8');
-    const manifest = JSON.parse(raw);
-
-    expect(manifest.name).toBe('Hisab Mezgeb');
-    expect(manifest.short_name).toBe('Hisab Mezgeb');
-    expect(manifest.start_url).toBe('/home');
-    expect(manifest.scope).toBe('/');
-    expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#2e5a27');
-    expect(manifest.background_color).toBe('#f9f9f8');
-
-    expect(Array.isArray(manifest.icons)).toBe(true);
-    expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
-
-    const hasMaskable = manifest.icons.some(
-      (icon: { purpose?: string }) => icon.purpose === 'maskable'
-    );
-    expect(hasMaskable).toBe(true);
-
-    for (const icon of manifest.icons) {
-      const iconFile = icon.src.replace(/^\//, '');
-      expect(
-        fs.existsSync(path.join(publicDir, iconFile)),
-        `Manifest icon file missing: ${icon.src}`
-      ).toBe(true);
-    }
+  it('has no second manifest or hand-written crawler files next to the generated ones', () => {
+    for (const file of ['site.webmanifest', 'robots.txt', 'sitemap.xml'])
+      expect(fs.existsSync(path.join(publicDir, file))).toBe(false);
   });
 });

@@ -1,214 +1,111 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, renderHook, act } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import i18n from 'i18next';
+import { render, screen, within } from '@testing-library/react';
+import i18n from '@/lib/i18n';
 import LandingPage from '@/pages/landing/LandingPage';
-import { useAuthStore } from '@/store/auth.store';
-import { useAuthBootstrap } from '@/hooks/useAuthBootstrap';
-import api from '@/lib/axios';
+import StaticNotFoundPage from '@/pages/landing/StaticNotFoundPage';
+import { OPEN_APP_SCRIPT } from '@/site/inlineScripts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
-const publicDir = path.resolve(rootDir, 'public');
+const TEXTS = {
+  am: { h1: 'የሱቅዎን ሽያጭ፣ ወጪና ዕዳ በስልክዎ ይመዝግቡ', start: 'አሁን ይጀምሩ', login: 'ይግቡ', name: 'አማርኛ' },
+  ti: {
+    h1: 'ናይ ድኳንኩም መሸጣ፣ ወጻእን ዕዳን ብስልክኹም መዝግቡ',
+    start: 'ሕጂ ጀምሩ',
+    login: 'እተዉ',
+    name: 'ትግርኛ',
+  },
+  en: {
+    h1: "Write your shop's sales, spending and debts on your phone",
+    start: 'Start now',
+    login: 'Log in',
+    name: 'English',
+  },
+} as const;
 
-describe('Landing Page (M11)', () => {
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    useAuthStore.setState({ account: null, user: null, status: 'unauthenticated' });
-    await i18n.changeLanguage('en');
-  });
-
-  it('renders landing page with one H1 in English', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
-    );
-
-    const h1s = screen.getAllByRole('heading', { level: 1 });
-    expect(h1s.length).toBe(1);
-    expect(h1s[0]).toHaveTextContent("Your shop's daily money and debt book.");
-
-    expect(screen.getByText('What it does')).toBeInTheDocument();
-    expect(screen.getByText('How to use it')).toBeInTheDocument();
-    expect(screen.getByText('Made for small shops')).toBeInTheDocument();
-  });
-
-  it('renders landing page in Amharic (am)', async () => {
-    await act(async () => {
-      await i18n.changeLanguage('am');
+describe('Landing page', () => {
+  describe.each(Object.entries(TEXTS))('%s', (lang, text) => {
+    beforeEach(async () => {
+      await i18n.changeLanguage(lang);
+      render(<LandingPage />);
     });
 
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
-    );
-
-    const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1).toHaveTextContent('የሱቅዎ የዕለት ገንዘብ እና የብድር መዝገብ።');
-    expect(screen.getByText('ምን ይሰራል?')).toBeInTheDocument();
-    expect(screen.getByText('አጠቃቀሙ እንዴት ነው?')).toBeInTheDocument();
-    expect(screen.getByText('ለአነስተኛ ሱቆች የተሰራ')).toBeInTheDocument();
-  });
-
-  it('renders landing page in Tigrigna (ti)', async () => {
-    await act(async () => {
-      await i18n.changeLanguage('ti');
+    it('says in one heading what the app is for', () => {
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(text.h1);
     });
 
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
-    );
+    it('starts at /register and has log in in the header', () => {
+      const starts = screen.getAllByRole('link', { name: text.start });
+      expect(starts.length).toBeGreaterThan(0);
+      starts.forEach((link) => expect(link).toHaveAttribute('href', '/register'));
 
-    const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1).toHaveTextContent('ናይ ድኳንኩም ናይ መዓልቲ ገንዘብን ዕዳን መዝገብ።');
-    expect(screen.getByText('እንታይ ይሰርሕ?')).toBeInTheDocument();
-    expect(screen.getByText('ከመይ ጌርካ ይጥቀሙሉ?')).toBeInTheDocument();
-    expect(screen.getByText('ንደቀቕቲ ድኳናት ዝተሰርሐ')).toBeInTheDocument();
-  });
-
-  it('contains links that point to /login and /register', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
-    );
-
-    const loginLinks = screen.getAllByRole('link', { name: /log in/i });
-    expect(loginLinks.length).toBeGreaterThanOrEqual(2);
-    loginLinks.forEach((link) => {
-      expect(link).toHaveAttribute('href', '/login');
+      const header = screen.getByRole('banner');
+      expect(within(header).getByRole('link', { name: text.login })).toHaveAttribute(
+        'href',
+        '/login'
+      );
     });
 
-    const registerLinks = screen.getAllByRole('link', { name: /create account/i });
-    expect(registerLinks.length).toBeGreaterThanOrEqual(2);
-    registerLinks.forEach((link) => {
-      expect(link).toHaveAttribute('href', '/register');
-    });
-  });
-
-  it('switches language using the accessible language switcher radio buttons', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
-    );
-
-    const amharicRadio = screen.getByRole('radio', { name: 'አማርኛ' });
-    expect(amharicRadio).toBeInTheDocument();
-    fireEvent.click(amharicRadio);
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'የሱቅዎ የዕለት ገንዘብ እና የብድር መዝገብ።'
-    );
-  });
-
-  it('redirects an authenticated user to /home', () => {
-    useAuthStore.setState({
-      account: {
-        id: 'acc-1',
-        phoneNumber: '+251911223344',
-        shopName: 'Shop',
-        createdAt: '2026-10-26T10:00:00.000Z',
-      },
-      status: 'authenticated',
+    it('links to every language and marks the one on screen', () => {
+      const nav = screen.getByRole('navigation');
+      const links = within(nav).getAllByRole('link');
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/ti', '/en']);
+      const current = links.filter((link) => link.hasAttribute('aria-current'));
+      expect(current).toHaveLength(1);
+      expect(current[0]).toHaveTextContent(text.name);
     });
 
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/home" element={<div>Home Screen</div>} />
-        </Routes>
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText('Home Screen')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-  });
-
-  it('ensures an anonymous visit makes NO network request', async () => {
-    const postSpy = vi.spyOn(api, 'post');
-    useAuthStore.setState({ account: null, user: null, status: 'unknown' });
-
-    // Run bootstrap hook
-    renderHook(() => useAuthBootstrap());
-
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
-    );
-
-    // Give microtasks chance to execute
-    await act(async () => {
-      await Promise.resolve();
+    it('shows no key instead of a text', () => {
+      expect(document.body.textContent).not.toMatch(/\b(landing|common|money|categories)\.\w/);
     });
 
-    expect(postSpy).not.toHaveBeenCalled();
-    expect(useAuthStore.getState().status).toBe('unauthenticated');
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    it('never skips a heading level', () => {
+      const levels = screen.getAllByRole('heading').map((h) => Number(h.tagName[1]));
+      levels.slice(1).forEach((level, i) => expect(level - levels[i]).toBeLessThanOrEqual(1));
+    });
   });
+});
 
-  it('heading order is semantic (one h1, several h2s, several h3s)', () => {
+describe('404.html', () => {
+  it('comes in Amharic first and leads to the start in each language', async () => {
+    await i18n.changeLanguage('am');
     render(
-      <MemoryRouter initialEntries={['/']}>
-        <LandingPage />
-      </MemoryRouter>
+      <StaticNotFoundPage
+        others={[
+          { lang: 'ti', heading: 'ገጽ ኣይተረኽበን', start: 'ናብ መጀመርታ ገጽ' },
+          { lang: 'en', heading: 'Page Not Found', start: 'Go to the start page' },
+        ]}
+      />
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ገጹ አልተገኘም');
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(hrefs).toEqual(['/', '/home', '/ti', '/en']);
+  });
+});
 
-    const h1s = screen.getAllByRole('heading', { level: 1 });
-    expect(h1s.length).toBe(1);
+describe('Opening the app from the landing page', () => {
+  const run = (saved: string | null) => {
+    const replace = vi.fn();
+    const root = { style: { display: '' } };
+    new Function('localStorage', 'location', 'document', OPEN_APP_SCRIPT)(
+      { getItem: (key: string) => (key === 'hisab-auth' ? saved : null) },
+      { replace },
+      { documentElement: root }
+    );
+    return { replace, root };
+  };
 
-    const h2s = screen.getAllByRole('heading', { level: 2 });
-    expect(h2s.length).toBeGreaterThanOrEqual(4);
-
-    const h3s = screen.getAllByRole('heading', { level: 3 });
-    expect(h3s.length).toBeGreaterThanOrEqual(7);
+  it('sends a visitor with a saved account to /home and draws nothing first', () => {
+    const { replace, root } = run(JSON.stringify({ state: { account: { id: '1' } }, version: 0 }));
+    expect(replace).toHaveBeenCalledWith('/home');
+    expect(root.style.display).toBe('none');
   });
 
-  it('verifies public/robots.txt and public/sitemap.xml exist and contain NO placeholder domain', () => {
-    const robotsPath = path.join(publicDir, 'robots.txt');
-    const sitemapPath = path.join(publicDir, 'sitemap.xml');
-
-    expect(fs.existsSync(robotsPath)).toBe(true);
-    expect(fs.existsSync(sitemapPath)).toBe(true);
-
-    const robots = fs.readFileSync(robotsPath, 'utf8');
-    const sitemap = fs.readFileSync(sitemapPath, 'utf8');
-
-    // Verify robots rules
-    expect(robots).toContain('Allow: /');
-    expect(robots).toContain('Disallow: /home');
-    expect(robots).toContain('Disallow: /entries');
-    expect(robots).toContain('Disallow: /debts');
-    expect(robots).toContain('Disallow: /reports');
-    expect(robots).toContain('Disallow: /settings');
-
-    // Verify sitemap contains public pages
-    expect(sitemap).toContain('/login');
-    expect(sitemap).toContain('/register');
-
-    // Verify no fake placeholder domains
-    const forbiddenPlaceholders = [
-      'example.com',
-      'your-domain',
-      'placeholder',
-      'mysite.com',
-      'my-app.com',
-      'domain.com',
-    ];
-
-    for (const placeholder of forbiddenPlaceholders) {
-      expect(robots.toLowerCase()).not.toContain(placeholder);
-      expect(sitemap.toLowerCase()).not.toContain(placeholder);
+  it.each([null, 'not json', JSON.stringify({ state: { account: null }, version: 0 })])(
+    'leaves everyone else on the page (%s)',
+    (saved) => {
+      const { replace, root } = run(saved);
+      expect(replace).not.toHaveBeenCalled();
+      expect(root.style.display).toBe('');
     }
-  });
+  );
 });

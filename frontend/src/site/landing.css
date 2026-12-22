@@ -1,0 +1,91 @@
+/*
+ * Styles of the pages that are plain HTML: the landing page and 404.html.
+ * Same tokens as the app, but only the classes these pages use, so the file stays small.
+ */
+@import '../styles/globals.css';
+@source not '../**/*';
+@source not '../../tests';
+@source not '../../*.html';
+@source '../pages/landing/*.tsx';
+@source '../components/common/BrandMark.tsx';
+@source '../components/common/LedgerList.tsx';
+@source '../components/common/MoneyText.tsx';
+@source '../components/ui/button.tsx';
+
+/* The letters of our own texts (32 KB). The full font (198 KB) stays as a fallback. */
+@font-face {
+  font-family: 'Landing Ethiopic';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/landing-ethiopic.woff2') format('woff2');
+}
+
+html {
+  font-family:
+    'Geist Variable', 'Landing Ethiopic', 'Noto Sans Ethiopic', 'Noto Sans Ethiopic Variable',
+    system-ui, sans-serif;
+}
+
+:root {
+  --paper: #fdf6e3;
+  --paper-line: #d9cfb4;
+  --paper-margin: #d98c7a;
+  --ink: #2b4673;
+}
+
+.dark {
+  --paper: #29251b;
+  --paper-line: #4a4433;
+  --paper-margin: #8d5548;
+  --ink: #b9cbec;
+}
+
+/* Where the paper lies, seen from a row in the app: above it, or left of it. */
+.app-line {
+  --from-paper: 0, -9rem;
+}
+
+@media (width >= 40rem) and (width < 64rem), (width >= 80rem) {
+  .app-line {
+    --from-paper: -80%, 0;
+  }
+}
+
+/*
+ * The one animation: a line is written on paper, then lands in the app.
+ * Without it (reduced motion, old browser) everything is simply there.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .paper-line {
+    animation: write-line 420ms ease-out backwards;
+    animation-delay: calc(var(--line) * 650ms + 200ms);
+  }
+  .app-line {
+    animation: land-line 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--line) * 650ms + 560ms);
+  }
+}
+
+@keyframes write-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes land-line {
+  from {
+    opacity: 0;
+    background-color: var(--paper);
+    transform: translate(var(--from-paper)) rotate(-2deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    background-color: transparent;
+    transform: none;
+  }
+}

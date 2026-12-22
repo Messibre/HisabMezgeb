@@ -314,85 +314,6 @@
     "exportFailed": "Failed to export report",
     "period": "Report period"
   },
-  "landing": {
-    "documentTitle": "Hisab Mezgeb - Your shop's daily money and debt book",
-    "metaDescription": "Simple daily money and debt book for small shops. Record daily income and expenses, track customer debt, and view simple reports in Amharic, Tigrigna, and English.",
-    "skipToContent": "Skip to main content",
-    "header": {
-      "login": "Log in",
-      "language": "Language",
-      "brand": "Hisab Mezgeb"
-    },
-    "hero": {
-      "title": "Your shop's daily money and debt book.",
-      "subtitle": "Record daily cash, track customer debts, and see how your shop is doing every week.",
-      "ctaCreateAccount": "Create account",
-      "ctaLogin": "Log in"
-    },
-    "features": {
-      "title": "What it does",
-      "card1": {
-        "title": "Daily income and expenses",
-        "description": "Write down each day's income and expenses."
-      },
-      "card2": {
-        "title": "Customer debt ledger",
-        "description": "Keep a clear list of who owes you and how much."
-      },
-      "card3": {
-        "title": "Weekly and monthly reports",
-        "description": "See simple reports for any week or month."
-      },
-      "card4": {
-        "title": "Three languages",
-        "description": "Works in Amharic, Tigrigna and English."
-      }
-    },
-    "howItWorks": {
-      "title": "How to use it",
-      "step1": {
-        "number": "1",
-        "title": "Create an account",
-        "description": "Create an account with your phone number."
-      },
-      "step2": {
-        "number": "2",
-        "title": "Write down each night",
-        "description": "Each night, write the day's income and expenses."
-      },
-      "step3": {
-        "number": "3",
-        "title": "Track credit and reports",
-        "description": "When a customer takes goods or pays, add it to their page. Then look at Reports."
-      }
-    },
-    "smallShops": {
-      "title": "Made for small shops",
-      "point1": {
-        "title": "Phone and password login",
-        "description": "Sign in securely with your phone number and password."
-      },
-      "point2": {
-        "title": "Works on a phone",
-        "description": "Designed for small screens with clear, readable buttons."
-      },
-      "point3": {
-        "title": "Private to your account",
-        "description": "Your records are private to your account."
-      }
-    },
-    "bottomCta": {
-      "title": "Ready to track your shop's money?",
-      "subtitle": "Start your digital ledger in seconds.",
-      "button": "Create account"
-    },
-    "footer": {
-      "tagline": "Your shop's daily money and debt book.",
-      "login": "Log in",
-      "register": "Create account",
-      "rights": "All rights reserved."
-    }
-  },
   "export": {
     "exportTitle": "Export Document",
     "shareStatement": "Share statement",
@@ -460,5 +381,72 @@
     "month": "Month",
     "year": "Year",
     "otherDay": "Other day"
+  },
+  "seo": {
+    "title": "Hisab Mezgeb – sales, spending and debt book for shops",
+    "shareTitle": "Write your shop's sales, spending and debts on your phone",
+    "description": "Write today's sales and spending, and who owes you, on your phone. Made for small shops in Ethiopia. In Amharic, Tigrigna and English.",
+    "imageAlt": "Lines from a paper account book, written down on a phone"
+  },
+  "landing": {
+    "skip": "Skip to main content",
+    "login": "Log in",
+    "language": "Language",
+    "start": "Start now",
+    "startNote": "You only need a phone number and a password.",
+    "hero": {
+      "title": "Write your shop's sales, spending and debts on your phone",
+      "text": "It works like your paper book. Write the day's money in the evening and see at once who owes you."
+    },
+    "demo": {
+      "paper": "On paper",
+      "phone": "On your phone",
+      "note": "The numbers and names are only examples.",
+      "sales": "Sales",
+      "bought": "Bought sugar",
+      "credit": "Abebe, on credit",
+      "debts": "Customer debts",
+      "name1": "Abebe",
+      "items1": "2 kg sugar, oil",
+      "name2": "Sara",
+      "items2": "Teff",
+      "week": "This week"
+    },
+    "debts": {
+      "title": "Never forget who owes you",
+      "text": "Write it down when you give credit and when someone pays. It works out what is left."
+    },
+    "reports": {
+      "title": "See how the week and the month went",
+      "text": "Money in and money out, added up for you. You can download the report to print or send it."
+    },
+    "steps": {
+      "title": "How do you start?",
+      "title1": "Create an account",
+      "text1": "With your phone number and a password.",
+      "title2": "Write the day's money in the evening",
+      "text2": "How much came in and how much went out.",
+      "title3": "When you give credit, write the customer's name",
+      "text3": "When they pay, write that there too."
+    },
+    "facts": {
+      "title": "Good to know before you start",
+      "offlineQ": "What if there is no internet?",
+      "offlineA": "You cannot save anything then. The app tells you so, and you save when the internet is back.",
+      "privateQ": "Who can see my book?",
+      "privateA": "It opens only with your phone number and password. Other shops cannot see it.",
+      "mistakeQ": "What if I make a mistake?",
+      "mistakeA": "You can correct or delete what you wrote.",
+      "calendarQ": "Which calendar and language?",
+      "calendarA": "Ethiopian or Gregorian dates, as you choose. Amharic, Tigrigna and English."
+    },
+    "end": {
+      "title": "Write today's money down tonight"
+    },
+    "footer": "An account book made for small shops.",
+    "notFound": {
+      "start": "Go to the start page",
+      "book": "Open my book"
+    }
   }
 }

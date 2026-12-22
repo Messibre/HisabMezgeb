@@ -1,18 +1,19 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
 import BottomTabLayout from '@/components/layouts/BottomTabLayout';
 import AuthLayout from '@/components/layouts/AuthLayout';
 import { ROUTES } from '@/constants';
+import { LANDING_PATHS } from '@/site/paths';
+import AppAnalytics from '@/site/AppAnalytics';
 
 import RouteErrorElement from '@/components/common/RouteErrorElement';
 import RootLayout from '@/components/layouts/RootLayout';
 
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
-const LandingPage = lazy(() => import('@/pages/landing/LandingPage'));
 const HomePage = lazy(() => import('@/pages/home/HomePage'));
 const EntriesPage = lazy(() => import('@/pages/entries/EntriesPage'));
 const DebtsLayout = lazy(() => import('@/pages/debts/DebtsLayout'));
@@ -36,10 +37,20 @@ const withSuspense = (element: React.ReactNode) => (
 
 const router = createBrowserRouter([
   {
-    element: <RootLayout />,
+    element: (
+      <>
+        <RootLayout />
+        {import.meta.env.PROD && <AppAnalytics />}
+      </>
+    ),
     errorElement: <RouteErrorElement />,
     children: [
-      { path: ROUTES.LANDING, element: withSuspense(<LandingPage />) },
+      // The landing page is not part of the app. Without internet the service worker opens
+      // the app at these addresses, so they lead to the book.
+      ...Object.values(LANDING_PATHS).map((path) => ({
+        path,
+        element: <Navigate to={ROUTES.HOME} replace />,
+      })),
       {
         element: <PublicRoute />,
         children: [

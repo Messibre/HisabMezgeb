@@ -101,4 +101,18 @@ describe('useDocumentMeta', () => {
     const robots = document.querySelector('meta[name="robots"]');
     expect(robots).toBeNull();
   });
+
+  it('keeps the noindex that app.html came with, on every page', () => {
+    const shipped = document.createElement('meta');
+    shipped.name = 'robots';
+    shipped.content = 'noindex';
+    document.head.appendChild(shipped);
+
+    renderHook(() => useDocumentMeta({ titleKey: 'auth.loginTitle', noindex: false })).unmount();
+    renderHook(() => useDocumentMeta({ titleKey: 'pages.home', noindex: true })).unmount();
+
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain(
+      'noindex'
+    );
+  });
 });
