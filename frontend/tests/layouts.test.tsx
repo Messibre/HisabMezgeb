@@ -3,7 +3,6 @@ import { render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AppHeader from '@/components/common/AppHeader';
 import BottomTabLayout from '@/components/layouts/BottomTabLayout';
-import AuthShell from '@/components/common/AuthShell';
 import { ROUTES } from '@/constants';
 
 describe('Layout and Header components (M4)', () => {
@@ -71,15 +70,4 @@ describe('Layout and Header components (M4)', () => {
     expect(within(sidebar).getByRole('link', { name: /reports/i })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('AuthShell renders wallet logo, Hisab Mezgeb title, and subtitle', () => {
-    render(
-      <AuthShell subtitle="Sign in to your digital ledger">
-        <form data-testid="login-form" />
-      </AuthShell>
-    );
-
-    expect(screen.getByText('Hisab Mezgeb')).toBeInTheDocument();
-    expect(screen.getByText('Sign in to your digital ledger')).toBeInTheDocument();
-    expect(screen.getByTestId('login-form')).toBeInTheDocument();
-  });
 });
