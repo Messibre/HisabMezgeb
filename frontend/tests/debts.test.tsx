@@ -186,7 +186,10 @@ describe('DebtsListPage', () => {
 
       await screen.findByTestId('customer-detail-page');
       expect(mockApi.post.mock.calls).toEqual([
-        ['/debt-customers', { name: 'Kassahun', note: 'Phone: 0911000000' }],
+        [
+          '/debt-customers',
+          { id: expect.any(String), name: 'Kassahun', note: 'Phone: 0911000000' },
+        ],
         [
           '/debt-customers/new-1/borrow-records',
           expect.objectContaining({ amount: 300, itemsDescription: '2 bags of sugar' }),
@@ -251,6 +254,7 @@ describe('DebtsListPage', () => {
 
       await screen.findByTestId('customer-detail-page');
       expect(mockApi.post).toHaveBeenCalledWith('/debt-customers', {
+        id: expect.any(String),
         name: 'Sara',
         note: undefined,
       });

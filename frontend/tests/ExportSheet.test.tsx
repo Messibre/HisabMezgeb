@@ -32,16 +32,17 @@ describe('ExportSheet Component and Helpers', () => {
     });
 
     it('extracts filename from standard Content-Disposition', () => {
-      expect(
-        extractFilenameFromHeader('attachment; filename="hisab-report-2026.pdf"')
-      ).toBe('hisab-report-2026.pdf');
-      expect(
-        extractFilenameFromHeader('attachment; filename=statement-abebe.docx')
-      ).toBe('statement-abebe.docx');
+      expect(extractFilenameFromHeader('attachment; filename="hisab-report-2026.pdf"')).toBe(
+        'hisab-report-2026.pdf'
+      );
+      expect(extractFilenameFromHeader('attachment; filename=statement-abebe.docx')).toBe(
+        'statement-abebe.docx'
+      );
     });
 
     it('extracts RFC 5987 UTF-8 encoded filename', () => {
-      const header = "attachment; filename=\"report.pdf\"; filename*=UTF-8''hisab-report-%E1%8A%A0%E1%89%A0%E1%89%A0.pdf";
+      const header =
+        'attachment; filename="report.pdf"; filename*=UTF-8\'\'hisab-report-%E1%8A%A0%E1%89%A0%E1%89%A0.pdf';
       expect(extractFilenameFromHeader(header)).toBe('hisab-report-አበበ.pdf');
     });
   });
@@ -68,7 +69,7 @@ describe('ExportSheet Component and Helpers', () => {
       expect(screen.getByRole('radio', { name: 'ትግርኛ' })).toBeInTheDocument();
     });
 
-    it('shows Word Ge\'ez notice when Word format is selected', () => {
+    it("shows Word Ge'ez notice when Word format is selected", () => {
       render(
         <ExportSheet
           open={true}
@@ -100,7 +101,7 @@ describe('ExportSheet Component and Helpers', () => {
         />
       );
 
-      expect(screen.getByText(/share customer statement/i)).toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Statement' })).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: /PDF/i })).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: /Word/i })).toBeInTheDocument();
       expect(screen.queryByRole('radio', { name: /CSV/i })).not.toBeInTheDocument();

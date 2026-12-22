@@ -7,6 +7,7 @@ import ConfirmDialog from '@/components/common/ConfirmDialog';
 import FormField from '@/components/common/FormField';
 import MoneyText from '@/components/common/MoneyText';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
 import SaveError from '@/components/common/SaveError';
 import TextInput from '@/components/common/TextInput';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,7 @@ import {
   type EntryItem,
 } from '@/lib/entries';
 import { toUserError } from '@/lib/errors';
+import { saveFailure, type SaveFailure } from '@/lib/save';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 
 interface EditEntrySheetProps {
@@ -48,7 +50,7 @@ function EditEntryForm({
   const [amount, setAmount] = useState(savedAmount);
   const [note, setNote] = useState(entry.note ?? '');
   const [amountError, setAmountError] = useState('');
-  const [failure, setFailure] = useState('');
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
   const [askDelete, setAskDelete] = useState(false);
 
   const updateIncome = useUpdateIncome();
@@ -76,7 +78,7 @@ function EditEntryForm({
     if (parsed === null) return setAmountError(t('entries.errorAmountRequired'));
     if (entry.entryType === 'funding' && parsed <= 0)
       return setAmountError(t('entries.errorAmountPositive'));
-    setFailure('');
+    setFailure(null);
     try {
       // An emptied note is sent as '' so that clearing it is really saved.
       await update.mutateAsync({ id: entry.id, payload: { amount: parsed, note: note.trim() } });
@@ -89,12 +91,12 @@ function EditEntryForm({
       });
       onClose();
     } catch (err) {
-      setFailure(t(toUserError(err).messageKey));
+      setFailure(saveFailure(err, t));
     }
   };
 
   const handleDelete = async () => {
-    setFailure('');
+    setFailure(null);
     try {
       await remove.mutateAsync(entry.id);
       showSaved({
@@ -107,7 +109,10 @@ function EditEntryForm({
       onClose();
     } catch (err) {
       setAskDelete(false);
-      setFailure(t(toUserError(err).messageKey));
+      setFailure({
+        title: t('debts.deleteFailed'),
+        message: t(toUserError(err).messageKey),
+      });
     }
   };
 
@@ -129,6 +134,7 @@ function EditEntryForm({
             setAmountError('');
           }}
           error={amountError}
+          isFirstField
         />
 
         <FormField htmlFor="edit-note" label={t('entries.noteLabel')} optional>
@@ -141,9 +147,8 @@ function EditEntryForm({
           />
         </FormField>
 
-        <SaveError kind={entry.entryType} message={failure} />
-
-        <div>
+        <SaveBar inSheet>
+          <SaveError kind={entry.entryType} failure={failure} />
           <Button
             type="submit"
             size="lg"
@@ -155,7 +160,7 @@ function EditEntryForm({
             {t(busy ? 'common.saving' : 'entries.updateEntry')}
           </Button>
           {!isOnline && <OfflineSaveNotice id="edit-offline-notice" />}
-        </div>
+        </SaveBar>
 
         <div className="border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">

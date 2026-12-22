@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleCheck, CircleAlert } from 'lucide-react';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
@@ -13,6 +14,14 @@ export default function SaveConfirmation() {
   const { t } = useTranslation();
   const current = useSaveFeedbackStore((s) => s.current);
   const dismiss = useSaveFeedbackStore((s) => s.dismiss);
+
+  // It covers the lower part of the form, so it leaves as soon as he goes on typing.
+  const isDone = current?.status === 'saved';
+  useEffect(() => {
+    if (!isDone) return;
+    document.addEventListener('input', dismiss);
+    return () => document.removeEventListener('input', dismiss);
+  }, [isDone, dismiss]);
 
   if (!current) return null;
 
@@ -39,23 +48,25 @@ export default function SaveConfirmation() {
           )}
           <div className="min-w-0 flex-1">
             <p className="text-base font-bold">
-              {current.status === 'saved'
-                ? t(
-                    current.action === 'updated'
-                      ? 'save.updated'
-                      : current.action === 'deleted'
-                        ? 'save.deleted'
-                        : 'save.saved',
-                    { kind }
-                  )
-                : t('save.failed', { kind })}
+              {current.title
+                ? current.title
+                : current.status === 'saved'
+                  ? t(
+                      current.action === 'updated'
+                        ? 'save.updated'
+                        : current.action === 'deleted'
+                          ? 'save.deleted'
+                          : 'save.saved',
+                      { kind }
+                    )
+                  : t('save.failed', { kind })}
             </p>
             {current.status === 'saved' ? (
               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                 {current.amount !== undefined && (
                   <MoneyText amount={current.amount} size="lg" className="!text-inherit" />
                 )}
-                {current.name && <span>{current.name}</span>}
+                {current.name && <span className="min-w-0 break-words">{current.name}</span>}
                 {current.date && <span>{formatDate(current.date)}</span>}
               </p>
             ) : (

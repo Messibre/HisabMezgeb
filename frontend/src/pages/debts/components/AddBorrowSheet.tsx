@@ -3,20 +3,28 @@ import { useTranslation } from 'react-i18next';
 import AmountInput from '@/components/common/AmountInput';
 import BottomSheet from '@/components/common/BottomSheet';
 import DateChoice from '@/components/common/DateChoice';
+import DraftNotice from '@/components/common/DraftNotice';
 import FormField from '@/components/common/FormField';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
 import SaveError from '@/components/common/SaveError';
 import TextInput from '@/components/common/TextInput';
 import { Button } from '@/components/ui/button';
 import { useCreateBorrowRecord } from '@/hooks/useDebtCustomerDetail';
 import { useCreateDebtCustomer, useDebtCustomers } from '@/hooks/useDebtCustomers';
-import { clearDraft, useFormDraft } from '@/hooks/useFormDraft';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
 import { useUnsavedInput } from '@/hooks/useUnsavedInput';
 import { isFutureDate, todayLocal } from '@/lib/date';
 import { parseTypedAmount } from '@/lib/entries';
-import { toUserError } from '@/lib/errors';
+import {
+  newRecordId,
+  saveFailure,
+  unsureFailure,
+  unsureIdAfter,
+  type SaveFailure,
+} from '@/lib/save';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import { needsAnswer, type CustomerChoice } from '../debts';
 import { CustomerPicker } from './CustomerPicker';
@@ -59,7 +67,9 @@ function BorrowForm({
   const [date, setDate] = useState(today);
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<{ who?: string; amount?: string; items?: string }>({});
-  const [failure, setFailure] = useState('');
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
+  /** Not empty while nobody knows whether this debt was saved. Then only the same one can be sent. */
+  const [unsureId, setUnsureId] = useState('');
   const whoRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const itemsRef = useRef<HTMLInputElement>(null);
@@ -74,9 +84,10 @@ function BorrowForm({
   const isNewPerson = who.kind !== 'someone';
 
   const draftKey = `borrow:${customer?.id ?? 'new'}`;
-  useFormDraft(
+  const { wasRestored, forget } = useFormDraft(
     draftKey,
     {
+      unsureId,
       amount,
       itemsDescription: items,
       note,
@@ -85,7 +96,8 @@ function BorrowForm({
     },
     (draft) => {
       // A name typed just now is another debt: never put an older amount next to it.
-      if (initialName && draft.name !== initialName) return;
+      if (initialName && draft.name !== initialName) return false;
+      if (draft.unsureId) setUnsureId(draft.unsureId);
       if (draft.amount) setAmount(draft.amount);
       if (draft.itemsDescription) setItems(draft.itemsDescription);
       if (draft.note) setNote(draft.note);
@@ -101,12 +113,25 @@ function BorrowForm({
   );
   useUnsavedInput(!!amount || !!items || !!note || (!customer && !!who.name));
 
+  const startFresh = () => {
+    forget();
+    if (!customer) setWho({ kind: 'typing', name: '' });
+    setAmount('');
+    setItems('');
+    setDate(today);
+    setNote('');
+    setErrors({});
+    setFailure(null);
+    setUnsureId('');
+    (customer ? amountRef : whoRef).current?.focus();
+  };
+
   const validate = (): number | null => {
     const parsed = parseTypedAmount(amount);
     const found = {
       who: !who.name.trim()
         ? t('debts.nameRequired')
-        : needsAnswer(who, customers)
+        : !unsureId && needsAnswer(who, customers)
           ? t('debts.sameNameError')
           : undefined,
       amount:
@@ -128,13 +153,15 @@ function BorrowForm({
   const save = async () => {
     const parsed = validate();
     if (parsed === null) return;
-    setFailure('');
+    setFailure(null);
+    const id = unsureId || newRecordId();
     try {
       let person: Person;
       if (who.kind === 'someone') {
         person = who;
       } else {
         const created = await createCustomer.mutateAsync({
+          id,
           name: who.name.trim(),
           note: note.trim() || undefined,
         });
@@ -146,13 +173,14 @@ function BorrowForm({
       const record = await createBorrow.mutateAsync({
         customerId: person.id,
         payload: {
+          id,
           date,
           amount: parsed,
           itemsDescription: items.trim(),
           note: isNewPerson ? undefined : note.trim() || undefined,
         },
       });
-      clearDraft(draftKey);
+      forget();
       showSaved({
         kind: 'borrow',
         name: person.name,
@@ -164,7 +192,8 @@ function BorrowForm({
       onClose();
       onSaved?.(person.id);
     } catch (err) {
-      setFailure(t(toUserError(err).messageKey));
+      setFailure(saveFailure(err, t));
+      setUnsureId(unsureIdAfter(err, id, !!unsureId));
     }
   };
 
@@ -177,69 +206,73 @@ function BorrowForm({
         if (isOnline) void run(save);
       }}
     >
-      {!customer && (
-        <CustomerPicker
-          value={who}
-          customers={customers}
-          inputRef={whoRef}
-          error={errors.who}
-          onChange={(next) => {
-            setWho(next);
-            setErrors((prev) => ({ ...prev, who: undefined }));
+      {wasRestored && <DraftNotice onStartFresh={startFresh} />}
+
+      <fieldset disabled={!!unsureId} className="min-w-0 space-y-5">
+        {!customer && (
+          <CustomerPicker
+            value={who}
+            customers={customers}
+            inputRef={whoRef}
+            error={errors.who}
+            onChange={(next) => {
+              setWho(next);
+              setErrors((prev) => ({ ...prev, who: undefined }));
+            }}
+          />
+        )}
+
+        <AmountInput
+          ref={amountRef}
+          id="borrow-amount"
+          value={amount}
+          onChange={(val) => {
+            setAmount(val);
+            setErrors((prev) => ({ ...prev, amount: undefined }));
           }}
+          error={errors.amount}
+          isFirstField={!!customer}
         />
-      )}
 
-      <AmountInput
-        ref={amountRef}
-        id="borrow-amount"
-        value={amount}
-        onChange={(val) => {
-          setAmount(val);
-          setErrors((prev) => ({ ...prev, amount: undefined }));
-        }}
-        error={errors.amount}
-      />
+        <FormField
+          htmlFor="borrow-items"
+          label={t('debts.itemsDescriptionLabel')}
+          error={errors.items}
+        >
+          <TextInput
+            ref={itemsRef}
+            id="borrow-items"
+            maxLength={500}
+            value={items}
+            hasError={!!errors.items}
+            aria-describedby={errors.items ? 'borrow-items-error' : undefined}
+            onChange={(e) => {
+              setItems(e.target.value);
+              setErrors((prev) => ({ ...prev, items: undefined }));
+            }}
+            placeholder={t('debts.itemsPlaceholder')}
+          />
+        </FormField>
 
-      <FormField
-        htmlFor="borrow-items"
-        label={t('debts.itemsDescriptionLabel')}
-        error={errors.items}
-      >
-        <TextInput
-          ref={itemsRef}
-          id="borrow-items"
-          maxLength={500}
-          value={items}
-          hasError={!!errors.items}
-          aria-describedby={errors.items ? 'borrow-items-error' : undefined}
-          onChange={(e) => {
-            setItems(e.target.value);
-            setErrors((prev) => ({ ...prev, items: undefined }));
-          }}
-          placeholder={t('debts.itemsPlaceholder')}
-        />
-      </FormField>
+        <DateChoice id="borrow-date" value={date} onChange={setDate} />
 
-      <DateChoice id="borrow-date" value={date} onChange={setDate} />
+        <FormField
+          htmlFor="borrow-note"
+          label={t(isNewPerson ? 'debts.contactLabel' : 'debts.noteLabel')}
+          optional
+        >
+          <TextInput
+            id="borrow-note"
+            maxLength={500}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={isNewPerson ? t('debts.notePlaceholder') : undefined}
+          />
+        </FormField>
+      </fieldset>
 
-      <FormField
-        htmlFor="borrow-note"
-        label={t(isNewPerson ? 'debts.contactLabel' : 'debts.noteLabel')}
-        optional
-      >
-        <TextInput
-          id="borrow-note"
-          maxLength={500}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={isNewPerson ? t('debts.notePlaceholder') : undefined}
-        />
-      </FormField>
-
-      <SaveError kind="borrow" message={failure} />
-
-      <div>
+      <SaveBar inSheet>
+        <SaveError kind="borrow" failure={failure ?? (unsureId ? unsureFailure(t) : null)} />
         <Button
           type="submit"
           size="lg"
@@ -251,7 +284,7 @@ function BorrowForm({
           {t(busy ? 'common.saving' : 'debts.saveBorrow')}
         </Button>
         {!isOnline && <OfflineSaveNotice id="borrow-offline-notice" />}
-      </div>
+      </SaveBar>
     </form>
   );
 }

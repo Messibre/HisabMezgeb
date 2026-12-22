@@ -55,7 +55,8 @@
       "reportsHint": "የሳምንት እና የወር ማጠቃለያ፣ ለማየት እና ለማተም።",
       "safe": "ስልክዎ ቢጠፋም መዝገብዎ አለ",
       "safeHint": "በሌላ ስልክ ወይም ኮምፒውተር በቁጥርዎ ይግቡ።"
-    }
+    },
+    "forgotHint": "የይለፍ ቃልዎን ከረሱ፣ መተግበሪያውን ያስጀመረልዎትን ሰው ይጠይቁ።"
   },
   "common": {
     "currency": "ብር",
@@ -79,7 +80,7 @@
   },
   "pages": {
     "home": "ቤት",
-    "entries": "ምዝገባዎች",
+    "entries": "መዝገብ",
     "debts": "ዕዳዎች",
     "customerDetail": "የደንበኛ ዝርዝር",
     "reports": "ሪፖርቶች",
@@ -225,7 +226,7 @@
     "familyExpenses": "የግል እና የቤተሰብ ወጪ",
     "openReport": "ሙሉ ሪፖርት አሳይ",
     "waitingOnline": "ኢንተርኔት ሲመለስ ይህ በራሱ ይታያል።",
-    "debtsAndWeek": "የደንበኞች ዕዳ እና የሳምንቱ ሂሳብ"
+    "debtsAndWeek": "የደንበኞች ዕዳ እና የሳምንቱ ሒሳብ"
   },
   "entries": {
     "tabIncome": "ገቢ",
@@ -255,20 +256,23 @@
     "deleteConfirmMessage": "ይህ መዝገብ ከዝርዝሩ ይጠፋል። በኋላ እንደገና መመዝገብ ይችላሉ።",
     "delete": "ሰርዝ",
     "noEntries": "በዚህ ጊዜ የተመዘገበ ነገር የለም።",
-    "duplicateRecorded": "ለ{{date}} አስቀድሞ ተመዝግቧል",
-    "editIt": "አስተካክለው",
+    "duplicateRecorded": "የ{{date}} ተመዝግቧል",
     "errorAmountRequired": "መጠን ያስገቡ",
     "errorAmountPositive": "መጠኑ ከ 0 በላይ መሆን አለበት",
-    "errorCategoryRequired": "እባክዎ ምድብ ይምረጡ",
+    "errorCategoryRequired": "ለምን እንደወጣ ይምረጡ",
     "errorFundingTypeRequired": "እባክዎ የተጨማሪ ገንዘብ አይነት ይምረጡ",
     "errorFutureDate": "የወደፊት ቀን መሆን አይችልም",
     "typeLabel": "የሚመዘገበው ዓይነት",
     "incomeAmountHelperOther": "በዚህ ቀን የተቀበሉት ጠቅላላ ጥሬ ገንዘብ፡ ሽያጭ እና የደንበኞች ክፍያዎች አንድ ላይ።",
-    "duplicateHint": "ስህተት ካለ ይህን ያስተካክሉ። ሁለት ጊዜ አይመዘገብም።",
+    "duplicateHint": "ስህተት ካለ ብቻ ያስተካክሉት።",
     "recentDays": "ያለፉት 14 ቀናት",
     "fixedFieldsHint": "ቀኑ ወይም ምድቡ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ።",
     "fixedDateHint": "ቀኑ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ።",
-    "errorRangeOrder": "የመጀመሪያው ቀን ከመጨረሻው ቀን በኋላ መሆን አይችልም።"
+    "errorRangeOrder": "የመጀመሪያው ቀን ከመጨረሻው ቀን በኋላ መሆን አይችልም።",
+    "whatFor": "ለምን ወጣ?",
+    "addHint": "በተመዘገበው ላይ ብር {{amount}} ከጨመሩ ጠቅላላ ብር {{total}} ይሆናል።",
+    "addIt": "ጨምር",
+    "changeRecorded": "የተመዘገበውን አስተካክል"
   },
   "debts": {
     "searchPlaceholder": "ስም ወይም ስልክ",
@@ -282,11 +286,11 @@
     "noteLabel": "ማስታወሻ",
     "notePlaceholder": "ለምሳሌ ስልክ ቁጥር ወይም ሰፈር",
     "nameRequired": "የደንበኛ ስም ያስፈልጋል",
-    "ledgerTitle": "የደንበኛ ሂሳብ",
+    "ledgerTitle": "የደንበኛ ሒሳብ",
     "allPaid": "ሙሉ በሙሉ ተከፍሏል",
     "addBorrow": "አዲስ ዕዳ መዝግብ",
     "addPayment": "ክፍያ መዝግብ",
-    "history": "የሂሳብ ታሪክ",
+    "history": "የሒሳብ ታሪክ",
     "borrowed": "ዕዳ",
     "paid": "ክፍያ",
     "noActivity": "ለዚህ ደንበኛ የተመዘገበ ነገር የለም",
@@ -373,8 +377,6 @@
     "goRecord": "ወደ መዝገብ ሂድ"
   },
   "export": {
-    "shareStatement": "የሂሳብ መግለጫ አጋራ",
-    "shareStatementTitle": "የደንበኛ ሂሳብ መግለጫ አጋራ",
     "exportReportTitle": "ሪፖርት አውርድ",
     "format": "የሰነዱ ዓይነት",
     "language": "የሰነዱ ቋንቋ",
@@ -385,12 +387,12 @@
     "downloading": "በማውረድ ላይ...",
     "share": "አጋራ",
     "sharing": "ለማጋራት በመዘጋጀት ላይ...",
-    "successToast": "ሰነዱ በተሳካ ሁኔታ ወርዷል",
-    "shareSuccessToast": "መግለጫው በተሳካ ሁኔታ ተጋርቷል",
+    "successToast": "ፋይሉ ወርዷል። በስልክዎ «Downloads» ውስጥ ያገኙታል።",
     "offlineError": "ሰነዶችን ለማውረድ የኢንተርኔት ግንኙነት ያስፈልጋል",
     "timeoutError": "ጥያቄው ጊዜው አልፎበታል። እባክዎ እንደገና ይሞክሩ።",
     "serverError": "ሰነዱን ማውረድ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
-    "wordNotice": "ማስታወሻ፡ በWord ውስጥ የግዕዝ ፊደላት በትክክል እንዲታዩ የግዕዝ ፎንት መጫን አለበት።"
+    "wordNotice": "ማስታወሻ፡ በWord ውስጥ የግዕዝ ፊደላት በትክክል እንዲታዩ የግዕዝ ፎንት መጫን አለበት።",
+    "statement": "የሒሳብ መግለጫ"
   },
   "pwa": {
     "offlineReady": "ከመስመር ውጭ ለመስራት ዝግጁ ነው",
@@ -398,7 +400,7 @@
     "update": "አዘምን",
     "dismiss": "እሺ",
     "installApp": "መተግበሪያውን ጫን",
-    "installBannerText": "ለቀላል መዳረሻ ሂሳብ መዝገብን ይጫኑ",
+    "installBannerText": "ለቀላል መዳረሻ ሒሳብ መዝገብን ይጫኑ",
     "notNow": "አሁን አይደለም",
     "install": "ጫን",
     "iosInstallTitle": "ይህን መተግበሪያ ጫን",
@@ -421,7 +423,9 @@
       "customer": "ደንበኛ"
     },
     "updated": "{{kind}} ተስተካክሏል",
-    "deleted": "{{kind}} ተሰርዟል"
+    "deleted": "{{kind}} ተሰርዟል",
+    "unsure": "መመዝገቡን ማረጋገጥ አልቻልንም",
+    "unsureHint": "ኢንተርኔቱ ተቋርጧል። እንደገና መዝግብን ይጫኑ፤ ሁለት ጊዜ አይመዘገብም።"
   },
   "brand": {
     "name": "ሒሳብ መዝገብ"
@@ -430,7 +434,7 @@
     "costOfGoods": "የዕቃ ግዢ",
     "equb": "ዕቁብ",
     "homeNecessities": "የቤት ፍጆታ",
-    "debtPayment": "የዕዳ ክፍያ"
+    "debtPayment": "የራሴ ዕዳ ክፍያ"
   },
   "date": {
     "day": "ቀን",
@@ -442,7 +446,7 @@
     "title": "ሒሳብ መዝገብ (Hisab Mezgeb) – የሱቅ ገቢ፣ ወጪና ዕዳ",
     "shareTitle": "የሱቅዎን ሽያጭ፣ ወጪና ዕዳ በስልክዎ ይመዝግቡ",
     "description": "የዛሬን ሽያጭና ወጪ፣ ማን ስንት ዕዳ እንዳለበትም በስልክዎ ይመዝግቡ። ለትንንሽ ሱቆች የተሰራ፣ በአማርኛ፣ በትግርኛና በእንግሊዝኛ።",
-    "imageAlt": "በወረቀት መዝገብ ላይ የተጻፈ ሂሳብ በስልክ ላይ ሲመዘገብ"
+    "imageAlt": "በወረቀት መዝገብ ላይ የተጻፈ ሒሳብ በስልክ ላይ ሲመዘገብ"
   },
   "landing": {
     "skip": "ወደ ዋናው ይዘት ይለፉ",
@@ -452,7 +456,7 @@
     "startNote": "ስልክ ቁጥርና የይለፍ ቃል ብቻ ያስፈልጋል።",
     "hero": {
       "title": "የሱቅዎን ሽያጭ፣ ወጪና ዕዳ በስልክዎ ይመዝግቡ",
-      "text": "እንደ ወረቀት መዝገብዎ ነው። የቀኑን ሂሳብ ማታ ይጻፉ፣ ማን ስንት ዕዳ እንዳለበት ወዲያው ይመልከቱ።"
+      "text": "እንደ ወረቀት መዝገብዎ ነው። የቀኑን ሒሳብ ማታ ይጻፉ፣ ማን ስንት ዕዳ እንዳለበት ወዲያው ይመልከቱ።"
     },
     "demo": {
       "paper": "በወረቀት",
@@ -480,7 +484,7 @@
       "title": "እንዴት ይጀምራሉ?",
       "title1": "መለያ ይክፈቱ",
       "text1": "በስልክ ቁጥርዎና በይለፍ ቃል።",
-      "title2": "ማታ የቀኑን ሂሳብ ይጻፉ",
+      "title2": "ማታ የቀኑን ሒሳብ ይጻፉ",
       "text2": "ስንት እንደገባና ስንት እንደወጣ።",
       "title3": "በዱቤ ሲሰጡ የደንበኛውን ስም ይጻፉ",
       "text3": "ሲከፍልም እዚያው ላይ ይጻፉ።"
@@ -497,12 +501,16 @@
       "calendarA": "የኢትዮጵያ ቀን መቁጠሪያ። አማርኛ፣ ትግርኛና እንግሊዝኛ።"
     },
     "end": {
-      "title": "የዛሬን ሂሳብ ዛሬ ማታ ይጻፉ"
+      "title": "የዛሬን ሒሳብ ዛሬ ማታ ይጻፉ"
     },
-    "footer": "ለትንንሽ ሱቆች የተሰራ የሂሳብ መዝገብ።",
+    "footer": "ለትንንሽ ሱቆች የተሰራ የሒሳብ መዝገብ።",
     "notFound": {
       "start": "ወደ መጀመሪያው ገጽ",
       "book": "መዝገቤን ክፈት"
     }
+  },
+  "draft": {
+    "restored": "ይህን ቀደም ሲል ጽፈው አልመዘገቡትም።",
+    "startFresh": "ከአዲስ ጀምር"
   }
 }

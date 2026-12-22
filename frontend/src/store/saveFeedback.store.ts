@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import type { SaveFailure } from '@/lib/save';
 
-export type SaveKind = 'income' | 'expense' | 'funding' | 'borrow' | 'payment' | 'customer';
+export type SaveKind =
+  'income' | 'expense' | 'funding' | 'borrow' | 'payment' | 'customer' | 'file';
 
 export interface SavedDetails {
   kind: SaveKind;
@@ -9,20 +11,22 @@ export interface SavedDetails {
   date?: string;
   amount?: number | string;
   name?: string;
+  /** Replaces "… saved", for things that are not a record. */
+  title?: string;
   /** Opens the saved record so a mistake can be corrected at once. */
   onFix?: () => void;
 }
 
 export type SaveFeedback =
   | ({ id: number; status: 'saved' } & SavedDetails)
-  | { id: number; status: 'failed'; kind: SaveKind; message: string };
+  | ({ id: number; status: 'failed'; kind: SaveKind } & SaveFailure);
 
 interface SaveFeedbackState {
   current: SaveFeedback | null;
   /** Id of the row that was just saved, highlighted in lists for as long as the message shows. */
   highlightId: string | null;
   showSaved: (input: SavedDetails & { recordId?: string }) => void;
-  showFailed: (input: { kind: SaveKind; message: string }) => void;
+  showFailed: (input: { kind: SaveKind } & SaveFailure) => void;
   dismiss: () => void;
 }
 

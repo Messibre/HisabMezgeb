@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useBackCloses } from '@/hooks/useBackCloses';
 import { useReturnFocus } from '@/hooks/useReturnFocus';
 import { Drawer } from 'vaul';
 import { X } from 'lucide-react';
@@ -12,6 +13,9 @@ export interface BottomSheetProps {
   children: ReactNode;
   className?: string;
 }
+
+/** Phones with Android shrink the page for the keyboard themselves (viewport tag in app.html). */
+const isApple = /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
 
 /**
  * A panel for one short task. It can be dragged down, but the way out is the
@@ -27,12 +31,15 @@ export default function BottomSheet({
 }: BottomSheetProps) {
   const { t } = useTranslation();
   const returnFocus = useReturnFocus();
+  useBackCloses(open, () => onOpenChange(false));
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} repositionInputs={isApple}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <Drawer.Content
-          {...returnFocus}
+          tabIndex={-1}
+          onOpenAutoFocus={returnFocus.onOpenAutoFocus}
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
           // Without a description Radix expects this to be explicitly absent.
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={`fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-3xl bg-background focus:outline-none lg:bottom-[8vh] lg:max-h-[84dvh] lg:rounded-3xl lg:after:hidden! ${className}`}
@@ -56,8 +63,11 @@ export default function BottomSheet({
               {t('common.close')}
             </Drawer.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-1 lg:px-6">
-            {children}
+          <div className="min-h-0 flex-1 scroll-pb-28 overflow-y-auto overscroll-contain">
+            {/* The padding is inside: on the scrolling box it would lift a sticky Save button. */}
+            <div className="px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-1 lg:px-6">
+              {children}
+            </div>
           </div>
         </Drawer.Content>
       </Drawer.Portal>

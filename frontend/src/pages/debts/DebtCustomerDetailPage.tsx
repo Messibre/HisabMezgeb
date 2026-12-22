@@ -151,7 +151,7 @@ function CustomerAccount({ customer }: { customer: DebtCustomerDetail }) {
               onClick={() => setOpenSheet('statement')}
             >
               <FileText aria-hidden="true" />
-              {t('export.shareStatement')}
+              {t('export.statement')}
             </Button>
           )}
         </div>

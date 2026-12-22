@@ -55,7 +55,8 @@
       "reportsHint": "ናይ ሰሙንን ወርሕን መጠቃለሊ፣ ንምርኣይን ንምሕታምን።",
       "safe": "ስልክኹም እንተጠፍአ እውን መዝገብኩም ኣሎ",
       "safeHint": "ብኻልእ ስልኪ ወይ ኮምፒተር ብቑጽርኹም እተዉ።"
-    }
+    },
+    "forgotHint": "መሕለፊ ቃልኩም እንተረሲዕኩም፣ ነዚ መተግበሪ ዘጀመረልኩም ሰብ ሕተቱ።"
   },
   "common": {
     "currency": "ብር",
@@ -79,7 +80,7 @@
   },
   "pages": {
     "home": "ቤት",
-    "entries": "መዝገባት",
+    "entries": "መዝገብ",
     "debts": "ዕዳታት",
     "customerDetail": "ዝርዝር ዓሚል",
     "reports": "ጸብጻባት",
@@ -249,26 +250,29 @@
     "filterPeriod": "ናይ ግዜ መጻረዪ",
     "customRangeTitle": "ዝተወሰነ ናይ ዕለት ክልል ምረጽ",
     "applyRange": "ኣርኢ",
-    "editEntry": "መዝገብ ኣመዓራሪ",
+    "editEntry": "መዝገብ ኣስተኻኽል",
     "deleteEntry": "መዝገብ ሰርዝ",
     "deleteConfirmTitle": "መዝገብ ይሰረዝ?",
     "deleteConfirmMessage": "እዚ መዝገብ ካብቲ ዝርዝር ክጠፍእ እዩ። ጸኒሕኩም ደጊምኩም ክትምዝግቡዎ ትኽእሉ ኢኹም።",
     "delete": "ሰርዝ",
     "noEntries": "ኣብዚ እዋን ዝተመዝገበ ነገር የለን።",
-    "duplicateRecorded": "ን{{date}} ድሮ ተመዝጊቡ ኣሎ",
-    "editIt": "ኣመዓራርዮ",
+    "duplicateRecorded": "ናይ {{date}} ተመዝጊቡ ኣሎ",
     "errorAmountRequired": "መጠን የእቱ",
     "errorAmountPositive": "መጠኑ ካብ 0 ንላዕሊ ክኸውን ኣለዎ",
-    "errorCategoryRequired": "በጃኹም ምድብ ምረጹ",
+    "errorCategoryRequired": "ንምንታይ ከም ዝወጸ ምረጹ",
     "errorFundingTypeRequired": "በጃኹም ዓይነት ተወሳኺ ገንዘብ ምረጹ",
     "errorFutureDate": "ናይ መጻኢ ዕለት ክኸውን ኣይኽእልን",
     "typeLabel": "ዓይነት ዝምዝገብ",
     "incomeAmountHelperOther": "ኣብዚ መዓልቲ ዝተቐበልካዮ ጠቕላላ ጥረ ገንዘብ፡ መሸጣን ናይ ዓማዊል ክፍሊትን ሓቢሩ።",
-    "duplicateHint": "ጌጋ እንተሃልዩ ነዚ ኣስተኻኽሉ። ክልተ ግዜ ኣይምዝገብን።",
+    "duplicateHint": "ጌጋ እንተሃልዩ ጥራይ ኣስተኻኽልዎ።",
     "recentDays": "ዝሓለፉ 14 መዓልታት",
     "fixedFieldsHint": "ዕለቱ ወይ ምድቡ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ።",
     "fixedDateHint": "ዕለቱ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ።",
-    "errorRangeOrder": "እቲ ናይ መጀመርታ ዕለት ድሕሪ ናይ መወዳእታ ዕለት ክኸውን ኣይኽእልን።"
+    "errorRangeOrder": "እቲ ናይ መጀመርታ ዕለት ድሕሪ ናይ መወዳእታ ዕለት ክኸውን ኣይኽእልን።",
+    "whatFor": "ንምንታይ ወጺኡ?",
+    "addHint": "ኣብቲ ዝተመዝገበ ብር {{amount}} እንተወሲኽኩም ጠቕላላ ብር {{total}} ይኸውን።",
+    "addIt": "ወስኽ",
+    "changeRecorded": "ነቲ ዝተመዝገበ ኣስተኻኽል"
   },
   "debts": {
     "searchPlaceholder": "ስም ወይ ተሌፎን",
@@ -373,8 +377,6 @@
     "goRecord": "ናብ መዝገብ ኪድ"
   },
   "export": {
-    "shareStatement": "ናይ ሒሳብ መግለጺ ኣካፍል",
-    "shareStatementTitle": "ናይ ዓሚል ሒሳብ መግለጺ ኣካፍል",
     "exportReportTitle": "ጸብጻብ ኣውርድ",
     "format": "ዓይነት ሰነድ",
     "language": "ቋንቋ ሰነድ",
@@ -385,12 +387,12 @@
     "downloading": "የውርድ ኣሎ...",
     "share": "ኣካፍል",
     "sharing": "ንምክፋል ይዳሎ ኣሎ...",
-    "successToast": "ሰነድ ብትኽክል ተወሪዱ",
-    "shareSuccessToast": "መግለጺ ብትኽክል ተኻፊሉ",
+    "successToast": "ፋይል ወሪዱ። ኣብ ስልክኹም «Downloads» ትረኽብዎ።",
     "offlineError": "ሰነዳት ንምውራድ ናይ ኢንተርኔት ርክብ የድሊ",
     "timeoutError": "ሕቶኹም ግዜ ወሲዱ። በጃኹም ደጊምኩም ፈትኑ።",
     "serverError": "ሰነድ ምውራድ ኣይተኻእለን። በጃኹም ደጊምኩም ፈትኑ።",
-    "wordNotice": "መዘክር፡ ኣብ Word ፊደላት ግዕዝ ብትኽክል ንኽርኣዩ ናይ ግዕዝ ፎንት ክህሉ ኣለዎ።"
+    "wordNotice": "መዘክር፡ ኣብ Word ፊደላት ግዕዝ ብትኽክል ንኽርኣዩ ናይ ግዕዝ ፎንት ክህሉ ኣለዎ።",
+    "statement": "መግለጺ ሒሳብ"
   },
   "pwa": {
     "offlineReady": "ካብ መስመር ወጻኢ ንምስራሕ ድሉው እዩ",
@@ -421,7 +423,9 @@
       "customer": "ዓሚል"
     },
     "updated": "{{kind}} ተኣሪሙ",
-    "deleted": "{{kind}} ተሰሪዙ"
+    "deleted": "{{kind}} ተሰሪዙ",
+    "unsure": "ምምዝጋቡ ከነረጋግጽ ኣይከኣልናን",
+    "unsureHint": "ኢንተርኔት ተቋሪጹ። መዝግብ ደጊምኩም ጠውቑ፤ ክልተ ግዜ ኣይምዝገብን።"
   },
   "brand": {
     "name": "ሒሳብ መዝገብ"
@@ -430,7 +434,7 @@
     "costOfGoods": "ዕድጊት ኣቑሑ",
     "equb": "ዕቑብ",
     "homeNecessities": "ናይ ገዛ ኣድላዪ ነገራት",
-    "debtPayment": "ክፍሊት ዕዳ"
+    "debtPayment": "ናይ ባዕለይ ዕዳ ክፍሊት"
   },
   "date": {
     "day": "መዓልቲ",
@@ -504,5 +508,9 @@
       "start": "ናብ መጀመርታ ገጽ",
       "book": "መዝገበይ ክፈት"
     }
+  },
+  "draft": {
+    "restored": "እዚ ቅድሚ ሕጂ ጽሒፍኩሞ ግን ኣይመዝገብኩሞን።",
+    "startFresh": "ከም ሓድሽ ጀምር"
   }
 }

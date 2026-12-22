@@ -43,6 +43,7 @@ function renderEntriesPage(initialEntries = ['/entries']) {
 describe('EntriesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
 
     // Default mock responses
     mockApi.get.mockImplementation((url: string) => {
@@ -125,10 +126,13 @@ describe('EntriesPage', () => {
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
-      expect(mockApi.post).toHaveBeenCalledWith('/expenses', expect.objectContaining({
-        amount: 0,
-        categoryId: 'cat-1',
-      }));
+      expect(mockApi.post).toHaveBeenCalledWith(
+        '/expenses',
+        expect.objectContaining({
+          amount: 0,
+          categoryId: 'cat-1',
+        })
+      );
     });
   });
 
@@ -186,10 +190,10 @@ describe('EntriesPage', () => {
     renderEntriesPage(['/entries?type=income']);
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/Already recorded for/i);
+      expect(screen.getByRole('status')).toHaveTextContent(/Recorded for/i);
     });
 
-    const editItBtn = screen.getByRole('button', { name: /Edit it/i });
+    const editItBtn = screen.getByRole('button', { name: /Edit what is recorded/i });
     fireEvent.click(editItBtn);
 
     await waitFor(() => {
@@ -212,7 +216,7 @@ describe('EntriesPage', () => {
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/Already recorded for/i);
+      expect(screen.getByRole('status')).toHaveTextContent(/Recorded for/i);
     });
   });
 
@@ -221,9 +225,7 @@ describe('EntriesPage', () => {
     mockApi.get.mockImplementation((url: string) => {
       if (url.startsWith('/income')) {
         return Promise.resolve({
-          data: [
-            { id: 'inc-1', date: today, amount: 500, note: 'Tea sales' },
-          ],
+          data: [{ id: 'inc-1', date: today, amount: 500, note: 'Tea sales' }],
         });
       }
       return Promise.resolve({ data: [] });
@@ -275,6 +277,61 @@ describe('EntriesPage', () => {
 
     expect(await screen.findByText(/select a funding type/i)).toBeInTheDocument();
     expect(mockApi.post).not.toHaveBeenCalled();
+  });
+
+  it('adds a second purchase of the same kind to the entry of that day', async () => {
+    const day = todayLocal();
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.includes('/expense-categories')
+          ? [{ id: 'cat-2', name: 'Rent', group: 'business', isActive: true }]
+          : [
+              {
+                id: 'e1',
+                date: day,
+                categoryId: 'cat-2',
+                categoryName: 'Rent',
+                amount: 2450,
+                note: null,
+              },
+            ],
+      })
+    );
+    // The first reply gets lost: trying again must send the same total, not add once more.
+    mockApi.patch.mockRejectedValueOnce({ code: 'ERR_NETWORK', message: 'Network Error' });
+    mockApi.patch.mockResolvedValue({ data: {} });
+    renderEntriesPage(['/entries?type=expense']);
+
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '850.5' } });
+    fireEvent.click(await screen.findByRole('radio', { name: 'Rent' }));
+    expect(await screen.findByText(/total becomes ETB 3,300.50/)).toBeInTheDocument();
+    for (let tap = 1; tap <= 2; tap++) {
+      const add = await screen.findByRole('button', { name: 'Add it' });
+      fireEvent.click(add);
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(tap));
+    }
+    for (const [url, body] of mockApi.patch.mock.calls) {
+      expect(url).toBe('/expenses/e1');
+      expect(body).toEqual({ amount: 3300.5 });
+    }
+    expect(mockApi.post).not.toHaveBeenCalled();
+  });
+
+  it('brings typed text back with its day, says so, and can start fresh', async () => {
+    const first = renderEntriesPage(['/entries?type=expense']);
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '777' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Yesterday' }));
+    expect(screen.queryByText(/typed this before/)).not.toBeInTheDocument();
+    first.unmount();
+
+    renderEntriesPage(['/entries?type=expense']);
+    expect(await screen.findByText(/typed this before/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Amount/i)).toHaveValue('777');
+    expect(screen.getByRole('radio', { name: 'Yesterday' })).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start fresh' }));
+    expect(screen.getByLabelText(/^Amount/i)).toHaveValue('');
+    expect(screen.getByRole('radio', { name: 'Today' })).toBeChecked();
   });
 
   it('clearing a note is really saved, and deleting names the amount first', async () => {

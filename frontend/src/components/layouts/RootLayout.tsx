@@ -17,24 +17,16 @@ export default function RootLayout() {
 
     // Give page time to mount
     const timer = setTimeout(() => {
-      // Find the main h1 heading or the #main landmark
-      const mainHeading = document.querySelector<HTMLElement>('main h1, h1, #main');
+      const heading = document.querySelector<HTMLElement>('main h1, h1');
+      const target = heading ?? document.querySelector<HTMLElement>('#main');
       // A page that opened with its field ready to type in keeps that focus.
       const typing = document.activeElement instanceof HTMLInputElement;
-      if (mainHeading) {
-        if (!mainHeading.hasAttribute('tabIndex')) {
-          mainHeading.setAttribute('tabIndex', '-1');
-        }
-        if (!typing) mainHeading.focus({ preventScroll: true });
-
-        const headingText = mainHeading.textContent?.trim();
-        if (headingText) {
-          setAnnouncement(headingText);
-        }
-      } else {
-        const title = document.title;
-        setAnnouncement(title);
+      if (target && !typing) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
       }
+      // Only the title: a page without one must not be read out as a whole.
+      setAnnouncement(heading?.textContent?.trim() || document.title);
     }, 100);
 
     return () => clearTimeout(timer);

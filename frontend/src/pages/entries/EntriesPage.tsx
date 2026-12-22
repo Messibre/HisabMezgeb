@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AppHeader from '@/components/common/AppHeader';
@@ -40,17 +40,23 @@ export default function EntriesPage() {
     [categories]
   );
 
-  const editId = searchParams.get('edit');
-  const linkedDay = editId ? dateFromUrl(searchParams.get('date')) : '';
+  // The link is used once and then leaves the address, so Back does not open the entry again.
+  const editInUrl = searchParams.get('edit');
+  const [editId, setEditId] = useState(editInUrl);
+  useEffect(() => {
+    if (editInUrl) setSearchParams({ type }, { replace: true });
+  }, [editInUrl, type, setSearchParams]);
+  const linkedDay = editId ? date : '';
   const { data: linkedEntries } = useEntryHistory(type, linkedDay, linkedDay);
-  const linked = editId
-    ? (linkedEntries as { id: string }[] | undefined)?.find((e) => e.id === editId)
-    : undefined;
+  const linked =
+    editId && !editInUrl
+      ? (linkedEntries as { id: string }[] | undefined)?.find((e) => e.id === editId)
+      : undefined;
   const editing = selected ?? (linked ? ({ entryType: type, ...linked } as EntryItem) : null);
 
   const closeEdit = () => {
     setSelected(null);
-    if (editId) setSearchParams({ type }, { replace: true });
+    setEditId(null);
   };
 
   return (

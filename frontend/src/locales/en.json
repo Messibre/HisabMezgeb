@@ -55,7 +55,8 @@
       "reportsHint": "A summary of the week and the month, to read and to print.",
       "safe": "If your phone is lost, your book is not",
       "safeHint": "Log in with your number on another phone or computer."
-    }
+    },
+    "forgotHint": "If you forgot your password, ask the person who set up the app for you."
   },
   "common": {
     "currency": "ETB",
@@ -249,26 +250,29 @@
     "filterPeriod": "Filter period",
     "customRangeTitle": "Select Custom Range",
     "applyRange": "Show",
-    "editEntry": "Edit Entry",
+    "editEntry": "Edit entry",
     "deleteEntry": "Delete Entry",
     "deleteConfirmTitle": "Delete Entry?",
     "deleteConfirmMessage": "This entry will disappear from your list. You can record it again later.",
     "delete": "Delete",
     "noEntries": "Nothing recorded in this period yet.",
-    "duplicateRecorded": "Already recorded for {{date}}",
-    "editIt": "Edit it",
+    "duplicateRecorded": "Recorded for {{date}}",
     "errorAmountRequired": "Enter an amount",
     "errorAmountPositive": "Amount must be greater than 0",
-    "errorCategoryRequired": "Please select a category",
+    "errorCategoryRequired": "Choose what it was for",
     "errorFundingTypeRequired": "Please select a funding type",
     "errorFutureDate": "Date cannot be in the future",
     "typeLabel": "What to record",
     "incomeAmountHelperOther": "Total cash you received that day: sales and customer payments together.",
-    "duplicateHint": "If it is wrong, change this one. It is never recorded twice.",
+    "duplicateHint": "Change it only if it is wrong.",
     "recentDays": "Last 14 days",
     "fixedFieldsHint": "If the date or category is wrong, delete this and record it again.",
     "fixedDateHint": "If the date is wrong, delete this and record it again.",
-    "errorRangeOrder": "The first day cannot be after the last day."
+    "errorRangeOrder": "The first day cannot be after the last day.",
+    "whatFor": "What was it for?",
+    "addHint": "If you add ETB {{amount}} to what is recorded, the total becomes ETB {{total}}.",
+    "addIt": "Add it",
+    "changeRecorded": "Edit what is recorded"
   },
   "debts": {
     "searchPlaceholder": "Name or phone",
@@ -373,8 +377,6 @@
     "goRecord": "Go to Entries"
   },
   "export": {
-    "shareStatement": "Share statement",
-    "shareStatementTitle": "Share Customer Statement",
     "exportReportTitle": "Export Report",
     "format": "File type",
     "language": "Document language",
@@ -385,12 +387,12 @@
     "downloading": "Preparing download...",
     "share": "Share",
     "sharing": "Preparing to share...",
-    "successToast": "File downloaded successfully",
-    "shareSuccessToast": "Statement shared successfully",
+    "successToast": "File downloaded. Find it in \"Downloads\".",
     "offlineError": "Exporting needs internet connection",
     "timeoutError": "Export request timed out. Please try again.",
     "serverError": "Server error exporting document",
-    "wordNotice": "Note: Viewing Ge'ez characters in Word requires a Ge'ez font installed."
+    "wordNotice": "Note: Viewing Ge'ez characters in Word requires a Ge'ez font installed.",
+    "statement": "Statement"
   },
   "pwa": {
     "offlineReady": "Ready to work offline",
@@ -421,7 +423,9 @@
       "customer": "Customer"
     },
     "updated": "{{kind}} updated",
-    "deleted": "{{kind}} deleted"
+    "deleted": "{{kind}} deleted",
+    "unsure": "We could not check if it was saved",
+    "unsureHint": "The internet dropped. Press Save again. It will not be saved twice."
   },
   "brand": {
     "name": "Hisab Mezgeb"
@@ -430,7 +434,7 @@
     "costOfGoods": "Cost of Goods",
     "equb": "Equb",
     "homeNecessities": "Home Necessities",
-    "debtPayment": "Debt payment"
+    "debtPayment": "Paying my own debt"
   },
   "date": {
     "day": "Day",
@@ -504,5 +508,9 @@
       "start": "Go to the start page",
       "book": "Open my book"
     }
+  },
+  "draft": {
+    "restored": "You typed this before and did not save it.",
+    "startFresh": "Start fresh"
   }
 }

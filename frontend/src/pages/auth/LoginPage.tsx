@@ -131,6 +131,8 @@ export default function LoginPage() {
         </SubmitButton>
       </form>
 
+      <p className="mt-4 text-sm text-muted-foreground">{t('auth.forgotHint')}</p>
+
       <OtherWay
         question={t('auth.noAccountPrompt')}
         label={t('auth.registerLink')}

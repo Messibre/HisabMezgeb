@@ -24,6 +24,6 @@ Money signs (enforced in `MoneyText`, `src/lib/money.ts`):
 | Personal / family draw | none | neutral |
 | Owed to you | none | neutral |
 | A customer's debt record | none | neutral |
-| A customer's payment | none (it is not income) | green |
+| A customer's payment | none (it is not income) | plain text colour |
 | Zero | none ("0", never "-0" or "+0") | — |
 | Unknown (loading failed) | "—" | — |

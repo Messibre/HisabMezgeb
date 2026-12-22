@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { addDays, formatFullDate, todayLocal } from '@/lib/date';
 import ChoiceGroup from './ChoiceGroup';
@@ -30,6 +30,12 @@ export default function DateChoice({ value, onChange, id }: DateChoiceProps) {
         ? 'today'
         : 'yesterday';
 
+  // The lists open under the Save button on a phone: bring them into view.
+  const listsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (pickingOther) listsRef.current?.scrollIntoView?.({ block: 'center' });
+  }, [pickingOther]);
+
   const handleChoice = (next: DayChoice) => {
     setPickingOther(next === 'other');
     if (next === 'today') onChange(today);
@@ -54,7 +60,9 @@ export default function DateChoice({ value, onChange, id }: DateChoiceProps) {
         onChange={handleChoice}
       />
       {choice === 'other' && (
-        <DateSelect id={id} value={value} onChange={onChange} max={today} className="mt-3" />
+        <div ref={listsRef}>
+          <DateSelect id={id} value={value} onChange={onChange} max={today} className="mt-3" />
+        </div>
       )}
     </div>
   );

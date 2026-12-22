@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { AlertDialog } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { useBackCloses } from '@/hooks/useBackCloses';
 import { useReturnFocus } from '@/hooks/useReturnFocus';
 
 export interface ConfirmDialogProps {
@@ -41,13 +42,18 @@ export default function ConfirmDialog({
     if (!next) onCancel?.();
     onOpenChange(next);
   };
+  useBackCloses(open, () => {
+    if (loading) return false;
+    handleOpenChange(false);
+  });
 
   return (
     <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-[60] bg-black/50" />
         <AlertDialog.Content
-          {...returnFocus}
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
+          onOpenAutoFocus={returnFocus.rememberOpener}
           className="fixed left-1/2 top-1/2 z-[60] max-h-[92dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-background p-6 focus:outline-none"
         >
           <AlertDialog.Title className="text-lg font-bold text-foreground">

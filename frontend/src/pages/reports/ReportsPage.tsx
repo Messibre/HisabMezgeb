@@ -100,11 +100,7 @@ export default function ReportsPage() {
             amount={debts.totalNewlyBorrowed}
             tone="neutral"
           />
-          <LedgerRow
-            label={t('reports.repaid')}
-            amount={debts.totalRepaidInPeriod}
-            tone="neutral"
-          />
+          <LedgerRow label={t('reports.repaid')} amount={debts.totalRepaidInPeriod} />
           <LedgerRow
             label={t('money.owedToYou')}
             hint={t('reports.owedNowHint')}

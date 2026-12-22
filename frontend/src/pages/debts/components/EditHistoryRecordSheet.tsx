@@ -6,6 +6,7 @@ import BottomSheet from '@/components/common/BottomSheet';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import FormField from '@/components/common/FormField';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
 import SaveError from '@/components/common/SaveError';
 import TextInput from '@/components/common/TextInput';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ import { useUnsavedInput } from '@/hooks/useUnsavedInput';
 import { formatFullDate } from '@/lib/date';
 import { amountText, parseTypedAmount } from '@/lib/entries';
 import { toUserError } from '@/lib/errors';
+import { saveFailure, type SaveFailure } from '@/lib/save';
 import { formatMoney } from '@/lib/money';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import type { DebtCustomer, DebtHistoryItem } from '@/types/api';
@@ -45,7 +47,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
   const [typedNote, setTypedNote] = useState<string | null>(null);
   const [amountError, setAmountError] = useState('');
   const [itemsError, setItemsError] = useState('');
-  const [failure, setFailure] = useState('');
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
   const [deleteFailure, setDeleteFailure] = useState('');
   const [askDelete, setAskDelete] = useState(false);
   const amountRef = useRef<HTMLInputElement>(null);
@@ -94,7 +96,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
       return;
     }
 
-    setFailure('');
+    setFailure(null);
     // An emptied note is sent as '' so that clearing it is really saved.
     const changes = { amount: typed, ...(typedNote === null ? {} : { note: typedNote.trim() }) };
     try {
@@ -121,7 +123,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
       });
       onClose();
     } catch (err) {
-      setFailure(t(toUserError(err).messageKey));
+      setFailure(saveFailure(err, t));
     }
   };
 
@@ -167,6 +169,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
             setAmountError('');
           }}
           error={amountError || tooMuch}
+          isFirstField
         />
 
         {isDebt && (
@@ -206,9 +209,8 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
           />
         </FormField>
 
-        <SaveError kind={record.kind} message={failure} />
-
-        <div>
+        <SaveBar inSheet>
+          <SaveError kind={record.kind} failure={failure} />
           <Button
             type="submit"
             size="lg"
@@ -220,7 +222,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
             {t(busy ? 'common.saving' : 'entries.updateEntry')}
           </Button>
           {!isOnline && <OfflineSaveNotice id="edit-record-offline-notice" />}
-        </div>
+        </SaveBar>
 
         <div className="border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">{t('entries.fixedDateHint')}</p>

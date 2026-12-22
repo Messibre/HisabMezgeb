@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import BottomSheet from '@/components/common/BottomSheet';
 import FormField from '@/components/common/FormField';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
+import SaveBar from '@/components/common/SaveBar';
 import SaveError from '@/components/common/SaveError';
 import TextInput from '@/components/common/TextInput';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { useUpdateDebtCustomer } from '@/hooks/useDebtCustomers';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
 import { useUnsavedInput } from '@/hooks/useUnsavedInput';
-import { toUserError } from '@/lib/errors';
+import { saveFailure, type SaveFailure } from '@/lib/save';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import type { DebtCustomer } from '@/types/api';
 
@@ -25,7 +26,7 @@ function EditCustomerForm({ customer, onClose }: { customer: DebtCustomer; onClo
   const [name, setName] = useState(customer.name);
   const [note, setNote] = useState(customer.note ?? '');
   const [nameError, setNameError] = useState('');
-  const [failure, setFailure] = useState('');
+  const [failure, setFailure] = useState<SaveFailure | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
   const updateCustomer = useUpdateDebtCustomer();
@@ -41,7 +42,7 @@ function EditCustomerForm({ customer, onClose }: { customer: DebtCustomer; onClo
       nameRef.current?.focus();
       return;
     }
-    setFailure('');
+    setFailure(null);
     try {
       // An emptied note is sent as '' so that clearing it is really saved.
       await updateCustomer.mutateAsync({
@@ -51,7 +52,7 @@ function EditCustomerForm({ customer, onClose }: { customer: DebtCustomer; onClo
       showSaved({ kind: 'customer', action: 'updated', name: trimmed });
       onClose();
     } catch (err) {
-      setFailure(t(toUserError(err).messageKey));
+      setFailure(saveFailure(err, t));
     }
   };
 
@@ -90,9 +91,8 @@ function EditCustomerForm({ customer, onClose }: { customer: DebtCustomer; onClo
         />
       </FormField>
 
-      <SaveError kind="customer" message={failure} />
-
-      <div>
+      <SaveBar inSheet>
+        <SaveError kind="customer" failure={failure} />
         <Button
           type="submit"
           size="lg"
@@ -104,7 +104,7 @@ function EditCustomerForm({ customer, onClose }: { customer: DebtCustomer; onClo
           {t(busy ? 'common.saving' : 'entries.updateEntry')}
         </Button>
         {!isOnline && <OfflineSaveNotice id="edit-customer-offline-notice" />}
-      </div>
+      </SaveBar>
     </form>
   );
 }

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Share2 } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import BottomSheet from './BottomSheet';
 import ChoiceGroup, { type Choice } from './ChoiceGroup';
 import api from '@/lib/axios';
 import { extractFilenameFromHeader } from '@/lib/utils';
+import { formatFullDate } from '@/lib/date';
+import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import { useCalendar } from '@/store/calendar.store';
 
 export type ExportDocType = 'report' | 'statement';
@@ -65,6 +66,7 @@ export default function ExportSheet({
 
   const [failure, setFailure] = useState('');
   const isOnline = useOnlineStatus();
+  const showSaved = useSaveFeedbackStore((s) => s.showSaved);
 
   // Feature detection for Web Share API with file support
   const canSystemShare =
@@ -72,7 +74,18 @@ export default function ExportSheet({
     typeof navigator.share === 'function' &&
     typeof navigator.canShare === 'function';
 
-  const title = type === 'report' ? t('export.exportReportTitle') : t('export.shareStatementTitle');
+  const title = type === 'report' ? t('export.exportReportTitle') : t('export.statement');
+
+  const about =
+    type === 'statement'
+      ? customerName
+      : reportParams &&
+        (reportParams.from === reportParams.to
+          ? formatFullDate(reportParams.from)
+          : t('reports.rangeLine', {
+              from: formatFullDate(reportParams.from),
+              to: formatFullDate(reportParams.to),
+            }));
 
   const executeFetch = async (): Promise<{ blob: Blob; filename: string }> => {
     if (!isOnline) {
@@ -107,6 +120,11 @@ export default function ExportSheet({
     return { blob, filename };
   };
 
+  const done = (filename: string) => {
+    showSaved({ kind: 'file', title: t('export.successToast'), name: filename });
+    onOpenChange(false);
+  };
+
   const handleDownload = async () => {
     setFailure('');
     setIsDownloading(true);
@@ -115,8 +133,7 @@ export default function ExportSheet({
 
       saveToPhone(blob, filename);
 
-      toast.success(t('export.successToast'));
-      onOpenChange(false);
+      done(filename);
     } catch (err: unknown) {
       handleExportError(err);
     } finally {
@@ -145,13 +162,11 @@ export default function ExportSheet({
           files: [file],
           title: filename,
         });
-        toast.success(t('export.shareSuccessToast'));
         onOpenChange(false);
       } else {
         // Fallback to standard download if system cannot share files
         saveToPhone(blob, filename);
-        toast.success(t('export.successToast'));
-        onOpenChange(false);
+        done(filename);
       }
     } catch (err: unknown) {
       if ((err as Error)?.name === 'AbortError') {
@@ -204,7 +219,7 @@ export default function ExportSheet({
   ];
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title={title}>
+    <BottomSheet open={open} onOpenChange={onOpenChange} title={title} description={about}>
       <div className="space-y-5">
         <div>
           <ChoiceGroup

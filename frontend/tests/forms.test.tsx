@@ -30,7 +30,13 @@ describe('Form components (M5)', () => {
 
   it('TextInput renders an input of at least 48px with a visible edge and forwards ref', () => {
     const ref = React.createRef<HTMLInputElement>();
-    render(<TextInput ref={ref} placeholder="Test input" leadingIcon={<span data-testid="icon">@</span>} />);
+    render(
+      <TextInput
+        ref={ref}
+        placeholder="Test input"
+        leadingIcon={<span data-testid="icon">@</span>}
+      />
+    );
 
     const input = screen.getByPlaceholderText('Test input');
     expect(input).toBeInTheDocument();
@@ -54,6 +60,10 @@ describe('Form components (M5)', () => {
     onChange.mockClear();
     fireEvent.change(input, { target: { value: 'abc' } });
     expect(onChange).not.toHaveBeenCalled();
+
+    // Pasted with the currency and separators
+    fireEvent.change(input, { target: { value: 'ብር 1,500' } });
+    expect(onChange).toHaveBeenCalledWith('1500');
 
     // Invalid - 3 decimals
     onChange.mockClear();

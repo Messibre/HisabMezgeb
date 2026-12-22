@@ -17,7 +17,10 @@
             var langs = navigator.languages || [navigator.language || ''];
             for (var i = 0; i < langs.length; i++) {
               var base = String(langs[i]).toLowerCase().split('-')[0];
-              if (base === 'ti' || base === 'am') { lang = base; break; }
+              if (base === 'ti' || base === 'am') {
+                lang = base;
+                break;
+              }
             }
           }
         } catch (e) {
@@ -26,7 +29,10 @@
         document.documentElement.lang = lang;
       })();
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <!-- Search engines never list the app, not even when they skip the header set in vercel.json. -->
     <meta name="robots" content="noindex" />
     <!-- Keeps the address of a customer's page out of every Referer header. -->

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import DebtCustomerDetailPage from '@/pages/debts/DebtCustomerDetailPage';
@@ -289,6 +289,35 @@ describe('DebtCustomerDetailPage (Ledger)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Update Entry' }));
     expect(await screen.findByText(/More than this was already paid/)).toBeInTheDocument();
     expect(mockApi.patch).not.toHaveBeenCalled();
+  });
+
+  it('repeats a payment with the same id when the reply got lost', async () => {
+    mockApi.post.mockRejectedValueOnce({ code: 'ERR_NETWORK', message: 'Network Error' });
+    mockApi.post.mockResolvedValue({ data: { payment: { id: 'p9' }, newBalance: 1100 } });
+    await openLedger();
+    fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
+    fireEvent.change(screen.getByLabelText(/^Amount/i), { target: { value: '400' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save payment' }));
+
+    expect(await screen.findByText(/could not check if it was saved/)).toBeInTheDocument();
+    expect(screen.queryByText(/not saved/)).not.toBeInTheDocument();
+    // Until that is known, only the very same payment can be sent.
+    expect(screen.getByLabelText(/^Amount/i)).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save payment' }));
+    await waitFor(() => expect(mockApi.post).toHaveBeenCalledTimes(2));
+    const [first, second] = mockApi.post.mock.calls;
+    expect(first[1].id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second).toEqual(first);
+  });
+
+  it('closes the open sheet with the Back button and stays on the page', async () => {
+    await openLedger();
+    fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Record payment' })).toBeInTheDocument();
   });
 
   it('names the payment before deleting it', async () => {

@@ -12,6 +12,8 @@ export interface AmountInputProps {
   error?: string;
   placeholder?: string;
   id?: string;
+  /** The field that gets the focus when its sheet opens. */
+  isFirstField?: boolean;
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
       error,
       placeholder = '0',
       id = 'amount',
+      isFirstField = false,
       className = '',
     },
     ref
@@ -42,11 +45,17 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
 
     const shown = groupThousands(value);
     // Digits left of the caret, so an added comma does not move it.
+    const justFocused = useRef(false);
     const caret = useRef<number | null>(null);
 
     useLayoutEffect(() => {
       const input = inputRef.current;
-      if (caret.current === null || !input) return;
+      if (!input) return;
+      if (caret.current === null) {
+        // Filled in for him while he is here: typing replaces it.
+        if (document.activeElement === input) input.select();
+        return;
+      }
       let position = 0;
       for (let seen = 0; position < shown.length && seen < caret.current; position++) {
         if (shown[position] !== ',') seen++;
@@ -57,11 +66,13 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
       const typed = e.target.value;
-      const raw = typed.replace(/,/g, '');
+      // A pasted "ብር 1,500" is 1500.
+      const raw = typed.replace(/[^\d.]/g, '');
+      if (typed !== '' && raw === '') return;
       // Up to 8 digits and 2 decimals.
       if (raw !== '' && !/^\d{0,8}(\.\d{0,2})?$/.test(raw)) return;
       const end = e.target.selectionStart ?? typed.length;
-      caret.current = typed.slice(0, end).replace(/,/g, '').length;
+      caret.current = typed.slice(0, end).replace(/[^\d.]/g, '').length;
       onChange(raw);
     };
 
@@ -103,9 +114,19 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
                   size={1}
                   inputMode="decimal"
                   autoComplete="off"
-                  // eslint-disable-next-line jsx-a11y/no-autofocus -- only after he tapped a button that asks for an amount
                   value={shown}
+                  data-first-field={isFirstField || undefined}
                   onChange={handleChange}
+                  // The first tap selects the whole amount, so a new one replaces it instead of
+                  // landing between the old digits. The next tap places the caret.
+                  onFocus={(e) => {
+                    e.target.select();
+                    justFocused.current = true;
+                  }}
+                  onMouseUp={(e) => {
+                    if (justFocused.current) e.preventDefault();
+                    justFocused.current = false;
+                  }}
                   placeholder={placeholder}
                   aria-invalid={!!error}
                   aria-describedby={error ? `${id}-error` : helperText ? `${id}-helper` : undefined}
