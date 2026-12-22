@@ -71,12 +71,12 @@ describe('404.html', () => {
     render(
       <StaticNotFoundPage
         others={[
-          { lang: 'ti', heading: 'ገጽ ኣይተረኽበን', start: 'ናብ መጀመርታ ገጽ' },
-          { lang: 'en', heading: 'Page Not Found', start: 'Go to the start page' },
+          { lang: 'ti', heading: 'እዚ ገጽ የለን', start: 'ናብ መጀመርታ ገጽ' },
+          { lang: 'en', heading: 'This page does not exist', start: 'Go to the start page' },
         ]}
       />
     );
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ገጹ አልተገኘም');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ይህ ገጽ የለም');
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual(['/', '/home', '/ti', '/en']);
   });

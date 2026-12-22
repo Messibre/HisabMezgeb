@@ -49,8 +49,8 @@ describe('NotFound (404) Page', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('button', { name: /go to login/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /go back/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /go to login/i })).toHaveAttribute('href', '/login');
   });
 
   it('renders Go to Home when authenticated', () => {
@@ -62,8 +62,8 @@ describe('NotFound (404) Page', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('button', { name: /go to home/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /go back/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /go to home/i })).toHaveAttribute('href', '/home');
   });
 
   it('renders inside layout with insideLayout=true without min-h-screen', () => {

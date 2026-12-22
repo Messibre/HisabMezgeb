@@ -41,3 +41,7 @@ export function parseTypedAmount(raw: string): number | null {
   const text = raw.replace(/\.$/, '').replace(/^\./, '0.');
   return /^\d{1,8}(\.\d{1,2})?$/.test(text) ? Number(text) : null;
 }
+
+/** A saved amount as he would type it: 1000.30, not 1000.3. */
+export const amountText = (amount: number): string =>
+  Number.isInteger(amount) ? String(amount) : amount.toFixed(2);

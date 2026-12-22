@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import MoneyText from '@/components/common/MoneyText';
-import StatCard from '@/components/common/StatCard';
+import { LedgerRow } from '@/components/common/LedgerList';
 import { moneySign, parseAmount } from '@/lib/money';
 
 const shown = (ui: React.ReactElement) => {
@@ -48,16 +48,16 @@ describe('money sign rules', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument();
   });
 
-  it('a stat card with an unknown amount shows a dash, no number', () => {
-    const { container } = render(<StatCard label="Owed to you" amount={null} tone="owed" />);
+  it('a ledger row with an unknown amount shows a dash, no number', () => {
+    const { container } = render(<LedgerRow label="Owed to you" amount={null} tone="owed" />);
     expect(container.textContent).toContain('—');
     expect(container.textContent).not.toMatch(/\d/);
   });
 
-  it('a stat card label wraps instead of being cut with an ellipsis', () => {
-    render(<StatCard label="በደንበኞች የተያዘ ጠቅላላ ዕዳ በጣም ረጅም መለያ" amount={1} />);
+  it('a ledger row label wraps instead of being cut with an ellipsis', () => {
+    render(<LedgerRow label="በደንበኞች የተያዘ ጠቅላላ ዕዳ በጣም ረጅም መለያ" amount={1} />);
     const label = screen.getByText(/በደንበኞች/);
     expect(label.className).not.toContain('truncate');
-    expect(label.className).toContain('line-clamp-2');
+    expect(label.className).not.toContain('line-clamp');
   });
 });

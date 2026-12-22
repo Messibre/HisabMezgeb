@@ -165,7 +165,12 @@ export const useDeleteDebtCustomer = () => {
     mutationFn: async (customerId: string) => {
       await api.delete(`/debt-customers/${customerId}`);
     },
-    onSuccess: () => {
+    onSuccess: (_, customerId) => {
+      // Stale, not refetched: the page is still open and would flash "not found".
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.DEBT_CUSTOMER_DETAIL, customerId],
+        refetchType: 'none',
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEBT_CUSTOMERS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_SUMMARY] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.REPORT_DEBTS_PERIOD] });

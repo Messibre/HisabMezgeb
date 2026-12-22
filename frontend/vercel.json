@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "redesign/ui-ux": false } },
   "trailingSlash": false,
   "redirects": [
     { "source": "/am", "destination": "/", "permanent": true },

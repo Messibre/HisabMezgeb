@@ -29,7 +29,7 @@ import SettingsPage from '@/pages/settings/SettingsPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import { PeriodPicker } from '@/components/common/PeriodPicker';
-import StatCard from '@/components/common/StatCard';
+import { LedgerRow } from '@/components/common/LedgerList';
 import MoneyText from '@/components/common/MoneyText';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -162,11 +162,11 @@ describe('Automated WCAG 2.1 AA Accessibility Audit (vitest-axe)', () => {
     expect(results).toHaveNoViolations();
   });
 
-  it('StatCard and MoneyText have no accessibility violations with tones and signs', async () => {
+  it('LedgerRow and MoneyText have no accessibility violations with tones and signs', async () => {
     const { container } = render(
       <div>
-        <StatCard label="Income" amount={1500} tone="in" />
-        <StatCard label="Expense" amount={320} tone="out" />
+        <LedgerRow label="Income" amount={1500} tone="in" />
+        <LedgerRow label="Expense" amount={320} tone="out" />
         <MoneyText amount={500} tone="neutral" showSign />
       </div>
     );

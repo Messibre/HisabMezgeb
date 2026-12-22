@@ -22,7 +22,13 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
 import { useUnsavedInput } from '@/hooks/useUnsavedInput';
 import { formatDate, formatFullDate } from '@/lib/date';
-import { entryKindLabel, entryTone, parseTypedAmount, type EntryItem } from '@/lib/entries';
+import {
+  entryKindLabel,
+  entryTone,
+  amountText,
+  parseTypedAmount,
+  type EntryItem,
+} from '@/lib/entries';
 import { toUserError } from '@/lib/errors';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 
@@ -38,7 +44,8 @@ function EditEntryForm({
   onClose,
 }: EditEntrySheetProps & { entry: EntryItem }) {
   const { t } = useTranslation();
-  const [amount, setAmount] = useState(String(entry.amount));
+  const savedAmount = amountText(entry.amount);
+  const [amount, setAmount] = useState(savedAmount);
   const [note, setNote] = useState(entry.note ?? '');
   const [amountError, setAmountError] = useState('');
   const [failure, setFailure] = useState('');
@@ -60,7 +67,7 @@ function EditEntryForm({
   const isOnline = useOnlineStatus();
   const { run, busy } = useSubmitGuard();
   const showSaved = useSaveFeedbackStore((s) => s.showSaved);
-  useUnsavedInput(amount !== String(entry.amount) || note !== (entry.note ?? ''));
+  useUnsavedInput(amount !== savedAmount || note !== (entry.note ?? ''));
 
   const kind = entryKindLabel(entry, t);
 

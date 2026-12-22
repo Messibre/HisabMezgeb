@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import FormField from '@/components/common/FormField';
 import TextInput from '@/components/common/TextInput';
-import PasswordInput from '@/components/common/PasswordInput';
 import AmountInput from '@/components/common/AmountInput';
 import SegmentedControl from '@/components/common/SegmentedControl';
 
@@ -39,23 +38,6 @@ describe('Form components (M5)', () => {
     expect(screen.getByTestId('icon')).toBeInTheDocument();
     expect(input.className).toContain('min-h-13');
     expect(input.className).toContain('border-input');
-  });
-
-  it('PasswordInput toggles password visibility and updates aria-pressed', () => {
-    render(<PasswordInput placeholder="Password" id="password" />);
-    const input = screen.getByPlaceholderText('Password') as HTMLInputElement;
-    expect(input.type).toBe('password');
-
-    const toggleBtn = screen.getByRole('button', { name: /password/i });
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(toggleBtn);
-    expect(input.type).toBe('text');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
-
-    fireEvent.click(toggleBtn);
-    expect(input.type).toBe('password');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('AmountInput blocks letters/negatives and enforces 8 digits + 2 decimals max', () => {

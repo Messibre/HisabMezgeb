@@ -426,6 +426,12 @@ describe('DebtCustomer Service', () => {
       expect(result.name).toBe('John Doe');
       expect(result.balance).toBe(700);
       expect(result.history.length).toBe(4); // 2 borrows + 2 payments
+      expect(result.history.map((h) => h.note)).toEqual([
+        null,
+        'Partial payment',
+        null,
+        'Another payment',
+      ]);
     });
 
     it('should throw 404 if customer not found', async () => {

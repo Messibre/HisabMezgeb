@@ -75,15 +75,17 @@ describe('layout polish', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(4);
   });
 
-  it('history card accent bar is an inner straight bar in an overflow-hidden card', () => {
+  it('debt history is one ruled card without coloured side bars', () => {
     render(
       <DebtHistoryList
         history={[{ id: 'b1', kind: 'borrow', date: '2026-11-14', amount: 100, itemsDescription: 'ዘይት', note: null }] as never}
         onSelectRecord={() => {}}
       />
     );
-    const bar = screen.getByTestId('history-accent-bar');
-    expect(bar.parentElement?.className).toContain('overflow-hidden');
-    expect(bar.parentElement?.className).not.toMatch(/border-l-\[/);
+    const row = screen.getByRole('button', { name: /ዘይት/ });
+    expect(row.parentElement?.className).toContain('overflow-hidden');
+    expect(row.parentElement?.className).toContain('divide-y');
+    expect(screen.queryByTestId('history-accent-bar')).toBeNull();
+    expect(row.className).not.toMatch(/border-l-/);
   });
 });

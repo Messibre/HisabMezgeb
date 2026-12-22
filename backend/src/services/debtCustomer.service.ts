@@ -18,6 +18,7 @@ export type CustomerHistoryItem = {
   date: Date;
   amount: number;
   itemsDescription: string | null;
+  note: string | null;
 };
 
 export type CustomerDetail = {
@@ -196,6 +197,7 @@ export const getCustomerWithHistory = async (
         date: payment.date,
         amount: payment.amount.toNumber(),
         itemsDescription: null,
+        note: payment.note,
       });
       j++;
     } else {
@@ -205,6 +207,7 @@ export const getCustomerWithHistory = async (
         date: borrow.date,
         amount: borrow.amount.toNumber(),
         itemsDescription: borrow.itemsDescription,
+        note: borrow.note,
       });
       i++;
     }
