@@ -3,20 +3,16 @@ import api from '@/lib/axios';
 import { QUERY_KEYS } from '@/constants';
 import type { DebtCustomer, CreateCustomerPayload, UpdateCustomerPayload } from '@/types/api';
 
-export const useDebtCustomers = (search?: string) => {
-  const queryKey = [QUERY_KEYS.DEBT_CUSTOMERS, search || 'all'];
-  return useQuery({
-    queryKey,
+/** Every customer with what they owe. The pages search in this list, so typing needs no internet. */
+export const useDebtCustomers = () =>
+  useQuery({
+    queryKey: [QUERY_KEYS.DEBT_CUSTOMERS],
     queryFn: async () => {
-      const url = search
-        ? `/debt-customers?search=${encodeURIComponent(search)}`
-        : '/debt-customers';
-      const { data } = await api.get<DebtCustomer[]>(url);
+      const { data } = await api.get<DebtCustomer[]>('/debt-customers');
       return data;
     },
     staleTime: 1000 * 60 * 2,
   });
-};
 
 export const useCreateDebtCustomer = () => {
   const queryClient = useQueryClient();

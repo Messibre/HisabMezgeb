@@ -1,106 +1,68 @@
 import { useTranslation } from 'react-i18next';
-import { ShoppingBasket, Banknote, Clock } from 'lucide-react';
-import MoneyText from '@/components/common/MoneyText';
+import EmptyState from '@/components/common/EmptyState';
+import { LedgerList } from '@/components/common/LedgerList';
 import { formatDate } from '@/lib/date';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import type { DebtHistoryItem } from '@/types/api';
+import { FittedMoney } from './FittedMoney';
 
 interface DebtHistoryListProps {
+  /** Newest first. */
   history: DebtHistoryItem[];
   onSelectRecord: (record: DebtHistoryItem) => void;
-  syncStatus?: 'pending' | 'synced';
 }
 
-export function DebtHistoryList({
-  history,
-  onSelectRecord,
-  syncStatus,
-}: DebtHistoryListProps) {
+/**
+ * Debts and payments are not income or shop expense, so they carry no plus or minus.
+ * The word says which it is; the colour only repeats it.
+ */
+export function DebtHistoryList({ history, onSelectRecord }: DebtHistoryListProps) {
   const { t } = useTranslation();
   const highlightId = useSaveFeedbackStore((st) => st.highlightId);
 
+  if (history.length === 0) return <EmptyState title={t('debts.noActivity')} />;
+
   return (
-    <div className="space-y-3">
-      <h2 className="text-base font-semibold text-foreground">
-        {t('debts.history', 'History')}
-      </h2>
-
-      {history.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-4 text-center">
-          {t('debts.noActivity', 'No activity yet for this customer.')}
-        </p>
-      ) : (
-        <div className="space-y-2.5">
-          {history.map((item) => {
-            const isBorrow = item.kind === 'borrow';
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectRecord(item)}
-                data-highlighted={highlightId === item.id || undefined}
-                className={`relative w-full overflow-hidden rounded-xl bg-card hover:bg-muted/40 py-3.5 pl-5 pr-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary border border-border/40 ${
-                  highlightId === item.id ? 'ring-2 ring-primary' : ''
-                }`}
+    <LedgerList>
+      {history.map((item) => {
+        const isDebt = item.kind === 'borrow';
+        const isHighlighted = highlightId === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelectRecord(item)}
+            data-highlighted={isHighlighted || undefined}
+            className={`@container flex min-h-16 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors duration-150 hover:bg-muted focus-visible:outline-offset-[-3px] ${
+              isHighlighted ? 'bg-primary-container' : ''
+            }`}
+          >
+            <span className="min-w-0 flex-1 basis-32">
+              <span
+                className={`block text-sm font-bold ${isDebt ? 'text-foreground' : 'text-money-in'}`}
               >
-                <span
-                  aria-hidden="true"
-                  data-testid="history-accent-bar"
-                  className={`absolute inset-y-0 left-0 w-1.5 ${isBorrow ? 'bg-money-out' : 'bg-money-in'}`}
-                />
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                        isBorrow
-                          ? 'bg-money-out/10 text-money-out'
-                          : 'bg-money-in/10 text-money-in'
-                      }`}
-                    >
-                      {isBorrow ? (
-                        <ShoppingBasket className="w-5 h-5" />
-                      ) : (
-                        <Banknote className="w-5 h-5" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-sm text-foreground">
-                          {isBorrow
-                            ? t('debts.borrowed', 'Borrowed')
-                            : t('debts.paid', 'Paid')}
-                        </span>
-                        {syncStatus === 'pending' && (
-                          <Clock className="w-3.5 h-3.5 text-muted-foreground animate-pulse" />
-                        )}
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {formatDate(item.date)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 text-right pl-3">
-                    <MoneyText
-                      amount={item.amount}
-                      tone={isBorrow ? 'out' : 'in'}
-                      size="md"
-                    />
-                  </div>
-                </div>
-
-                {isBorrow && item.itemsDescription && (
-                  <div className="mt-2.5 pt-2 border-t border-border/40 text-xs text-muted-foreground">
-                    {item.itemsDescription}
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+                {t(isDebt ? 'debts.borrowed' : 'debts.paid')}
+              </span>
+              {item.itemsDescription && (
+                <span className="block break-words text-sm text-foreground">
+                  {item.itemsDescription}
+                </span>
+              )}
+              <span className="block text-sm text-muted-foreground">{formatDate(item.date)}</span>
+            </span>
+            <span className="ml-auto max-w-full text-right">
+              <FittedMoney
+                amount={item.amount}
+                tone={isDebt ? 'owed' : 'default'}
+                className={isDebt ? '' : '[&>span]:text-money-in!'}
+              />
+              <span className="block text-xs font-medium text-primary underline underline-offset-4">
+                {t('common.edit')}
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </LedgerList>
   );
 }

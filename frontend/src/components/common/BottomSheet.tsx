@@ -42,8 +42,8 @@ export default function BottomSheet({
             aria-hidden="true"
             className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-outline-variant lg:hidden"
           />
-          <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-3 lg:px-6 lg:pt-5">
-            <div className="min-w-0 pt-2">
+          <div className="flex flex-wrap-reverse items-end justify-between gap-x-3 px-5 pb-3 pt-3 lg:px-6 lg:pt-5">
+            <div className="min-w-0 flex-1 basis-40 pt-2">
               <Drawer.Title className="text-lg font-bold text-foreground">{title}</Drawer.Title>
               {description && (
                 <Drawer.Description className="text-sm text-muted-foreground">

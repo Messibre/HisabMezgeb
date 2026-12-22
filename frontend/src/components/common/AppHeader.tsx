@@ -57,7 +57,7 @@ export default function AppHeader({
           <div className="min-w-0 flex-1">
             {title ? (
               <TitleTag
-                className={`font-bold text-foreground ${onBack ? 'truncate text-base' : 'text-xl'}`}
+                className={`block font-bold text-foreground ${onBack ? 'truncate text-base' : 'text-xl'}`}
               >
                 {title}
               </TitleTag>

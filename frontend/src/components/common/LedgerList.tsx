@@ -34,7 +34,13 @@ export function LedgerRow({ label, hint, amount, tone = 'default', size = 'md' }
         <div className="text-sm font-medium text-foreground">{label}</div>
         {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
       </div>
-      <MoneyText amount={amount} tone={tone} size={size} showSign className="ml-auto" />
+      <MoneyText
+        amount={amount}
+        tone={tone}
+        size={size}
+        showSign
+        className="ml-auto max-w-full flex-wrap justify-end"
+      />
     </div>
   );
 }

@@ -124,6 +124,8 @@ export interface DebtHistoryItem {
   date: string;
   amount: number;
   itemsDescription: string | null;
+  /** Missing when the server is older than this app. */
+  note?: string | null;
 }
 
 export interface DebtCustomerDetail extends DebtCustomer {
