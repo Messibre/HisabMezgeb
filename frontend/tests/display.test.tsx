@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import MoneyText from '@/components/common/MoneyText';
-import StatCard from '@/components/common/StatCard';
+import { LedgerRow } from '@/components/common/LedgerList';
 import { SkeletonRow, SkeletonBlock } from '@/components/common/SkeletonRow';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
@@ -31,19 +31,19 @@ describe('M6 Display & State Components', () => {
     });
   });
 
-  describe('StatCard', () => {
-    it('renders label, money amount, and optional accent bar', () => {
+  describe('LedgerRow', () => {
+    it('renders label, hint and signed money amount', () => {
       render(
-        <StatCard
+        <LedgerRow
           label="This Week's Income"
           amount="12500"
           tone="in"
-          accentBarColor="var(--money-in)"
+          hint="From Monday"
         />
       );
       expect(screen.getByText("This Week's Income")).toBeInTheDocument();
-      expect(screen.getByText(/12,500/)).toBeInTheDocument();
-      expect(screen.getByTestId('stat-accent-bar')).toBeInTheDocument();
+      expect(screen.getByText('+12,500')).toBeInTheDocument();
+      expect(screen.getByText('From Monday')).toBeInTheDocument();
     });
   });
 

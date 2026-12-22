@@ -80,7 +80,7 @@ describe('M10 Home Page', () => {
     });
     renderHomePage();
     expect(screen.getByText(/today's income is not entered yet/i)).toBeInTheDocument();
-    const addBtn = screen.getByRole('link', { name: /\+ add today's income/i });
+    const addBtn = screen.getByRole('link', { name: /^add today's income$/i });
     expect(addBtn).toBeInTheDocument();
     expect(addBtn).toHaveAttribute('href', '/entries?type=income');
   });
@@ -97,7 +97,10 @@ describe('M10 Home Page', () => {
     expect(screen.getByText(/3,500/)).toBeInTheDocument();
     const editBtn = screen.getByRole('link', { name: /edit/i });
     expect(editBtn).toBeInTheDocument();
-    expect(editBtn.getAttribute('href')).toContain('/entries?type=income');
+    expect(editBtn).toHaveAttribute(
+      'href',
+      `/entries?type=income&date=${dateUtils.todayLocal()}&edit=inc-1`
+    );
   });
 
   it('renders skeleton when today income is loading', () => {
@@ -125,18 +128,57 @@ describe('M10 Home Page', () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it('renders week snapshot stat cards with formatted values and correct week dates', () => {
+  it('renders the figures of this week as rows with formatted values and correct week dates', () => {
     renderHomePage();
     const today = dateUtils.todayLocal();
     const startWeek = dateUtils.startOfWeek(today);
 
     expect(mockUseReportSummary).toHaveBeenCalledWith(startWeek, today);
-    expect(screen.getByText("This Week's Income")).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'This week' })).toBeInTheDocument();
     expect(screen.getByText(/12,500/)).toBeInTheDocument();
-    expect(screen.getByText('Shop Expenses')).toBeInTheDocument();
+    expect(screen.getByText('Shop expenses')).toBeInTheDocument();
     expect(screen.getByText(/3,400/)).toBeInTheDocument();
     expect(screen.getByText('Owed to you')).toBeInTheDocument();
     expect(screen.getByText(/4,800/)).toBeInTheDocument();
+  });
+
+  it('leads from what customers owe to the debts page', () => {
+    renderHomePage();
+    expect(screen.getByRole('link', { name: /owed to you.*4,800/i })).toHaveAttribute(
+      'href',
+      '/debts'
+    );
+  });
+
+  it('explains an empty week instead of showing zeros', () => {
+    mockUseReportSummary.mockReturnValue({
+      data: {
+        totalIncome: 0,
+        totalBusinessExpenses: 0,
+        totalPersonalDraws: 0,
+        totalFundingIn: 0,
+        totalFundingOut: 0,
+        totalOwedByCustomers: 0,
+      },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    renderHomePage();
+    expect(screen.getByText(/no income or expense recorded this week yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/no customer owes you now/i)).toBeInTheDocument();
+  });
+
+  it('opened offline, never claims that income is missing', () => {
+    mockUseTodayIncome.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    renderHomePage();
+    expect(screen.queryByText(/not entered yet/i)).toBeNull();
+    expect(screen.getByText(/when you are back online/i)).toBeInTheDocument();
   });
 
   it('shows what customers owe without a minus sign', () => {
