@@ -7,7 +7,7 @@ A daily money and debt book for a small family shop in Ethiopia. It replaces a p
 
 It is deliberately small. It is not an accounting system, an inventory system or a multi-user SaaS. Two family members share one login.
 
-**Live:** _add the deployed URL here._
+
 
 > Screenshots: to be added. Use demo data only, never real customers or amounts.
 
