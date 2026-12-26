@@ -28,9 +28,9 @@ vi.mock('@/hooks/useExportReport', () => ({
   }),
 }));
 
-function renderReportsPage() {
+function renderReportsPage(address = '/reports') {
   return render(
-    <MemoryRouter initialEntries={['/reports']}>
+    <MemoryRouter initialEntries={[address]}>
       <ReportsPage />
     </MemoryRouter>
   );
@@ -85,6 +85,30 @@ describe('Reports Feature & Page', () => {
     });
 
     mockExportMutateAsync.mockResolvedValue(new Blob(['mock,csv'], { type: 'text/csv' }));
+  });
+
+  it('opens the period written in the address', () => {
+    renderReportsPage('/reports?period=custom&from=2026-02-01&to=2026-02-10');
+    expect(mockUseReportSummary).toHaveBeenCalledWith('2026-02-01', '2026-02-10');
+    expect(screen.getByRole('radio', { name: 'Custom range' })).toBeChecked();
+  });
+
+  it('leaves out extra money when there was none', () => {
+    mockUseReportSummary.mockReturnValue({
+      data: {
+        totalIncome: 100,
+        totalBusinessExpenses: 0,
+        totalPersonalDraws: 0,
+        totalFundingIn: 0,
+        totalFundingOut: 0,
+        totalOwedByCustomers: 0,
+      },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    renderReportsPage();
+    expect(screen.queryByRole('heading', { name: 'Funding' })).toBeNull();
   });
 
   describe('CategoryBreakdownList component', () => {

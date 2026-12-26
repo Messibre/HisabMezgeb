@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import EmptyState from '@/components/common/EmptyState';
-import { LedgerList } from '@/components/common/LedgerList';
+import LongLedgerList from '@/components/common/LongLedgerList';
 import { formatDate } from '@/lib/date';
 import { useSaveFeedbackStore } from '@/store/saveFeedback.store';
 import type { DebtHistoryItem } from '@/types/api';
@@ -23,8 +23,9 @@ export function DebtHistoryList({ history, onSelectRecord }: DebtHistoryListProp
   if (history.length === 0) return <EmptyState title={t('debts.noActivity')} />;
 
   return (
-    <LedgerList>
-      {history.map((item) => {
+    <LongLedgerList
+      items={history}
+      renderRow={(item) => {
         const isDebt = item.kind === 'borrow';
         const isHighlighted = highlightId === item.id;
         return (
@@ -56,13 +57,13 @@ export function DebtHistoryList({ history, onSelectRecord }: DebtHistoryListProp
                 tone={isDebt ? 'owed' : 'default'}
                 className={isDebt ? '' : '[&>span]:text-money-in!'}
               />
-              <span className="block text-xs font-medium text-primary underline underline-offset-4">
+              <span className="block text-xs font-semibold text-primary underline underline-offset-4">
                 {t('common.edit')}
               </span>
             </span>
           </button>
         );
-      })}
-    </LedgerList>
+      }}
+    />
   );
 }

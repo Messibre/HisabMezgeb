@@ -16,14 +16,11 @@ export default function HomePage() {
   useDocumentMeta({ titleKey: 'pages.home', noindex: true });
   const { account } = useAuthStore();
   const today = todayLocal();
-  const shopName = account?.shopName?.trim();
 
   return (
     <>
       <AppHeader
-        title={
-          shopName ? t('home.greetingWithShop', { name: shopName }) : t('home.greetingDefault')
-        }
+        title={account?.shopName?.trim() || t('pages.home')}
         className="[&_h1]:line-clamp-2"
       />
 

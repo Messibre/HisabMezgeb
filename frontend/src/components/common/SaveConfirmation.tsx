@@ -31,7 +31,7 @@ export default function SaveConfirmation() {
     'min-h-12 rounded-full px-4 text-sm font-bold underline-offset-4 hover:underline focus-visible:outline-current';
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+0.75rem)] z-50 flex justify-center px-3 lg:bottom-6 lg:left-64">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+0.75rem)] z-50 flex justify-center px-3 lg:bottom-6 lg:left-56 xl:left-64">
       <div
         key={current.id}
         role={isSaved ? 'status' : 'alert'}

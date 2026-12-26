@@ -25,8 +25,8 @@ export interface ChoiceGroupProps<T extends string> {
 }
 
 /**
- * Pick one. Every choice is a full 48px target, and the chosen one is marked with a
- * check, a thicker edge and bold text, so it never depends on colour alone.
+ * Pick one. Every choice is a full 48px target, and the chosen one carries a check on
+ * its corner, so it never depends on colour alone and choosing moves nothing.
  * Arrow keys move the choice, like native radio buttons.
  */
 export default function ChoiceGroup<T extends string>({
@@ -57,12 +57,7 @@ export default function ChoiceGroup<T extends string>({
     groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
   };
 
-  const layoutClass =
-    layout === 'row'
-      ? 'flex flex-wrap gap-2'
-      : layout === 'wrap'
-        ? 'flex flex-wrap gap-2'
-        : 'grid gap-2';
+  const layoutClass = layout === 'stack' ? 'grid gap-2' : 'flex flex-wrap gap-2';
 
   return (
     <div className={`min-w-0 ${className}`}>
@@ -91,16 +86,21 @@ export default function ChoiceGroup<T extends string>({
               tabIndex={isSelected || (selectedIndex === -1 && i === 0) ? 0 : -1}
               onClick={() => onChange(choice.value)}
               onKeyDown={(e) => handleKeyDown(e, i)}
-              className={`flex min-h-12 max-w-full items-center gap-1.5 rounded-lg border-[1.5px] px-3 py-2 text-sm transition-colors duration-150 ${
+              className={`relative flex min-h-12 max-w-full items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 text-sm font-semibold transition-colors duration-150 ${
                 layout === 'stack' ? 'justify-between text-left' : 'justify-center text-center'
               } ${layout === 'row' ? 'flex-auto' : ''} ${
                 isSelected
-                  ? 'border-primary bg-primary-container font-semibold text-on-primary-container'
-                  : 'border-outline-variant bg-card font-medium text-foreground hover:bg-muted'
+                  ? 'border-primary bg-primary-container text-on-primary-container'
+                  : 'border-outline-variant bg-card text-foreground hover:bg-muted'
               }`}
             >
               {isSelected && layout !== 'stack' && (
-                <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                >
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                </span>
               )}
               <span className="min-w-0">
                 {choice.label}
@@ -127,7 +127,7 @@ export default function ChoiceGroup<T extends string>({
         })}
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-medium text-destructive">
+        <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-semibold text-destructive">
           {error}
         </p>
       )}

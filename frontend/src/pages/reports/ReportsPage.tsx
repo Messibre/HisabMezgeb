@@ -8,13 +8,14 @@ import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import ExportSheet from '@/components/common/ExportSheet';
 import { LedgerList, LedgerRow } from '@/components/common/LedgerList';
-import { PeriodPicker, type PeriodType } from '@/components/common/PeriodPicker';
-import { SkeletonBlock } from '@/components/common/SkeletonRow';
+import { PeriodPicker } from '@/components/common/PeriodPicker';
+import { SkeletonBlock } from '@/components/common/Skeletons';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants';
 import { useDebtsPeriodReport } from '@/hooks/useDebtsPeriodReport';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useExpenseBreakdown } from '@/hooks/useExpenseBreakdown';
+import { usePeriodInUrl } from '@/hooks/usePeriodInUrl';
 import { useReportSummary } from '@/hooks/useReportSummary';
 import {
   addDays,
@@ -32,12 +33,14 @@ import { ReportSection } from './components/ReportSection';
 /** The server refuses to build a document for a longer period. */
 const MAX_EXPORT_DAYS = 366;
 
+const PERIODS = ['week', 'today', 'month'] as const;
+
+/** URL: ?period= and the days of a custom range. */
 export default function ReportsPage() {
   const { t } = useTranslation();
   useDocumentMeta({ titleKey: 'pages.reports', noindex: true });
   const today = todayLocal();
-  const [period, setPeriod] = useState<PeriodType>('week');
-  const [custom, setCustom] = useState({ from: addDays(today, -30), to: today });
+  const { period, custom, choosePeriod, chooseRange } = usePeriodInUrl(PERIODS);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
   const [showExportSheet, setShowExportSheet] = useState(false);
 
@@ -119,7 +122,6 @@ export default function ReportsPage() {
             className="rounded-xl border border-dashed border-outline-variant px-6 py-8 text-center"
           >
             <p className="text-base font-semibold text-foreground">{t('reports.noData')}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t('reports.noDataDescription')}</p>
             <Button asChild variant="outline" className="mt-5">
               <Link to={ROUTES.ENTRIES}>{t('reports.goRecord')}</Link>
             </Button>
@@ -166,20 +168,27 @@ export default function ReportsPage() {
         <div className="space-y-8">
           {debtSection}
 
-          <ReportSection
-            id="report-extra"
-            title={t('reports.extraMoney')}
-            hint={t('reports.extraMoneyHint')}
-          >
-            <LedgerList>
-              <LedgerRow label={t('reports.fundingIn')} amount={summary.totalFundingIn} tone="in" />
-              <LedgerRow
-                label={t('reports.fundingOut')}
-                amount={summary.totalFundingOut}
-                tone="out"
-              />
-            </LedgerList>
-          </ReportSection>
+          {/* Many shops never use it. */}
+          {(summary.totalFundingIn > 0 || summary.totalFundingOut > 0) && (
+            <ReportSection
+              id="report-extra"
+              title={t('reports.extraMoney')}
+              hint={t('reports.extraMoneyHint')}
+            >
+              <LedgerList>
+                <LedgerRow
+                  label={t('reports.fundingIn')}
+                  amount={summary.totalFundingIn}
+                  tone="in"
+                />
+                <LedgerRow
+                  label={t('reports.fundingOut')}
+                  amount={summary.totalFundingOut}
+                  tone="out"
+                />
+              </LedgerList>
+            </ReportSection>
+          )}
         </div>
       </div>
     );
@@ -210,10 +219,10 @@ export default function ReportsPage() {
         <div className="space-y-3 sm:max-lg:[&_[role=radio]]:basis-2/5! lg:max-w-2xl">
           <PeriodPicker
             value={period}
-            onChange={(next) => (next === 'custom' ? setShowRangeSheet(true) : setPeriod(next))}
+            onChange={(next) => (next === 'custom' ? setShowRangeSheet(true) : choosePeriod(next))}
           />
           <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <p role="status" className="text-balance text-sm font-medium text-foreground">
+            <p role="status" className="text-balance text-sm text-foreground">
               {from === to
                 ? formatFullDate(from)
                 : t('reports.rangeLine', { from: formatFullDate(from), to: formatFullDate(to) })}
@@ -244,10 +253,7 @@ export default function ReportsPage() {
         onOpenChange={setShowRangeSheet}
         initialFrom={custom.from}
         initialTo={custom.to}
-        onApply={(nextFrom, nextTo) => {
-          setCustom({ from: nextFrom, to: nextTo });
-          setPeriod('custom');
-        }}
+        onApply={chooseRange}
       />
       <ExportSheet
         open={showExportSheet}

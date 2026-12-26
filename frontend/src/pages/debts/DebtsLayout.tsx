@@ -26,11 +26,8 @@ export default function DebtsLayout() {
           <DebtCustomerDetailPage key={customerId} isBesideList />
         </div>
       ) : (
-        <div className="flex h-dvh flex-col items-center justify-center p-10 text-center">
+        <div className="flex h-dvh items-center justify-center p-10 text-center">
           <p className="max-w-sm text-lg font-bold text-foreground">{t('debts.selectCustomer')}</p>
-          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-            {t('debts.selectCustomerHint')}
-          </p>
         </div>
       )}
     </div>

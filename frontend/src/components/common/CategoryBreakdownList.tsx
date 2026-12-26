@@ -40,7 +40,7 @@ export default function CategoryBreakdownList({
             data-testid={`category-breakdown-${item.categoryId}`}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-              <span className="min-w-0 text-sm font-medium text-foreground">
+              <span className="min-w-0 text-sm text-foreground">
                 {categoryLabel(item.categoryName, t)}
               </span>
               <MoneyText
@@ -52,17 +52,22 @@ export default function CategoryBreakdownList({
             </div>
             <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground">
               <span>{t(isPersonal ? 'reports.groupPersonal' : 'reports.groupBusiness')}</span>
-              <span className="ml-auto">{share < 1 ? '<1' : Math.round(share)}%</span>
+              {spent.length > 1 && (
+                <span className="ml-auto">{share < 1 ? '<1' : Math.round(share)}%</span>
+              )}
             </div>
-            <div
-              aria-hidden="true"
-              className="mt-2 h-2 overflow-hidden rounded-full bg-surface-container-high"
-            >
+            {/* One bar alone compares nothing. */}
+            {spent.length > 1 && (
               <div
-                className={`h-full rounded-full ${isPersonal ? 'bg-money-neutral' : 'bg-money-out'}`}
-                style={{ width: `${share}%` }}
-              />
-            </div>
+                aria-hidden="true"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-surface-container-high"
+              >
+                <div
+                  className={`h-full rounded-full ${isPersonal ? 'bg-money-neutral' : 'bg-money-out'}`}
+                  style={{ width: `${share}%` }}
+                />
+              </div>
+            )}
           </div>
         );
       })}

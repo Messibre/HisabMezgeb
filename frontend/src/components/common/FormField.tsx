@@ -50,7 +50,7 @@ export default function FormField({
         <p
           id={`${effectiveHtmlFor}-error`}
           role="alert"
-          className="text-sm font-medium text-destructive"
+          className="text-sm font-semibold text-destructive"
         >
           {error}
         </p>

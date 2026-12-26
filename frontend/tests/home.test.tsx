@@ -55,20 +55,20 @@ describe('M10 Home Page', () => {
     });
   });
 
-  it('renders greeting with shopName when shopName is provided', () => {
+  it('is titled with the name of the shop', () => {
     mockUseAuthStore.mockReturnValue({
       account: { id: '1', phoneNumber: '+251911223344', shopName: 'Abebe Kiosk' },
     });
     renderHomePage();
-    expect(screen.getByText(/Selam, Abebe Kiosk/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Abebe Kiosk' })).toBeInTheDocument();
   });
 
-  it('renders greeting without name when shopName is null or empty', () => {
+  it('is titled Home when the shop has no name', () => {
     mockUseAuthStore.mockReturnValue({
       account: { id: '1', phoneNumber: '+251911223344', shopName: null },
     });
     renderHomePage();
-    expect(screen.getByText(/^Selam$/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
   });
 
   it('renders not-entered income card with add button when today income is null', () => {

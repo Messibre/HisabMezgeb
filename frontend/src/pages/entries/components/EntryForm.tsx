@@ -12,7 +12,7 @@ import MoneyText from '@/components/common/MoneyText';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
 import SaveBar from '@/components/common/SaveBar';
 import SaveError from '@/components/common/SaveError';
-import { SkeletonBlock } from '@/components/common/SkeletonRow';
+import { SkeletonBlock } from '@/components/common/Skeletons';
 import TextInput from '@/components/common/TextInput';
 import { useCreateExpense } from '@/hooks/useCreateExpense';
 import { useCreateFunding } from '@/hooks/useCreateFunding';
@@ -329,7 +329,7 @@ export function EntryForm({
                 onChange={chooseCategory}
               />
               {kindError && (
-                <p role="alert" className="text-sm font-medium text-destructive">
+                <p role="alert" className="text-sm font-semibold text-destructive">
                   {kindError}
                 </p>
               )}
@@ -379,9 +379,7 @@ export function EntryForm({
                 {recorded.note && (
                   <p className="mt-1 text-sm text-muted-foreground">{recorded.note}</p>
                 )}
-                {newTotal === null ? (
-                  <p className="mt-3 text-sm text-muted-foreground">{t('entries.duplicateHint')}</p>
-                ) : (
+                {newTotal !== null && (
                   <>
                     <p className="mt-3 text-sm text-foreground">
                       {t('entries.addHint', {

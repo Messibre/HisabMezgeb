@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import AmountInput from '@/components/common/AmountInput';
 import BottomSheet from '@/components/common/BottomSheet';
-import ConfirmDialog from '@/components/common/ConfirmDialog';
+import ConfirmStep from '@/components/common/ConfirmStep';
 import FormField from '@/components/common/FormField';
 import MoneyText from '@/components/common/MoneyText';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
@@ -52,6 +52,7 @@ function EditEntryForm({
   const [amountError, setAmountError] = useState('');
   const [failure, setFailure] = useState<SaveFailure | null>(null);
   const [askDelete, setAskDelete] = useState(false);
+  const deleteRef = useRef<HTMLButtonElement>(null);
 
   const updateIncome = useUpdateIncome();
   const updateExpense = useUpdateExpense();
@@ -105,7 +106,6 @@ function EditEntryForm({
         date: entry.date,
         amount: entry.amount,
       });
-      setAskDelete(false);
       onClose();
     } catch (err) {
       setAskDelete(false);
@@ -116,10 +116,35 @@ function EditEntryForm({
     }
   };
 
+  const keepEntry = () => {
+    if (remove.isPending) return;
+    setAskDelete(false);
+    // The button is hidden until the form is back.
+    requestAnimationFrame(() => deleteRef.current?.focus());
+  };
+
   return (
-    <>
+    <BottomSheet
+      open
+      onOpenChange={(open) => !open && !remove.isPending && onClose()}
+      onBack={() => {
+        if (!askDelete) return onClose();
+        keepEntry();
+        return false;
+      }}
+      title={t(askDelete ? 'entries.deleteConfirmTitle' : 'entries.editEntry')}
+      description={
+        !askDelete && (
+          <>
+            <span className="block">{kind || t(`save.kinds.${entry.entryType}`)}</span>
+            <span className="block">{formatFullDate(entry.date)}</span>
+          </>
+        )
+      }
+    >
       <form
         noValidate
+        hidden={askDelete}
         className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
@@ -171,6 +196,7 @@ function EditEntryForm({
             variant="destructive-outline"
             className="mt-3 w-full"
             disabled={!isOnline || busy}
+            ref={deleteRef}
             onClick={() => setAskDelete(true)}
           >
             <Trash2 aria-hidden="true" />
@@ -179,58 +205,35 @@ function EditEntryForm({
         </div>
       </form>
 
-      <ConfirmDialog
-        open={askDelete}
-        onOpenChange={setAskDelete}
-        title={t('entries.deleteConfirmTitle')}
-        subject={
-          <>
-            <MoneyText
-              amount={entry.amount}
-              tone={entryTone(entry, personalCategoryIds)}
-              showSign
-              size="lg"
-            />
-            <p className="text-sm text-foreground">
-              {[t(`save.kinds.${entry.entryType}`), kind, formatDate(entry.date)]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-            {entry.note && <p className="text-sm text-muted-foreground">{entry.note}</p>}
-          </>
-        }
-        message={t('entries.deleteConfirmMessage')}
-        confirmLabel={t('entries.delete')}
-        onConfirm={() => void handleDelete()}
-        loading={remove.isPending}
-      />
-    </>
+      {askDelete && (
+        <ConfirmStep
+          subject={
+            <>
+              <MoneyText
+                amount={entry.amount}
+                tone={entryTone(entry, personalCategoryIds)}
+                showSign
+                size="lg"
+              />
+              <p className="text-sm text-foreground">
+                {kind || t(`save.kinds.${entry.entryType}`)}
+              </p>
+              <p className="text-sm text-foreground">{formatDate(entry.date)}</p>
+              {entry.note && <p className="text-sm text-muted-foreground">{entry.note}</p>}
+            </>
+          }
+          message={t('entries.deleteConfirmMessage')}
+          confirmLabel={t('entries.deleteEntry')}
+          onConfirm={() => void handleDelete()}
+          onCancel={keepEntry}
+          loading={remove.isPending}
+        />
+      )}
+    </BottomSheet>
   );
 }
 
-export function EditEntrySheet({ entry, personalCategoryIds, onClose }: EditEntrySheetProps) {
-  const { t } = useTranslation();
-  if (!entry) return null;
-
-  return (
-    <BottomSheet
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title={t('entries.editEntry')}
-      description={[
-        t(`save.kinds.${entry.entryType}`),
-        entryKindLabel(entry, t),
-        formatFullDate(entry.date),
-      ]
-        .filter(Boolean)
-        .join(' · ')}
-    >
-      <EditEntryForm
-        key={entry.id}
-        entry={entry}
-        personalCategoryIds={personalCategoryIds}
-        onClose={onClose}
-      />
-    </BottomSheet>
-  );
+/** Changes or deletes one saved entry. */
+export function EditEntrySheet({ entry, ...rest }: EditEntrySheetProps) {
+  return entry && <EditEntryForm key={entry.id} entry={entry} {...rest} />;
 }

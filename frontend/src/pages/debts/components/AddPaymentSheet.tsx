@@ -172,13 +172,13 @@ function PaymentForm({
           <LedgerList>
             {[
               { label: t('debts.owesNow'), amount: balance },
-              { label: t('debts.leftAfter'), amount: isTooMuch ? null : (left ?? balance) },
+              { label: t('debts.leftAfter'), amount: isTooMuch ? null : left },
             ].map((row) => (
               <div
                 key={row.label}
                 className="@container flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-3"
               >
-                <span className="min-w-0 text-sm font-medium text-foreground">{row.label}</span>
+                <span className="min-w-0 text-sm text-foreground">{row.label}</span>
                 <FittedMoney amount={row.amount} className="ml-auto text-right" />
               </div>
             ))}

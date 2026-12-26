@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import AmountInput from '@/components/common/AmountInput';
 import BottomSheet from '@/components/common/BottomSheet';
-import ConfirmDialog from '@/components/common/ConfirmDialog';
+import ConfirmStep from '@/components/common/ConfirmStep';
 import FormField from '@/components/common/FormField';
 import OfflineSaveNotice from '@/components/common/OfflineSaveNotice';
 import SaveBar from '@/components/common/SaveBar';
@@ -50,6 +50,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
   const [failure, setFailure] = useState<SaveFailure | null>(null);
   const [deleteFailure, setDeleteFailure] = useState('');
   const [askDelete, setAskDelete] = useState(false);
+  const deleteRef = useRef<HTMLButtonElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const itemsRef = useRef<HTMLInputElement>(null);
 
@@ -142,7 +143,6 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
         date: record.date,
         amount: record.amount,
       });
-      setAskDelete(false);
       onClose();
     } catch (err) {
       setAskDelete(false);
@@ -150,10 +150,36 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
     }
   };
 
+  const keepRecord = () => {
+    if (isDeleting) return;
+    setAskDelete(false);
+    // The button is hidden until the form is back.
+    requestAnimationFrame(() => deleteRef.current?.focus());
+  };
+  const deleteTitle = isDebt ? 'debts.deleteDebtTitle' : 'debts.deletePaymentTitle';
+
   return (
-    <>
+    <BottomSheet
+      open
+      onOpenChange={(open) => !open && !isDeleting && onClose()}
+      onBack={() => {
+        if (!askDelete) return onClose();
+        keepRecord();
+        return false;
+      }}
+      title={t(askDelete ? deleteTitle : isDebt ? 'debts.editDebt' : 'debts.editPayment')}
+      description={
+        !askDelete && (
+          <>
+            <span className="block">{customer.name}</span>
+            <span className="block">{formatFullDate(record.date)}</span>
+          </>
+        )
+      }
+    >
       <form
         noValidate
+        hidden={askDelete}
         className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
@@ -227,7 +253,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
         <div className="border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">{t('entries.fixedDateHint')}</p>
           {deleteFailure && (
-            <p role="alert" className="mt-3 text-sm font-medium text-destructive">
+            <p role="alert" className="mt-3 text-sm font-semibold text-destructive">
               {t('debts.deleteFailed')} {deleteFailure}
             </p>
           )}
@@ -237,6 +263,7 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
             className="mt-3 w-full"
             disabled={!isOnline || busy || paidMoreThan(0)}
             aria-describedby={paidMoreThan(0) ? 'delete-blocked' : undefined}
+            ref={deleteRef}
             onClick={() => setAskDelete(true)}
           >
             <Trash2 aria-hidden="true" />
@@ -250,48 +277,35 @@ function EditRecordForm({ customer, record, onClose }: EditRecordProps) {
         </div>
       </form>
 
-      <ConfirmDialog
-        open={askDelete}
-        onOpenChange={setAskDelete}
-        title={t(isDebt ? 'debts.deleteDebtTitle' : 'debts.deletePaymentTitle')}
-        subject={
-          <>
-            <p className="@container">
-              <FittedMoney amount={record.amount} tone={isDebt ? 'owed' : 'default'} />
-            </p>
-            <p className="break-words text-sm text-foreground">
-              {[customer.name, formatFullDate(record.date)].join(' · ')}
-            </p>
-            {savedItems && (
-              <p className="break-words text-sm text-muted-foreground">{savedItems}</p>
-            )}
-          </>
-        }
-        message={t(isDebt ? 'debts.deleteDebtMessage' : 'debts.deletePaymentMessage')}
-        confirmLabel={t('entries.delete')}
-        onConfirm={() => void handleDelete()}
-        loading={isDeleting}
-      />
-    </>
+      {askDelete && (
+        <ConfirmStep
+          subject={
+            <>
+              <p className="@container">
+                <FittedMoney amount={record.amount} tone={isDebt ? 'owed' : 'default'} />
+              </p>
+              <p className="break-words text-sm text-foreground">{customer.name}</p>
+              <p className="text-sm text-foreground">{formatFullDate(record.date)}</p>
+              {savedItems && (
+                <p className="break-words text-sm text-muted-foreground">{savedItems}</p>
+              )}
+            </>
+          }
+          message={t(isDebt ? 'debts.deleteDebtMessage' : 'debts.deletePaymentMessage')}
+          confirmLabel={t(isDebt ? 'debts.deleteDebt' : 'debts.deletePayment')}
+          onConfirm={() => void handleDelete()}
+          onCancel={keepRecord}
+          loading={isDeleting}
+        />
+      )}
+    </BottomSheet>
   );
 }
 
+/** Changes or deletes one debt or payment. */
 export function EditHistoryRecordSheet({
-  customer,
   record,
-  onClose,
+  ...rest
 }: Omit<EditRecordProps, 'record'> & { record: DebtHistoryItem | null }) {
-  const { t } = useTranslation();
-  if (!record) return null;
-
-  return (
-    <BottomSheet
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title={t(record.kind === 'borrow' ? 'debts.editDebt' : 'debts.editPayment')}
-      description={`${customer.name} · ${formatFullDate(record.date)}`}
-    >
-      <EditRecordForm key={record.id} customer={customer} record={record} onClose={onClose} />
-    </BottomSheet>
-  );
+  return record && <EditRecordForm key={record.id} record={record} {...rest} />;
 }

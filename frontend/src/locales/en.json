@@ -45,17 +45,6 @@
       "loggedOutOffline": "You are logged out on this phone. Everything you saved is kept. You need internet to log in again.",
       "passwordChanged": "Your password is changed. Now log in with the new password."
     },
-    "book": {
-      "title": "Your shop's daily money and debt book",
-      "entries": "Income and expenses, day by day",
-      "entriesHint": "Write them down once every evening.",
-      "debts": "Debts",
-      "debtsHint": "Who took how much, and who paid.",
-      "reports": "Reports",
-      "reportsHint": "A summary of the week and the month, to read and to print.",
-      "safe": "If your phone is lost, your book is not",
-      "safeHint": "Log in with your number on another phone or computer."
-    },
     "forgotHint": "If you forgot your password, ask the person who set up the app for you."
   },
   "common": {
@@ -76,7 +65,8 @@
     "backOnline": "Back online",
     "close": "Close",
     "edit": "Edit",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "showAll": "Show all {{total}}"
   },
   "pages": {
     "home": "Home",
@@ -89,7 +79,7 @@
   "settings": {
     "language": "Language",
     "theme": "Light and dark",
-    "themeHelper": "Dark is easier on the eyes at night. \"Automatic\" follows your phone or computer.",
+    "themeHelper": "\"Automatic\" follows your phone or computer.",
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Automatic",
@@ -97,7 +87,7 @@
     "calendar": "Calendar",
     "calendarEthiopian": "Ethiopian",
     "calendarGregorian": "Gregorian",
-    "calendarHelper": "Dates are shown this way. Your records do not change.",
+    "calendarHelper": "Your records do not change.",
     "accountTitle": "Your account",
     "shopName": "Shop name",
     "changePassword": "Change password",
@@ -110,8 +100,6 @@
     "passwordUnsure": "The connection was lost, so we cannot tell if it changed. Try again. If the current one no longer works, log out and log in with the new one.",
     "passwordOffline": "No internet. You need internet to change the password.",
     "displayTitle": "Language and look",
-    "appliesAtOnce": "What you choose works at once.",
-    "languageHelper": "All words are shown in this language.",
     "calendarExample": "Today: {{date}}",
     "logoutTitle": "Do you want to log out?",
     "logoutPhone": "The phone number you log in with",
@@ -206,8 +194,6 @@
     }
   },
   "home": {
-    "greetingWithShop": "Selam, {{name}}",
-    "greetingDefault": "Selam",
     "todayIncomeNotEntered": "Today's income is not entered yet.",
     "addTodayIncome": "Add today's income",
     "todayIncome": "Today's income",
@@ -218,10 +204,7 @@
     "openDebts": "See who owes you",
     "nobodyOwes": "No customer owes you now.",
     "thisWeek": "This week",
-    "weekSince": "From {{date}} until today",
-    "weekStartsToday": "A new week starts today.",
     "weekEmpty": "No income or expense recorded this week yet.",
-    "weekEmptyHint": "When you record one, the week's total shows here.",
     "income": "Income",
     "familyExpenses": "Personal and family spending",
     "openReport": "See the full report",
@@ -264,7 +247,6 @@
     "errorFutureDate": "Date cannot be in the future",
     "typeLabel": "What to record",
     "incomeAmountHelperOther": "Total cash you received that day: sales and customer payments together.",
-    "duplicateHint": "Change it only if it is wrong.",
     "recentDays": "Last 14 days",
     "fixedFieldsHint": "If the date or category is wrong, delete this and record it again.",
     "fixedDateHint": "If the date is wrong, delete this and record it again.",
@@ -275,7 +257,6 @@
     "changeRecorded": "Edit what is recorded"
   },
   "debts": {
-    "searchPlaceholder": "Name or phone",
     "clearSearch": "Clear search",
     "settled": "Paid",
     "noCustomers": "No debts recorded yet",
@@ -286,7 +267,6 @@
     "noteLabel": "Note",
     "notePlaceholder": "e.g. phone number or area",
     "nameRequired": "Customer name is required",
-    "ledgerTitle": "Customer account",
     "allPaid": "All paid",
     "addBorrow": "Record new debt",
     "addPayment": "Record payment",
@@ -312,9 +292,7 @@
     "itemsRequired": "Write what they took",
     "selectCustomer": "Choose a customer from the list",
     "addDebtHere": "Add debt",
-    "searchLabel": "Find a customer",
     "customers": "Customers",
-    "orderHint": "Largest debt first",
     "noCustomersHint": "When someone takes something and pays later, record it here. You will see who owes how much.",
     "matchHint": "If it is one of these, choose it",
     "choose": "Choose",
@@ -340,8 +318,8 @@
     "deleteFailed": "Not deleted.",
     "noteUnread": "The earlier note could not be loaded. A new note will replace it.",
     "deleteCustomerOwesMessage": "This debt is not paid yet. If you delete it, the name, the history and this money will disappear from your list.",
-    "selectCustomerHint": "What they took, what they paid and what is left will show here.",
-    "deleteOffline": "No internet. This cannot be deleted now."
+    "deleteOffline": "No internet. This cannot be deleted now.",
+    "searchLabel": "Search by name or phone"
   },
   "reports": {
     "title": "Reports",
@@ -364,7 +342,6 @@
     "repaid": "Repaid in this period",
     "export": "Export",
     "noData": "Nothing recorded in this period yet.",
-    "noDataDescription": "Record income or an expense, or choose another period above.",
     "period": "Report period",
     "rangeLine": "{{from}} to {{to}}",
     "changeDates": "Change dates",
@@ -500,10 +477,6 @@
       "calendarQ": "Which calendar and language?",
       "calendarA": "Ethiopian or Gregorian dates, as you choose. Amharic, Tigrigna and English."
     },
-    "end": {
-      "title": "Write today's money down tonight"
-    },
-    "footer": "An account book made for small shops.",
     "notFound": {
       "start": "Go to the start page",
       "book": "Open my book"

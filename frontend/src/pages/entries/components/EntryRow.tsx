@@ -14,7 +14,7 @@ interface EntryRowProps {
 export function EntryRow({ entry, personalCategoryIds, onClick }: EntryRowProps) {
   const { t } = useTranslation();
   const isHighlighted = useSaveFeedbackStore((st) => st.highlightId === entry.id);
-  const details = [entryKindLabel(entry, t), entry.note].filter(Boolean).join(' · ');
+  const kind = entryKindLabel(entry, t);
 
   return (
     <button
@@ -29,8 +29,9 @@ export function EntryRow({ entry, personalCategoryIds, onClick }: EntryRowProps)
         <span className="block text-sm font-semibold text-foreground">
           {formatDate(entry.date)}
         </span>
-        {details && (
-          <span className="block break-words text-sm text-muted-foreground">{details}</span>
+        {kind && <span className="block break-words text-sm text-foreground">{kind}</span>}
+        {entry.note && (
+          <span className="block break-words text-sm text-muted-foreground">{entry.note}</span>
         )}
       </span>
       <span className="ml-auto text-right">
@@ -40,7 +41,7 @@ export function EntryRow({ entry, personalCategoryIds, onClick }: EntryRowProps)
           showSign
           size="md"
         />
-        <span className="block text-xs font-medium text-primary underline underline-offset-4">
+        <span className="block text-xs font-semibold text-primary underline underline-offset-4">
           {t('common.edit')}
         </span>
       </span>

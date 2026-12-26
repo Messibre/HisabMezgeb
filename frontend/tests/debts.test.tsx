@@ -79,7 +79,7 @@ describe('DebtsListPage', () => {
       expect(screen.getByText('4,850')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByLabelText('Find a customer');
+    const searchInput = screen.getByLabelText('Search by name or phone');
     fireEvent.change(searchInput, { target: { value: 'Sara' } });
 
     // Total owed remains 4,850
@@ -115,7 +115,7 @@ describe('DebtsListPage', () => {
     await screen.findByText('Sara');
     const requests = mockApi.get.mock.calls.length;
 
-    const searchInput = screen.getByLabelText('Find a customer');
+    const searchInput = screen.getByLabelText('Search by name or phone');
     fireEvent.change(searchInput, { target: { value: 'sar' } });
     expect(names()).toEqual(['Sara']);
 
@@ -150,7 +150,7 @@ describe('DebtsListPage', () => {
     renderDebtsListPage(['/debts']);
 
     await screen.findByText('No debts recorded yet');
-    expect(screen.queryByLabelText('Find a customer')).toBeNull();
+    expect(screen.queryByLabelText('Search by name or phone')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Record new debt' })).toHaveLength(1);
   });
 

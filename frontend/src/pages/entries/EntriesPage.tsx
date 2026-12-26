@@ -21,7 +21,7 @@ function dateFromUrl(value: string | null): string {
 
 /**
  * URL: ?type=income|expense|funding, &date= chooses the day, and &edit=<id> together
- * with date opens that saved entry ready to change.
+ * with date opens that saved entry ready to change. The period of the list is there too.
  */
 export default function EntriesPage() {
   const { t } = useTranslation();
@@ -63,12 +63,18 @@ export default function EntriesPage() {
     <>
       <AppHeader title={t('pages.entries')} />
 
-      <div className="mx-auto max-w-xl space-y-6 px-4 pt-2 lg:mx-0 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:space-y-0 lg:px-8">
+      <div className="mx-auto max-w-xl space-y-6 px-4 pt-2 lg:mx-0 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] xl:gap-12 lg:space-y-0 lg:px-8">
         <div className="space-y-6">
           <SegmentedControl
             ariaLabel={t('entries.typeLabel')}
             value={type}
-            onChange={(next) => setSearchParams({ type: next })}
+            onChange={(next) =>
+              setSearchParams((prev) => {
+                prev.set('type', next);
+                prev.delete('date');
+                return prev;
+              })
+            }
             options={[
               { value: 'income', label: t('entries.tabIncome') },
               { value: 'expense', label: t('entries.tabExpense') },
