@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, ScrollRestoration } from 'react-router-dom';
+import { Outlet, useLocation, ScrollRestoration, type Location } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+
+// Every freshly loaded page has the key "default", so without the path one page would open at the
+// scroll position of another.
+const scrollKey = ({ key, pathname }: Location) => (key === 'default' ? pathname : key);
 
 export default function RootLayout() {
   const { t } = useTranslation();
@@ -53,7 +57,7 @@ export default function RootLayout() {
         {announcement}
       </div>
 
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
       <Outlet />
     </>
   );
