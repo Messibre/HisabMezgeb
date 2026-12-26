@@ -35,7 +35,7 @@ Month tables live in `frontend/src/lib/calendar/index.ts` and `backend/src/utils
 
 ## Redesign: new and changed texts
 
-Every text below was written during the redesign. **No native speaker has read any of it.** If a table above shows an older text for the same key, this one is what the app shows now. 256 texts.
+Every text below was written during the redesign. **No native speaker has read any of it.** If a table above shows an older text for the same key, this one is what the app shows now. 235 texts.
 
 ### nav
 
@@ -81,15 +81,6 @@ Every text below was written during the redesign. **No native speaker has read a
 | `auth.notice.loggedOut` | You are logged out. Everything you saved is kept. | ወጥተዋል። የመዘገቡት ሁሉ ተቀምጧል። | (same) | ወጺእኩም ኣለኹም። ዝመዝገብኩምዎ ኩሉ ተቐሚጡ ኣሎ። | (same) | New | needs Meseret |
 | `auth.notice.loggedOutOffline` | You are logged out on this phone. Everything you saved is kept. You need internet to log in again. | ከዚህ ስልክ ወጥተዋል። የመዘገቡት ሁሉ ተቀምጧል። እንደገና ለመግባት ኢንተርኔት ያስፈልጋል። | (same) | ካብዚ ስልኪ ወጺእኩም ኣለኹም። ዝመዝገብኩምዎ ኩሉ ተቐሚጡ ኣሎ። ደጊምኩም ንምእታው ኢንተርኔት የድሊ። | (same) | New | needs Meseret |
 | `auth.notice.passwordChanged` | Your password is changed. Now log in with the new password. | የይለፍ ቃልዎ ተቀይሯል። አሁን በአዲሱ የይለፍ ቃል ይግቡ። | (same) | መሕለፊ ቃልኩም ተቐይሩ። ሕጂ በቲ ሓድሽ መሕለፊ ቃል እተዉ። | (same) | New | needs Meseret |
-| `auth.book.title` | Your shop's daily money and debt book | የሱቅዎ የዕለት ገንዘብ እና የዕዳ መዝገብ | (same) | ናይ ድኳንኩም ናይ መዓልቲ ገንዘብን ዕዳን መዝገብ | (same) | New | needs Meseret |
-| `auth.book.entries` | Income and expenses, day by day | የየቀኑ ገቢ እና ወጪ | (same) | ናይ መዓልቲ መዓልቲ ኣታዊን ወጻኢን | (same) | New | needs Meseret |
-| `auth.book.entriesHint` | Write them down once every evening. | በየምሽቱ አንድ ጊዜ ይጻፉ። | (same) | ምሸት ምሸት ሓንሳብ ጽሓፉ። | (same) | New | needs Meseret |
-| `auth.book.debts` | Debts | ዕዳዎች | (same) | ዕዳታት | (same) | New | needs Meseret |
-| `auth.book.debtsHint` | Who took how much, and who paid. | ማን ምን ያህል እንደወሰደ እና እንደከፈለ። | (same) | መን ክንደይ ከም ዝወሰደን ከም ዝኸፈለን። | (same) | New | needs Meseret |
-| `auth.book.reports` | Reports | ሪፖርት | (same) | ጸብጻብ | (same) | New | needs Meseret |
-| `auth.book.reportsHint` | A summary of the week and the month, to read and to print. | የሳምንት እና የወር ማጠቃለያ፣ ለማየት እና ለማተም። | (same) | ናይ ሰሙንን ወርሕን መጠቃለሊ፣ ንምርኣይን ንምሕታምን። | (same) | New | needs Meseret |
-| `auth.book.safe` | If your phone is lost, your book is not | ስልክዎ ቢጠፋም መዝገብዎ አለ | (same) | ስልክኹም እንተጠፍአ እውን መዝገብኩም ኣሎ | (same) | New | needs Meseret |
-| `auth.book.safeHint` | Log in with your number on another phone or computer. | በሌላ ስልክ ወይም ኮምፒውተር በቁጥርዎ ይግቡ። | (same) | ብኻልእ ስልኪ ወይ ኮምፒተር ብቑጽርኹም እተዉ። | (same) | New | needs Meseret |
 | `auth.forgotHint` | If you forgot your password, ask the person who set up the app for you. | የይለፍ ቃልዎን ከረሱ፣ መተግበሪያውን ያስጀመረልዎትን ሰው ይጠይቁ። | (same) | መሕለፊ ቃልኩም እንተረሲዕኩም፣ ነዚ መተግበሪ ዘጀመረልኩም ሰብ ሕተቱ። | (same) | New | needs Meseret |
 
 ### common
@@ -100,6 +91,7 @@ Every text below was written during the redesign. **No native speaker has read a
 | `common.close` | Close | ዝጋ | (same) | ዕጸው | (same) | New | needs Meseret |
 | `common.edit` | Edit | አስተካክል | (same) | ኣስተኻኽል | (same) | New | needs Meseret |
 | `common.saving` | Saving... | በመመዝገብ ላይ... | (same) | ይምዝገብ ኣሎ... | (same) | New | needs Meseret |
+| `common.showAll` | Show all {{total}} | ሁሉንም {{total}} አሳይ | (same) | ኩሎም {{total}} ኣርኢ | (same) | New | needs Meseret |
 
 ### pages
 
@@ -112,10 +104,10 @@ Every text below was written during the redesign. **No native speaker has read a
 | Key | English | Current Amharic | Proposed Amharic | Current Tigrigna | Proposed Tigrigna | Reason | Status |
 |---|---|---|---|---|---|---|---|
 | `settings.theme` | Light and dark | ብርሃን እና ጨለማ (was ገጽታ (ቴም)) | (same) | ብርሃንን ጸላምን (was ገጽታ) | (same) | Changed | needs Meseret |
-| `settings.themeHelper` | Dark is easier on the eyes at night. "Automatic" follows your phone or computer. | ጨለማው ማታ ለዓይን ይቀላል። "በራሱ" የስልክዎን ወይም የኮምፒውተርዎን ምርጫ ይከተላል። (was ብርሃን፣ ጨለማ ወይም የመሳሪያዎን ቅንብር ይምረጡ) | (same) | ጸላም ንምሸት ንዓይኒ ይቐልል። "ባዕሉ" ናይ ስልክኹም ወይ ኮምፒተርኩም ምርጫ ይኽተል። (was ብርሃን፣ ጸላም ወይ ናይ መሳርሒኹም ምረጹ) | (same) | Changed | needs Meseret |
+| `settings.themeHelper` | "Automatic" follows your phone or computer. | "በራሱ" የስልክዎን ወይም የኮምፒውተርዎን ምርጫ ይከተላል። (was ብርሃን፣ ጨለማ ወይም የመሳሪያዎን ቅንብር ይምረጡ) | (same) | "ባዕሉ" ናይ ስልክኹም ወይ ኮምፒተርኩም ምርጫ ይኽተል። (was ብርሃን፣ ጸላም ወይ ናይ መሳርሒኹም ምረጹ) | (same) | Changed | needs Meseret |
 | `settings.themeSystem` | Automatic | በራሱ (was የስርዓት) | (same) | ባዕሉ (was ናይ ሲስተም) | (same) | Changed | needs Meseret |
 | `settings.calendarGregorian` | Gregorian | የፈረንጆች (was ግሪጎሪያን) | (same) | ናይ ፈረንጂ (was ግሪጎርያን) | (same) | Changed | needs Meseret |
-| `settings.calendarHelper` | Dates are shown this way. Your records do not change. | ቀኖች በዚህ አቆጣጠር ይታያሉ። የመዘገቡት አይቀየርም። (was ቀኖች እንዴት እንደሚታዩ እና እንደሚገቡ) | (same) | ዕለታት በዚ ኣቆጻጽራ ይርኣዩ። ዝመዝገብኩምዎ ኣይቅየርን። (was ዕለታት ብኸመይ ከም ዝርኣዩን ዝኣትዉን) | (same) | Changed | needs Meseret |
+| `settings.calendarHelper` | Your records do not change. | የመዘገቡት አይቀየርም። (was ቀኖች እንዴት እንደሚታዩ እና እንደሚገቡ) | (same) | ዝመዝገብኩምዎ ኣይቅየርን። (was ዕለታት ብኸመይ ከም ዝርኣዩን ዝኣትዉን) | (same) | Changed | needs Meseret |
 | `settings.accountTitle` | Your account | የእርስዎ መለያ | (same) | ኣካውንትኩም | (same) | New | needs Meseret |
 | `settings.shopName` | Shop name | የሱቅ ስም | (same) | ስም ድኳን | (same) | New | needs Meseret |
 | `settings.changePassword` | Change password | የይለፍ ቃል ይቀይሩ | (same) | መሕለፊ ቃል ቀይሩ | (same) | New | needs Meseret |
@@ -128,8 +120,6 @@ Every text below was written during the redesign. **No native speaker has read a
 | `settings.passwordUnsure` | The connection was lost, so we cannot tell if it changed. Try again. If the current one no longer works, log out and log in with the new one. | ግንኙነቱ ተቋርጧል፣ መቀየሩ አልተረጋገጠም። እንደገና ይሞክሩ። አሁን ያለው ካልሠራ፣ ወጥተው በአዲሱ ይግቡ። | (same) | ርክብ ተቋሪጹ፣ ምቕያሩ ኣይተረጋገጸን። ደጊምኩም ፈትኑ። ናይ ሕጂ እንተዘይሰሪሑ፣ ወጺእኩም በቲ ሓድሽ እተዉ። | (same) | New | needs Meseret |
 | `settings.passwordOffline` | No internet. You need internet to change the password. | ኢንተርኔት የለም። የይለፍ ቃል ለመቀየር ኢንተርኔት ያስፈልጋል። | (same) | ኢንተርኔት የለን። መሕለፊ ቃል ንምቕያር ኢንተርኔት የድሊ። | (same) | New | needs Meseret |
 | `settings.displayTitle` | Language and look | ቋንቋ እና መልክ | (same) | ቋንቋን መልክዕን | (same) | New | needs Meseret |
-| `settings.appliesAtOnce` | What you choose works at once. | የመረጡት ወዲያውኑ ይሠራል። | (same) | ዝመረጽኩምዎ ብኡንብኡ ይሰርሕ። | (same) | New | needs Meseret |
-| `settings.languageHelper` | All words are shown in this language. | ሁሉም ጽሑፍ በዚህ ቋንቋ ይታያል። | (same) | ኩሉ ጽሑፍ በዚ ቋንቋ ይርአ። | (same) | New | needs Meseret |
 | `settings.calendarExample` | Today: {{date}} | ዛሬ፦ {{date}} | (same) | ሎሚ፦ {{date}} | (same) | New | needs Meseret |
 | `settings.logoutTitle` | Do you want to log out? | መውጣት ይፈልጋሉ? | (same) | ክትወጹ ትደልዩ ዲኹም? | (same) | New | needs Meseret |
 | `settings.logoutPhone` | The phone number you log in with | እንደገና የሚገቡበት ስልክ ቁጥር | (same) | ደጊምኩም እትኣትዉሉ ቁጽሪ ስልኪ | (same) | New | needs Meseret |
@@ -168,10 +158,7 @@ Every text below was written during the redesign. **No native speaker has read a
 | `home.openDebts` | See who owes you | ማን ምን ያህል እንዳለበት አሳይ | (same) | መን ክንደይ ከም ዘለዎ ኣርኢ | (same) | New | needs Meseret |
 | `home.nobodyOwes` | No customer owes you now. | አሁን ዕዳ ያለበት ደንበኛ የለም። | (same) | ሕጂ ዕዳ ዘለዎ ዓሚል የለን። | (same) | New | needs Meseret |
 | `home.thisWeek` | This week | በዚህ ሳምንት | (same) | ኣብዚ ሰሙን | (same) | New | needs Meseret |
-| `home.weekSince` | From {{date}} until today | ከ{{date}} እስከ ዛሬ | (same) | ካብ {{date}} ክሳብ ሎሚ | (same) | New | needs Meseret |
-| `home.weekStartsToday` | A new week starts today. | አዲሱ ሳምንት ዛሬ ጀምሯል። | (same) | ሓድሽ ሰሙን ሎሚ ጀሚሩ። | (same) | New | needs Meseret |
 | `home.weekEmpty` | No income or expense recorded this week yet. | በዚህ ሳምንት ገቢ ወይም ወጪ ገና አልተመዘገበም። | (same) | ኣብዚ ሰሙን ኣታዊ ወይ ወጻኢ ገና ኣይተመዝገበን። | (same) | New | needs Meseret |
-| `home.weekEmptyHint` | When you record one, the week's total shows here. | ሲመዘግቡ የሳምንቱ ድምር እዚህ ይታያል። | (same) | ክትምዝግቡ ከለኹም ድምር ናይቲ ሰሙን ኣብዚ ይርአ። | (same) | New | needs Meseret |
 | `home.income` | Income | ገቢ | (same) | ኣታዊ | (same) | New | needs Meseret |
 | `home.familyExpenses` | Personal and family spending | የግል እና የቤተሰብ ወጪ | (same) | ናይ ውልቅን ስድራን ወጻኢ | (same) | New | needs Meseret |
 | `home.openReport` | See the full report | ሙሉ ሪፖርት አሳይ | (same) | ምሉእ ጸብጻብ ኣርኢ | (same) | New | needs Meseret |
@@ -192,7 +179,6 @@ Every text below was written during the redesign. **No native speaker has read a
 | `entries.errorCategoryRequired` | Choose what it was for | ለምን እንደወጣ ይምረጡ (was እባክዎ ምድብ ይምረጡ) | (same) | ንምንታይ ከም ዝወጸ ምረጹ (was በጃኹም ምድብ ምረጹ) | (same) | Changed | needs Meseret |
 | `entries.typeLabel` | What to record | የሚመዘገበው ዓይነት | (same) | ዓይነት ዝምዝገብ | (same) | New | needs Meseret |
 | `entries.incomeAmountHelperOther` | Total cash you received that day: sales and customer payments together. | በዚህ ቀን የተቀበሉት ጠቅላላ ጥሬ ገንዘብ፡ ሽያጭ እና የደንበኞች ክፍያዎች አንድ ላይ። | (same) | ኣብዚ መዓልቲ ዝተቐበልካዮ ጠቕላላ ጥረ ገንዘብ፡ መሸጣን ናይ ዓማዊል ክፍሊትን ሓቢሩ። | (same) | New | needs Meseret |
-| `entries.duplicateHint` | Change it only if it is wrong. | ስህተት ካለ ብቻ ያስተካክሉት። | (same) | ጌጋ እንተሃልዩ ጥራይ ኣስተኻኽልዎ። | (same) | New | needs Meseret |
 | `entries.recentDays` | Last 14 days | ያለፉት 14 ቀናት | (same) | ዝሓለፉ 14 መዓልታት | (same) | New | needs Meseret |
 | `entries.fixedFieldsHint` | If the date or category is wrong, delete this and record it again. | ቀኑ ወይም ምድቡ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ። | (same) | ዕለቱ ወይ ምድቡ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ። | (same) | New | needs Meseret |
 | `entries.fixedDateHint` | If the date is wrong, delete this and record it again. | ቀኑ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ። | (same) | ዕለቱ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ። | (same) | New | needs Meseret |
@@ -206,12 +192,10 @@ Every text below was written during the redesign. **No native speaker has read a
 
 | Key | English | Current Amharic | Proposed Amharic | Current Tigrigna | Proposed Tigrigna | Reason | Status |
 |---|---|---|---|---|---|---|---|
-| `debts.searchPlaceholder` | Name or phone | ስም ወይም ስልክ (was ደንበኛ በስም ይፈልጉ) | (same) | ስም ወይ ተሌፎን (was ዓሚል ብስም ድለ) | (same) | Changed | needs Meseret |
 | `debts.noCustomers` | No debts recorded yet | እስካሁን የተመዘገበ ዕዳ የለም (was እስካሁን ምንም ደንበኞች የሉም። ለመጨመር + ን ይጫኑ።) | (same) | ክሳብ ሕጂ ዝተመዝገበ ዕዳ የለን (was ገና ዝኾነ ዓማዊል የለን። ንምውሳኽ + ጠውቕ።) | (same) | Changed | needs Meseret |
 | `debts.addCustomerNamed` | Record a debt for “{{text}}” | ለ “{{text}}” ዕዳ መዝግብ (was “{{text}}” ጨምር) | (same) | ን “{{text}}” ዕዳ መዝግብ (was “{{text}}” ወስኽ) | (same) | Changed | needs Meseret |
 | `debts.namePlaceholder` | e.g. Abebe Kebede | ለምሳሌ አበበ ከበደ (was የደንበኛ ስም ያስገቡ) | (same) | ንኣብነት ኣበበ ከበደ (was ስም ዓሚል የእቱ) | (same) | Changed | needs Meseret |
 | `debts.notePlaceholder` | e.g. phone number or area | ለምሳሌ ስልክ ቁጥር ወይም ሰፈር (was ለምሳሌ ስልክ ወይም ቦታ (አማራጭ)) | (same) | ንኣብነት ቁጽሪ ተሌፎን ወይ ሰፈር (was ንኣብነት ተሌፎን ወይ ቦታ (ኣማራጺ)) | (same) | Changed | needs Meseret |
-| `debts.ledgerTitle` | Customer account | የደንበኛ ሒሳብ (was የሂሳብ መዝገብ) | (same) | ሒሳብ ዓሚል (was መዝገብ ሒሳብ) | (same) | Changed | needs Meseret |
 | `debts.addBorrow` | Record new debt | አዲስ ዕዳ መዝግብ (was ብድር መዝግብ) | (same) | ሓድሽ ዕዳ መዝግብ (was ልቓሕ መዝግብ) | (same) | Changed | needs Meseret |
 | `debts.history` | History | የሒሳብ ታሪክ (was የሂሳብ ታሪክ) | (same) | ታሪኽ ሒሳብ | (same) | Changed | needs Meseret |
 | `debts.borrowed` | Debt | ዕዳ (was የተበደረው) | (same) | ዕዳ (was ዝተለቅሖ) | (same) | Changed | needs Meseret |
@@ -230,9 +214,7 @@ Every text below was written during the redesign. **No native speaker has read a
 | `debts.itemsRequired` | Write what they took | ምን እንደወሰዱ ይጻፉ (was የተወሰዱትን እቃዎች እባክዎ ይግለጹ) | (same) | እንታይ ከም ዝወሰዱ ጽሓፉ (was ዝተወሰዱ ኣቑሑት በጃኹም ግለጹ) | (same) | Changed | needs Meseret |
 | `debts.selectCustomer` | Choose a customer from the list | ከዝርዝሩ ደንበኛ ይምረጡ (was የሂሳብ መዝገቡን ለማየት ደንበኛ ይምረጡ።) | (same) | ካብቲ ዝርዝር ዓሚል ምረጹ (was ሒሳብ መዝገቡ ንምርኣይ ዓሚል ምረጹ።) | (same) | Changed | needs Meseret |
 | `debts.addDebtHere` | Add debt | ዕዳ ጨምር | (same) | ዕዳ ወስኽ | (same) | New | needs Meseret |
-| `debts.searchLabel` | Find a customer | ደንበኛ ፈልግ | (same) | ዓሚል ድለ | (same) | New | needs Meseret |
 | `debts.customers` | Customers | ደንበኞች | (same) | ዓማዊል | (same) | New | needs Meseret |
-| `debts.orderHint` | Largest debt first | ብዙ ዕዳ ያለበት ከላይ ነው | (same) | ብዙሕ ዕዳ ዘለዎ ኣብ ላዕሊ እዩ | (same) | New | needs Meseret |
 | `debts.noCustomersHint` | When someone takes something and pays later, record it here. You will see who owes how much. | አንድ ሰው በዱቤ ሲወስድ እዚህ ይመዝግቡት። ማን ምን ያህል ዕዳ እንዳለበት ያያሉ። | (same) | ሓደ ሰብ ብዱቤ ክወስድ ከሎ ኣብዚ መዝግቡዎ። መን ክንደይ ዕዳ ከም ዘለዎ ክትርእዩ ኢኹም። | (same) | New | needs Meseret |
 | `debts.matchHint` | If it is one of these, choose it | ከእነዚህ አንዱ ከሆነ ይምረጡት | (same) | ካብዚኦም ሓደ እንተኾይኑ ምረጹዎ | (same) | New | needs Meseret |
 | `debts.choose` | Choose | ምረጥ | (same) | ምረጽ | (same) | New | needs Meseret |
@@ -258,8 +240,8 @@ Every text below was written during the redesign. **No native speaker has read a
 | `debts.deleteFailed` | Not deleted. | አልተሰረዘም። | (same) | ኣይተሰረዘን። | (same) | New | needs Meseret |
 | `debts.noteUnread` | The earlier note could not be loaded. A new note will replace it. | የቀድሞው ማስታወሻ አልተገኘም። አዲስ ከጻፉ የቀድሞውን ይተካል። | (same) | እቲ ናይ ቀደም መተሓሳሰቢ ኣይተረኽበን። ሓድሽ እንተጽሒፍኩም ንናይ ቀደም ክትክኦ እዩ። | (same) | New | needs Meseret |
 | `debts.deleteCustomerOwesMessage` | This debt is not paid yet. If you delete it, the name, the history and this money will disappear from your list. | ይህ ዕዳ ገና አልተከፈለም። ከሰረዙት ስሙ፣ ታሪኩ እና ይህ ገንዘብ ከዝርዝሩ ይጠፋሉ። | (same) | እዚ ዕዳ ገና ኣይተኸፍለን። እንተሰሪዝኩምዎ ስሙ፣ ታሪኹን እዚ ገንዘብን ካብቲ ዝርዝር ክጠፍኡ እዮም። | (same) | New | needs Meseret |
-| `debts.selectCustomerHint` | What they took, what they paid and what is left will show here. | የወሰዱት፣ የከፈሉት እና የቀረው ዕዳ እዚህ ይታያል። | (same) | ዝወሰዱዎ፣ ዝኸፈሉዎን ዝተረፈ ዕዳን ኣብዚ ክርአ እዩ። | (same) | New | needs Meseret |
 | `debts.deleteOffline` | No internet. This cannot be deleted now. | ኢንተርኔት የለም። አሁን መሰረዝ አይቻልም። | (same) | ኢንተርኔት የለን። ሕጂ ምስራዝ ኣይከኣልን። | (same) | New | needs Meseret |
+| `debts.searchLabel` | Search by name or phone | በስም ወይም በስልክ ፈልግ | (same) | ብስም ወይ ብተሌፎን ድለ | (same) | New | needs Meseret |
 
 ### reports
 
@@ -273,7 +255,6 @@ Every text below was written during the redesign. **No native speaker has read a
 | `reports.newlyBorrowed` | Borrowed in this period | በዚህ ጊዜ የተበደሩት (was አዲስ የተበደረ) | (same) | ኣብዚ እዋን ዝተለቅሕዎ (was ሓድሽ ዝተለቅሐ) | (same) | Changed | needs Meseret |
 | `reports.repaid` | Repaid in this period | በዚህ ጊዜ የከፈሉት (was የተመለሰ) | (same) | ኣብዚ እዋን ዝኸፈልዎ (was ዝተኸፍለ) | (same) | Changed | needs Meseret |
 | `reports.noData` | Nothing recorded in this period yet. | በዚህ ጊዜ የተመዘገበ ነገር የለም። (was በዚህ ጊዜ ምንም መረጃ የለም) | (same) | ኣብዚ እዋን ዝተመዝገበ ነገር የለን። (was ኣብዚ እዋን ዝተረኽበ ዳታ የለን) | (same) | Changed | needs Meseret |
-| `reports.noDataDescription` | Record income or an expense, or choose another period above. | ገቢ ወይም ወጪ ይመዝግቡ፣ ወይም ከላይ ሌላ ጊዜ ይምረጡ። (was በዚህ የቀን ክልል የተመዘገቡ ግብይቶች እዚህ ይታያሉ።) | (same) | ኣታዊ ወይ ወጻኢ መዝግቡ፣ ወይ ኣብ ላዕሊ ካልእ ግዜ ምረጹ። (was ኣብዚ ናይ ዕለት ደረት ዝተመዝገቡ ምንቅስቓሳት ኣብዚ ክረኣዩ እዮም።) | (same) | Changed | needs Meseret |
 | `reports.rangeLine` | {{from}} to {{to}} | ከ{{from}} እስከ {{to}} | (same) | ካብ {{from}} ክሳብ {{to}} | (same) | New | needs Meseret |
 | `reports.changeDates` | Change dates | ቀኖቹን ቀይር | (same) | ዕለታት ቀይር | (same) | New | needs Meseret |
 | `reports.exportTooLong` | To download, choose a period of one year or less. | ለማውረድ ከአንድ ዓመት ያልበለጠ ጊዜ ይምረጡ። | (same) | ንምውራድ ካብ ሓደ ዓመት ዘይበልጽ ግዜ ምረጹ። | (same) | New | needs Meseret |
@@ -376,8 +357,6 @@ Every text below was written during the redesign. **No native speaker has read a
 | `landing.facts.mistakeA` | You can correct or delete what you wrote. | የጻፉትን ማስተካከል ወይም መሰረዝ ይችላሉ። | (same) | ዝጸሓፍክምዎ ከተስተኻኽሉ ወይ ክትስርዙ ትኽእሉ። | (same) | New | needs Meseret |
 | `landing.facts.calendarQ` | Which calendar and language? | ቀኑና ቋንቋውስ? | (same) | ዕለትን ቋንቋን ከ? | (same) | New | needs Meseret |
 | `landing.facts.calendarA` | Ethiopian or Gregorian dates, as you choose. Amharic, Tigrigna and English. | የኢትዮጵያ ቀን መቁጠሪያ። አማርኛ፣ ትግርኛና እንግሊዝኛ። | (same) | ናይ ኢትዮጵያ ዓውደ ኣዋርሕ። ትግርኛ፣ ኣምሓርኛን እንግሊዝኛን። | (same) | New | needs Meseret |
-| `landing.end.title` | Write today's money down tonight | የዛሬን ሒሳብ ዛሬ ማታ ይጻፉ | (same) | ናይ ሎሚ ሒሳብ ሎሚ ምሸት ጽሓፉ | (same) | New | needs Meseret |
-| `landing.footer` | An account book made for small shops. | ለትንንሽ ሱቆች የተሰራ የሒሳብ መዝገብ። | (same) | ንናእሽቱ ድኳናት ዝተሰርሐ ናይ ሒሳብ መዝገብ። | (same) | New | needs Meseret |
 | `landing.notFound.start` | Go to the start page | ወደ መጀመሪያው ገጽ | (same) | ናብ መጀመርታ ገጽ | (same) | New | needs Meseret |
 | `landing.notFound.book` | Open my book | መዝገቤን ክፈት | (same) | መዝገበይ ክፈት | (same) | New | needs Meseret |
 
