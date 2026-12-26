@@ -186,8 +186,6 @@ export default function ExportSheet({
       name?: string;
       response?: {
         status?: number;
-        headers?: Record<string, string>;
-        data?: { requestId?: string };
       };
     };
 
@@ -201,11 +199,7 @@ export default function ExportSheet({
       return;
     }
 
-    const requestId =
-      errorObj?.response?.headers?.['x-request-id'] || errorObj?.response?.data?.requestId;
-
-    const baseMsg = t('export.serverError');
-    setFailure(requestId ? `${baseMsg} (${t('errors.reference')}: ${requestId})` : baseMsg);
+    setFailure(t('export.serverError'));
   };
 
   const isLoading = isDownloading || isSharing;
@@ -242,7 +236,7 @@ export default function ExportSheet({
         />
 
         {(!isOnline || failure) && (
-          <p role="alert" className="text-sm font-medium text-destructive">
+          <p role="alert" className="text-sm font-semibold text-destructive">
             {isOnline ? failure : t('export.offlineError')}
           </p>
         )}

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import MoneyText from '@/components/common/MoneyText';
 import { LedgerRow } from '@/components/common/LedgerList';
-import { SkeletonRow, SkeletonBlock } from '@/components/common/SkeletonRow';
+import { SkeletonList, SkeletonBlock } from '@/components/common/Skeletons';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 
@@ -33,26 +33,19 @@ describe('M6 Display & State Components', () => {
 
   describe('LedgerRow', () => {
     it('renders label, hint and signed money amount', () => {
-      render(
-        <LedgerRow
-          label="This Week's Income"
-          amount="12500"
-          tone="in"
-          hint="From Monday"
-        />
-      );
+      render(<LedgerRow label="This Week's Income" amount="12500" tone="in" hint="From Monday" />);
       expect(screen.getByText("This Week's Income")).toBeInTheDocument();
       expect(screen.getByText('+12,500')).toBeInTheDocument();
       expect(screen.getByText('From Monday')).toBeInTheDocument();
     });
   });
 
-  describe('SkeletonRow and SkeletonBlock', () => {
-    it('renders SkeletonRow with avatar circle, text lines, and pill', () => {
-      const { container } = render(<SkeletonRow />);
-      expect(container.querySelector('[data-testid="skeleton-circle"]')).toBeInTheDocument();
-      expect(container.querySelector('[data-testid="skeleton-lines"]')).toBeInTheDocument();
-      expect(container.querySelector('[data-testid="skeleton-pill"]')).toBeInTheDocument();
+  describe('SkeletonList and SkeletonBlock', () => {
+    it('draws as many loading rows as asked, hidden from screen readers', () => {
+      const { container } = render(<SkeletonList rows={3} />);
+      const list = screen.getByTestId('skeleton-list');
+      expect(list).toHaveAttribute('aria-hidden', 'true');
+      expect(container.querySelectorAll('.min-h-19')).toHaveLength(3);
     });
 
     it('renders SkeletonBlock with pulse animation', () => {
@@ -86,12 +79,7 @@ describe('M6 Display & State Components', () => {
 
     it('renders ErrorState with alert role, message, and retry button', () => {
       const onRetry = vi.fn();
-      render(
-        <ErrorState
-          message="Failed to load ledger data"
-          onRetry={onRetry}
-        />
-      );
+      render(<ErrorState message="Failed to load ledger data" onRetry={onRetry} />);
       const alert = screen.getByRole('alert');
       expect(alert).toHaveTextContent('Failed to load ledger data');
       const retryBtn = screen.getByRole('button', { name: /try again/i });

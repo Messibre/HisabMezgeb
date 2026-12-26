@@ -327,10 +327,21 @@ describe('DebtCustomerDetailPage (Ledger)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Payment.*500/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete this payment' }));
 
-    const dialog = await screen.findByRole('alertdialog');
+    // The same sheet asks; no second window opens on top of it.
+    const dialog = await screen.findByRole('dialog', { name: 'Delete this payment?' });
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(dialog).toHaveTextContent('500');
-    expect(dialog).toHaveTextContent('Abebe Kebede · October 26, 2026');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    expect(dialog).toHaveTextContent('Abebe Kebede');
+    expect(dialog).toHaveTextContent('October 26, 2026');
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(mockApi.delete).not.toHaveBeenCalled();
+
+    // Back answers "no": the record is open again, not the page behind it.
+    act(() => window.history.back());
+    await screen.findByRole('dialog', { name: 'Edit payment' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this payment' }));
+    const question = await screen.findByRole('dialog', { name: 'Delete this payment?' });
+    fireEvent.click(within(question).getByRole('button', { name: 'Delete this payment' }));
     await waitFor(() => expect(mockApi.delete).toHaveBeenCalledWith('/debt-payments/pay-1'));
   });
 

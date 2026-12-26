@@ -138,7 +138,11 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
         </label>
 
         {error ? (
-          <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-medium text-destructive">
+          <p
+            id={`${id}-error`}
+            role="alert"
+            className="mt-2 text-sm font-semibold text-destructive"
+          >
             {error}
           </p>
         ) : helperText ? (

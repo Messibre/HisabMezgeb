@@ -26,17 +26,14 @@ function SettingRow({
 }: {
   id?: string;
   title: string;
-  hint: string;
+  hint?: string;
   children: ReactNode;
 }) {
   return (
-    <div
-      id={id}
-      className="px-4 py-5 lg:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:gap-8"
-    >
+    <div id={id} className="py-5 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:gap-8">
       <div className="mb-3 xl:mb-0">
         <h3 className="text-base font-semibold text-foreground">{title}</h3>
-        <p className="text-sm text-muted-foreground">{hint}</p>
+        {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       </div>
       {children}
     </div>
@@ -76,44 +73,39 @@ export default function SettingsPage() {
           <h2 id="settings-account" className="mb-3 text-lg font-bold text-foreground">
             {t('settings.accountTitle')}
           </h2>
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
-            <dl className="divide-y divide-border">
-              {account?.shopName && (
-                <div className="px-4 py-3.5">
-                  <dt className="text-sm text-muted-foreground">{t('settings.shopName')}</dt>
-                  <dd className="text-lg font-semibold text-foreground">{account.shopName}</dd>
-                </div>
-              )}
-              {account && (
-                <div className="px-4 py-3.5">
-                  <dt className="text-sm text-muted-foreground">{t('auth.phoneNumberLabel')}</dt>
-                  <dd className="money-figures text-lg font-semibold text-foreground">
-                    {displayPhone(account.phoneNumber)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-            <div className="p-3">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => setChangingPassword(true)}
-              >
-                <KeyRound aria-hidden="true" />
-                {t('settings.changePassword')}
-              </Button>
-            </div>
-          </div>
+          <dl className="divide-y divide-border border-y border-border">
+            {account?.shopName && (
+              <div className="py-3.5">
+                <dt className="text-sm text-muted-foreground">{t('settings.shopName')}</dt>
+                <dd className="text-lg font-semibold text-foreground">{account.shopName}</dd>
+              </div>
+            )}
+            {account && (
+              <div className="py-3.5">
+                <dt className="text-sm text-muted-foreground">{t('auth.phoneNumberLabel')}</dt>
+                <dd className="money-figures text-lg font-semibold text-foreground">
+                  {displayPhone(account.phoneNumber)}
+                </dd>
+              </div>
+            )}
+          </dl>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-4 w-full"
+            onClick={() => setChangingPassword(true)}
+          >
+            <KeyRound aria-hidden="true" />
+            {t('settings.changePassword')}
+          </Button>
         </section>
 
         <section aria-labelledby="settings-display" className="lg:row-span-2">
-          <h2 id="settings-display" className="text-lg font-bold text-foreground">
+          <h2 id="settings-display" className="mb-3 text-lg font-bold text-foreground">
             {t('settings.displayTitle')}
           </h2>
-          <p className="mb-3 text-sm text-muted-foreground">{t('settings.appliesAtOnce')}</p>
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
-            <SettingRow title={t('settings.language')} hint={t('settings.languageHelper')}>
+          <div className="divide-y divide-border border-y border-border">
+            <SettingRow title={t('settings.language')}>
               <LanguageSwitcher />
             </SettingRow>
 

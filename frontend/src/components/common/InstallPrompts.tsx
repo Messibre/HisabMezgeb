@@ -19,7 +19,7 @@ export function InstallBanner() {
     <section aria-label={t('pwa.installApp')} className={cardClass}>
       <div className="flex items-start gap-3">
         <Smartphone className="mt-0.5 h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
-        <p className="text-sm font-medium text-foreground">{t('pwa.installBannerText')}</p>
+        <p className="text-sm text-foreground">{t('pwa.installBannerText')}</p>
       </div>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <Button variant="ghost" type="button" onClick={dismissBanner}>

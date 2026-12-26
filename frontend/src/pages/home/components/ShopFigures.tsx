@@ -5,10 +5,10 @@ import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import { LedgerList, LedgerRow } from '@/components/common/LedgerList';
 import MoneyText from '@/components/common/MoneyText';
-import { SkeletonBlock } from '@/components/common/SkeletonRow';
+import { SkeletonBlock } from '@/components/common/Skeletons';
 import { ROUTES } from '@/constants';
 import { useReportSummary } from '@/hooks/useReportSummary';
-import { formatFullDate, startOfWeek } from '@/lib/date';
+import { startOfWeek } from '@/lib/date';
 import { toUserError } from '@/lib/errors';
 
 /** What customers owe now, and what this week adds up to. Both come from one summary. */
@@ -72,22 +72,12 @@ export function ShopFigures({ today }: { today: string }) {
       </Link>
 
       <section aria-labelledby="week-title" className="space-y-3">
-        <div>
-          <h2 id="week-title" className="text-lg font-bold text-foreground">
-            {t('home.thisWeek')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {weekStart === today
-              ? t('home.weekStartsToday')
-              : t('home.weekSince', { date: formatFullDate(weekStart) })}
-          </p>
-        </div>
+        <h2 id="week-title" className="text-lg font-bold text-foreground">
+          {t('home.thisWeek')}
+        </h2>
         <LedgerList>
           {isWeekEmpty ? (
-            <div className="px-4 py-4">
-              <p className="text-sm font-medium text-foreground">{t('home.weekEmpty')}</p>
-              <p className="text-sm text-muted-foreground">{t('home.weekEmptyHint')}</p>
-            </div>
+            <p className="px-4 py-4 text-sm text-foreground">{t('home.weekEmpty')}</p>
           ) : (
             <>
               <LedgerRow label={t('home.income')} amount={summary.totalIncome} tone="in" />

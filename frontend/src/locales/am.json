@@ -45,17 +45,6 @@
       "loggedOutOffline": "ከዚህ ስልክ ወጥተዋል። የመዘገቡት ሁሉ ተቀምጧል። እንደገና ለመግባት ኢንተርኔት ያስፈልጋል።",
       "passwordChanged": "የይለፍ ቃልዎ ተቀይሯል። አሁን በአዲሱ የይለፍ ቃል ይግቡ።"
     },
-    "book": {
-      "title": "የሱቅዎ የዕለት ገንዘብ እና የዕዳ መዝገብ",
-      "entries": "የየቀኑ ገቢ እና ወጪ",
-      "entriesHint": "በየምሽቱ አንድ ጊዜ ይጻፉ።",
-      "debts": "ዕዳዎች",
-      "debtsHint": "ማን ምን ያህል እንደወሰደ እና እንደከፈለ።",
-      "reports": "ሪፖርት",
-      "reportsHint": "የሳምንት እና የወር ማጠቃለያ፣ ለማየት እና ለማተም።",
-      "safe": "ስልክዎ ቢጠፋም መዝገብዎ አለ",
-      "safeHint": "በሌላ ስልክ ወይም ኮምፒውተር በቁጥርዎ ይግቡ።"
-    },
     "forgotHint": "የይለፍ ቃልዎን ከረሱ፣ መተግበሪያውን ያስጀመረልዎትን ሰው ይጠይቁ።"
   },
   "common": {
@@ -76,7 +65,8 @@
     "backOnline": "ኢንተርኔት ተመልሷል",
     "close": "ዝጋ",
     "edit": "አስተካክል",
-    "saving": "በመመዝገብ ላይ..."
+    "saving": "በመመዝገብ ላይ...",
+    "showAll": "ሁሉንም {{total}} አሳይ"
   },
   "pages": {
     "home": "ቤት",
@@ -89,7 +79,7 @@
   "settings": {
     "language": "ቋንቋ",
     "theme": "ብርሃን እና ጨለማ",
-    "themeHelper": "ጨለማው ማታ ለዓይን ይቀላል። \"በራሱ\" የስልክዎን ወይም የኮምፒውተርዎን ምርጫ ይከተላል።",
+    "themeHelper": "\"በራሱ\" የስልክዎን ወይም የኮምፒውተርዎን ምርጫ ይከተላል።",
     "themeLight": "ብርሃን",
     "themeDark": "ጨለማ",
     "themeSystem": "በራሱ",
@@ -97,7 +87,7 @@
     "calendar": "የቀን መቁጠሪያ",
     "calendarEthiopian": "የኢትዮጵያ",
     "calendarGregorian": "የፈረንጆች",
-    "calendarHelper": "ቀኖች በዚህ አቆጣጠር ይታያሉ። የመዘገቡት አይቀየርም።",
+    "calendarHelper": "የመዘገቡት አይቀየርም።",
     "accountTitle": "የእርስዎ መለያ",
     "shopName": "የሱቅ ስም",
     "changePassword": "የይለፍ ቃል ይቀይሩ",
@@ -110,8 +100,6 @@
     "passwordUnsure": "ግንኙነቱ ተቋርጧል፣ መቀየሩ አልተረጋገጠም። እንደገና ይሞክሩ። አሁን ያለው ካልሠራ፣ ወጥተው በአዲሱ ይግቡ።",
     "passwordOffline": "ኢንተርኔት የለም። የይለፍ ቃል ለመቀየር ኢንተርኔት ያስፈልጋል።",
     "displayTitle": "ቋንቋ እና መልክ",
-    "appliesAtOnce": "የመረጡት ወዲያውኑ ይሠራል።",
-    "languageHelper": "ሁሉም ጽሑፍ በዚህ ቋንቋ ይታያል።",
     "calendarExample": "ዛሬ፦ {{date}}",
     "logoutTitle": "መውጣት ይፈልጋሉ?",
     "logoutPhone": "እንደገና የሚገቡበት ስልክ ቁጥር",
@@ -206,8 +194,6 @@
     }
   },
   "home": {
-    "greetingWithShop": "ሰላም፣ {{name}}",
-    "greetingDefault": "ሰላም",
     "todayIncomeNotEntered": "የዛሬ ገቢ ገና አልተመዘገበም።",
     "addTodayIncome": "የዛሬን ገቢ መዝግብ",
     "todayIncome": "የዛሬ ገቢ",
@@ -218,10 +204,7 @@
     "openDebts": "ማን ምን ያህል እንዳለበት አሳይ",
     "nobodyOwes": "አሁን ዕዳ ያለበት ደንበኛ የለም።",
     "thisWeek": "በዚህ ሳምንት",
-    "weekSince": "ከ{{date}} እስከ ዛሬ",
-    "weekStartsToday": "አዲሱ ሳምንት ዛሬ ጀምሯል።",
     "weekEmpty": "በዚህ ሳምንት ገቢ ወይም ወጪ ገና አልተመዘገበም።",
-    "weekEmptyHint": "ሲመዘግቡ የሳምንቱ ድምር እዚህ ይታያል።",
     "income": "ገቢ",
     "familyExpenses": "የግል እና የቤተሰብ ወጪ",
     "openReport": "ሙሉ ሪፖርት አሳይ",
@@ -264,7 +247,6 @@
     "errorFutureDate": "የወደፊት ቀን መሆን አይችልም",
     "typeLabel": "የሚመዘገበው ዓይነት",
     "incomeAmountHelperOther": "በዚህ ቀን የተቀበሉት ጠቅላላ ጥሬ ገንዘብ፡ ሽያጭ እና የደንበኞች ክፍያዎች አንድ ላይ።",
-    "duplicateHint": "ስህተት ካለ ብቻ ያስተካክሉት።",
     "recentDays": "ያለፉት 14 ቀናት",
     "fixedFieldsHint": "ቀኑ ወይም ምድቡ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ።",
     "fixedDateHint": "ቀኑ ከተሳሳተ፣ ይህን ሰርዘው እንደገና ይመዝግቡ።",
@@ -275,7 +257,6 @@
     "changeRecorded": "የተመዘገበውን አስተካክል"
   },
   "debts": {
-    "searchPlaceholder": "ስም ወይም ስልክ",
     "clearSearch": "ፍለጋ አጽዳ",
     "settled": "ተከፍሏል",
     "noCustomers": "እስካሁን የተመዘገበ ዕዳ የለም",
@@ -286,7 +267,6 @@
     "noteLabel": "ማስታወሻ",
     "notePlaceholder": "ለምሳሌ ስልክ ቁጥር ወይም ሰፈር",
     "nameRequired": "የደንበኛ ስም ያስፈልጋል",
-    "ledgerTitle": "የደንበኛ ሒሳብ",
     "allPaid": "ሙሉ በሙሉ ተከፍሏል",
     "addBorrow": "አዲስ ዕዳ መዝግብ",
     "addPayment": "ክፍያ መዝግብ",
@@ -312,9 +292,7 @@
     "itemsRequired": "ምን እንደወሰዱ ይጻፉ",
     "selectCustomer": "ከዝርዝሩ ደንበኛ ይምረጡ",
     "addDebtHere": "ዕዳ ጨምር",
-    "searchLabel": "ደንበኛ ፈልግ",
     "customers": "ደንበኞች",
-    "orderHint": "ብዙ ዕዳ ያለበት ከላይ ነው",
     "noCustomersHint": "አንድ ሰው በዱቤ ሲወስድ እዚህ ይመዝግቡት። ማን ምን ያህል ዕዳ እንዳለበት ያያሉ።",
     "matchHint": "ከእነዚህ አንዱ ከሆነ ይምረጡት",
     "choose": "ምረጥ",
@@ -340,8 +318,8 @@
     "deleteFailed": "አልተሰረዘም።",
     "noteUnread": "የቀድሞው ማስታወሻ አልተገኘም። አዲስ ከጻፉ የቀድሞውን ይተካል።",
     "deleteCustomerOwesMessage": "ይህ ዕዳ ገና አልተከፈለም። ከሰረዙት ስሙ፣ ታሪኩ እና ይህ ገንዘብ ከዝርዝሩ ይጠፋሉ።",
-    "selectCustomerHint": "የወሰዱት፣ የከፈሉት እና የቀረው ዕዳ እዚህ ይታያል።",
-    "deleteOffline": "ኢንተርኔት የለም። አሁን መሰረዝ አይቻልም።"
+    "deleteOffline": "ኢንተርኔት የለም። አሁን መሰረዝ አይቻልም።",
+    "searchLabel": "በስም ወይም በስልክ ፈልግ"
   },
   "reports": {
     "title": "ሪፖርቶች",
@@ -364,7 +342,6 @@
     "repaid": "በዚህ ጊዜ የከፈሉት",
     "export": "ሪፖርት አውርድ",
     "noData": "በዚህ ጊዜ የተመዘገበ ነገር የለም።",
-    "noDataDescription": "ገቢ ወይም ወጪ ይመዝግቡ፣ ወይም ከላይ ሌላ ጊዜ ይምረጡ።",
     "period": "የሪፖርት ጊዜ",
     "rangeLine": "ከ{{from}} እስከ {{to}}",
     "changeDates": "ቀኖቹን ቀይር",
@@ -500,10 +477,6 @@
       "calendarQ": "ቀኑና ቋንቋውስ?",
       "calendarA": "የኢትዮጵያ ቀን መቁጠሪያ። አማርኛ፣ ትግርኛና እንግሊዝኛ።"
     },
-    "end": {
-      "title": "የዛሬን ሒሳብ ዛሬ ማታ ይጻፉ"
-    },
-    "footer": "ለትንንሽ ሱቆች የተሰራ የሒሳብ መዝገብ።",
     "notFound": {
       "start": "ወደ መጀመሪያው ገጽ",
       "book": "መዝገቤን ክፈት"

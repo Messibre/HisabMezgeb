@@ -25,11 +25,7 @@ export function CustomerRow({ customer, isSelected = false }: CustomerRowProps) 
     >
       <span className="@container flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="min-w-0 flex-1 basis-32">
-          <h3
-            className={`break-words text-base text-foreground ${isSelected ? 'font-bold' : 'font-semibold'}`}
-          >
-            {customer.name}
-          </h3>
+          <h3 className="break-words text-base font-semibold text-foreground">{customer.name}</h3>
           {customer.note && (
             <span className="block break-words text-sm text-muted-foreground line-clamp-2">
               {customer.note}

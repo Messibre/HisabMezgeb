@@ -7,7 +7,7 @@ import ConfirmDialog from '@/components/common/ConfirmDialog';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import ExportSheet from '@/components/common/ExportSheet';
-import SkeletonRow, { SkeletonBlock } from '@/components/common/SkeletonRow';
+import { SkeletonBlock, SkeletonList } from '@/components/common/Skeletons';
 import { Button } from '@/components/ui/button';
 import { useDebtCustomerDetail, useDeleteDebtCustomer } from '@/hooks/useDebtCustomerDetail';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
@@ -78,7 +78,7 @@ function CustomerAccount({ customer }: { customer: DebtCustomerDetail }) {
   return (
     <>
       <div className="space-y-4">
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div>
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <div className="min-w-0 flex-1 basis-32">
               <h1 className="break-words text-xl font-bold text-foreground">{customer.name}</h1>
@@ -98,10 +98,10 @@ function CustomerAccount({ customer }: { customer: DebtCustomerDetail }) {
             </Button>
           </div>
 
-          <div className="@container mt-4 border-t border-border pt-4">
+          <div className="@container mt-5">
             {owes ? (
               <>
-                <p className="text-sm font-medium text-muted-foreground">{t('debts.owesNow')}</p>
+                <p className="text-sm text-muted-foreground">{t('debts.owesNow')}</p>
                 <FittedMoney amount={customer.balance} size="page" />
               </>
             ) : (
@@ -160,7 +160,7 @@ function CustomerAccount({ customer }: { customer: DebtCustomerDetail }) {
 
       <div className="border-t border-border pt-6">
         {deleteFailure && (
-          <p role="alert" className="mb-3 text-sm font-medium text-destructive">
+          <p role="alert" className="mb-3 text-sm font-semibold text-destructive">
             {t('debts.deleteFailed')} {deleteFailure}
           </p>
         )}
@@ -249,7 +249,7 @@ export default function DebtCustomerDetailPage({
 
   const content = () => {
     if (isError) {
-      const { kind, messageKey, requestId } = toUserError(error);
+      const { kind, messageKey } = toUserError(error);
       // A broken link has an id the server calls invalid; to him it is the same thing.
       if (kind === 'notFound' || kind === 'validation') {
         return (
@@ -261,21 +261,15 @@ export default function DebtCustomerDetailPage({
           />
         );
       }
-      return (
-        <ErrorState message={t(messageKey)} requestId={requestId} onRetry={() => void refetch()} />
-      );
+      return <ErrorState message={t(messageKey)} onRetry={() => void refetch()} />;
     }
     if (customer) return <CustomerAccount customer={customer} />;
     if (fetchStatus === 'paused') return <ErrorState message={t('errors.offline.message')} />;
     return (
       <>
-        <SkeletonBlock className="h-44 w-full rounded-xl" />
+        <SkeletonBlock className="h-32 w-full rounded-xl" />
         <SkeletonBlock className="h-14 w-full rounded-full" />
-        <div className="space-y-2">
-          <SkeletonRow />
-          <SkeletonRow />
-          <SkeletonRow />
-        </div>
+        <SkeletonList rows={3} />
       </>
     );
   };
@@ -283,13 +277,7 @@ export default function DebtCustomerDetailPage({
   return (
     <>
       {!isBesideList && (
-        <AppHeader
-          title={t('debts.ledgerTitle')}
-          headingTag="span"
-          // An inline title cannot be shortened and would widen the page at large text sizes.
-          backLabel={t('pages.debts')}
-          onBack={() => navigate('/debts')}
-        />
+        <AppHeader backLabel={t('pages.debts')} onBack={() => navigate('/debts')} />
       )}
       <div
         className={`mx-auto max-w-xl space-y-6 px-4 pt-2 lg:mx-0 lg:max-w-3xl lg:px-8 ${isBesideList ? 'lg:pt-6' : ''}`}

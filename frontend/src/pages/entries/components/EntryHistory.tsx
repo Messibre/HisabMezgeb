@@ -3,16 +3,17 @@ import { useTranslation } from 'react-i18next';
 import ChoiceGroup from '@/components/common/ChoiceGroup';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
-import { LedgerList } from '@/components/common/LedgerList';
-import SkeletonRow from '@/components/common/SkeletonRow';
+import LongLedgerList from '@/components/common/LongLedgerList';
+import { SkeletonList } from '@/components/common/Skeletons';
 import { useEntryHistory } from '@/hooks/useEntryHistory';
+import { usePeriodInUrl } from '@/hooks/usePeriodInUrl';
 import { addDays, endOfMonth, formatDate, startOfMonth, todayLocal } from '@/lib/date';
 import type { EntryItem, EntryType } from '@/lib/entries';
 import { toUserError } from '@/lib/errors';
 import { CustomRangeSheet } from './CustomRangeSheet';
 import { EntryRow } from './EntryRow';
 
-type Period = 'recent' | 'month' | 'custom';
+const PERIODS = ['recent', 'month'] as const;
 
 interface EntryHistoryProps {
   type: EntryType;
@@ -23,8 +24,7 @@ interface EntryHistoryProps {
 export function EntryHistory({ type, personalCategoryIds, onSelect }: EntryHistoryProps) {
   const { t } = useTranslation();
   const today = todayLocal();
-  const [period, setPeriod] = useState<Period>('recent');
-  const [custom, setCustom] = useState({ from: addDays(today, -30), to: today });
+  const { period, custom, choosePeriod, chooseRange } = usePeriodInUrl(PERIODS);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
 
   const range =
@@ -53,7 +53,7 @@ export function EntryHistory({ type, personalCategoryIds, onSelect }: EntryHisto
         layout="wrap"
         ariaLabel={t('entries.filterPeriod')}
         value={period}
-        onChange={(next) => (next === 'custom' ? setShowRangeSheet(true) : setPeriod(next))}
+        onChange={(next) => (next === 'custom' ? setShowRangeSheet(true) : choosePeriod(next))}
         choices={[
           { value: 'recent', label: t('entries.recentDays') },
           { value: 'month', label: t('entries.periodThisMonth') },
@@ -62,31 +62,29 @@ export function EntryHistory({ type, personalCategoryIds, onSelect }: EntryHisto
       />
       {period === 'custom' && (
         <p className="text-sm text-muted-foreground">
-          {formatDate(custom.from)} – {formatDate(custom.to)}
+          {t('reports.rangeLine', { from: formatDate(custom.from), to: formatDate(custom.to) })}
         </p>
       )}
 
       {isLoading ? (
-        <div className="space-y-2">
-          <SkeletonRow />
-          <SkeletonRow />
-          <SkeletonRow />
-        </div>
+        <SkeletonList />
       ) : isError ? (
         <ErrorState message={t(toUserError(error).messageKey)} onRetry={() => void refetch()} />
       ) : entries.length === 0 ? (
         <EmptyState title={t('entries.noEntries')} />
       ) : (
-        <LedgerList>
-          {entries.map((entry) => (
+        <LongLedgerList
+          key={`${range.from}:${range.to}`}
+          items={entries}
+          renderRow={(entry) => (
             <EntryRow
               key={entry.id}
               entry={entry}
               personalCategoryIds={personalCategoryIds}
               onClick={() => onSelect(entry)}
             />
-          ))}
-        </LedgerList>
+          )}
+        />
       )}
 
       <CustomRangeSheet
@@ -94,10 +92,7 @@ export function EntryHistory({ type, personalCategoryIds, onSelect }: EntryHisto
         onOpenChange={setShowRangeSheet}
         initialFrom={custom.from}
         initialTo={custom.to}
-        onApply={(from, to) => {
-          setCustom({ from, to });
-          setPeriod('custom');
-        }}
+        onApply={chooseRange}
       />
     </section>
   );

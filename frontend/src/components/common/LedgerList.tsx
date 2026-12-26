@@ -31,7 +31,7 @@ export function LedgerRow({ label, hint, amount, tone = 'default', size = 'md' }
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-3.5">
       <div className="min-w-0">
-        <div className="text-sm font-medium text-foreground">{label}</div>
+        <div className="text-sm text-foreground">{label}</div>
         {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
       </div>
       <MoneyText

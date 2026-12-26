@@ -4,7 +4,7 @@ import { WifiOff } from 'lucide-react';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import MoneyText from '@/components/common/MoneyText';
-import { SkeletonBlock } from '@/components/common/SkeletonRow';
+import { SkeletonBlock } from '@/components/common/Skeletons';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants';
 import { useTodayIncome } from '@/hooks/useTodayIncome';

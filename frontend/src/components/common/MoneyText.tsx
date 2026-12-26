@@ -55,23 +55,23 @@ export default function MoneyText({
       case 'sm':
         return {
           wrapper: 'text-sm font-semibold',
-          currency: 'text-xs font-medium mr-1',
+          currency: 'text-xs font-normal mr-1',
         };
       case 'lg':
         return {
           wrapper: 'text-xl font-bold',
-          currency: 'text-[0.7em] font-medium mr-1.5',
+          currency: 'text-[0.7em] font-normal mr-1.5',
         };
       case 'xl':
         return {
           wrapper: 'text-3xl font-bold',
-          currency: 'text-[0.7em] font-medium mr-1.5',
+          currency: 'text-[0.7em] font-normal mr-1.5',
         };
       case 'md':
       default:
         return {
           wrapper: 'text-base font-semibold',
-          currency: 'text-xs font-medium mr-1',
+          currency: 'text-xs font-normal mr-1',
         };
     }
   };

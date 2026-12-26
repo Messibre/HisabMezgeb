@@ -8,7 +8,7 @@ export interface AppHeaderProps {
   title?: string;
   headingTag?: 'h1' | 'h2' | 'span';
   onBack?: () => void;
-  /** Where Back leads, in words. Defaults to "Back". */
+  /** Where Back leads, in words. Defaults to "Back". A page with Back names itself in its content. */
   backLabel?: string;
   rightAction?: React.ReactNode;
   className?: string;
@@ -56,13 +56,9 @@ export default function AppHeader({
 
           <div className="min-w-0 flex-1">
             {title ? (
-              <TitleTag
-                className={`block font-bold text-foreground ${onBack ? 'truncate text-base' : 'text-xl'}`}
-              >
-                {title}
-              </TitleTag>
+              <TitleTag className="block text-xl font-bold text-foreground">{title}</TitleTag>
             ) : (
-              <BrandMark />
+              !onBack && <BrandMark />
             )}
           </div>
 

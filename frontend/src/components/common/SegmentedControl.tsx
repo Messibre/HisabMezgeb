@@ -57,10 +57,10 @@ export default function SegmentedControl({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, i)}
-            className={`min-h-12 flex-auto rounded-md px-2 py-2 text-sm leading-tight transition-colors duration-150 ${
+            className={`min-h-12 flex-auto rounded-md px-2 py-2 text-sm font-semibold leading-tight transition-colors duration-150 ${
               isSelected
-                ? 'bg-card font-bold text-primary shadow-card dark:bg-primary-container dark:text-on-primary-container'
-                : 'font-medium text-on-surface-variant hover:text-foreground'
+                ? 'bg-card text-primary shadow-card dark:bg-primary-container dark:text-on-primary-container'
+                : 'text-on-surface-variant hover:text-foreground'
             }`}
           >
             {opt.label}

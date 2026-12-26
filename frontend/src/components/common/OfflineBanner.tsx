@@ -45,7 +45,7 @@ export function OfflineBanner() {
     <div
       role="status"
       data-testid="offline-banner"
-      className={`flex w-full items-center justify-center gap-2 px-4 py-2 text-center text-sm font-medium ${
+      className={`flex w-full items-center justify-center gap-2 px-4 py-2 text-center text-sm ${
         offline
           ? 'bg-[var(--money-neutral)]/12 text-[var(--money-neutral-strong)]'
           : 'bg-primary/10 text-primary'

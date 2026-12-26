@@ -11,6 +11,8 @@ export interface BottomSheetProps {
   title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
+  /** What the phone's Back button does. Closes the sheet when left out; false keeps it open. */
+  onBack?: () => void | false;
   className?: string;
 }
 
@@ -27,11 +29,12 @@ export default function BottomSheet({
   title,
   description,
   children,
+  onBack,
   className = '',
 }: BottomSheetProps) {
   const { t } = useTranslation();
   const returnFocus = useReturnFocus();
-  useBackCloses(open, () => onOpenChange(false));
+  useBackCloses(open, onBack ?? (() => onOpenChange(false)));
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} repositionInputs={isApple}>
       <Drawer.Portal>

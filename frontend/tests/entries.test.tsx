@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import EntriesPage from '@/pages/entries/EntriesPage';
@@ -346,7 +346,7 @@ describe('EntriesPage', () => {
     renderEntriesPage(['/entries?type=income&date=2026-10-20&edit=inc-9']);
 
     fireEvent.click(await screen.findByRole('button', { name: /Delete/i }));
-    expect(await screen.findByRole('alertdialog')).toHaveTextContent(/700/);
+    expect(await screen.findByRole('dialog', { name: 'Delete Entry?' })).toHaveTextContent(/700/);
     expect(mockApi.delete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
@@ -355,5 +355,56 @@ describe('EntriesPage', () => {
     await waitFor(() =>
       expect(mockApi.patch).toHaveBeenCalledWith('/income/inc-9', { amount: 700, note: '' })
     );
+  });
+
+  it('keeps what was typed when the question before deleting is answered with no', async () => {
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.startsWith('/income') ? [{ id: 'inc-9', date: '2026-10-20', amount: 700 }] : [],
+      })
+    );
+    renderEntriesPage(['/entries?type=income&date=2026-10-20&edit=inc-9']);
+    const sheet = within(await screen.findByRole('dialog'));
+    fireEvent.change(sheet.getByLabelText(/^Amount/i), { target: { value: '750' } });
+    fireEvent.click(sheet.getByRole('button', { name: 'Delete Entry' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(sheet.getByLabelText(/^Amount/i)).toHaveValue('750');
+  });
+
+  it('shows the period from the address and keeps it when the kind of entry changes', async () => {
+    renderEntriesPage(['/entries?type=income&period=custom&from=2026-01-05&to=2026-01-20']);
+    await waitFor(() =>
+      expect(mockApi.get).toHaveBeenCalledWith('/income?from=2026-01-05&to=2026-01-20')
+    );
+    expect(screen.getByRole('radio', { name: 'Custom range' })).toBeChecked();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Expense/i }));
+    await waitFor(() =>
+      expect(mockApi.get).toHaveBeenCalledWith('/expenses?from=2026-01-05&to=2026-01-20')
+    );
+  });
+
+  it('ignores a period in the address that is not one', async () => {
+    renderEntriesPage(['/entries?type=income&period=custom&from=2026-01-20&to=2026-01-05']);
+    expect(await screen.findByRole('radio', { name: 'Last 14 days' })).toBeChecked();
+  });
+
+  it('shows two weeks of entries first and all of them after one tap', async () => {
+    const entries = Array.from({ length: 20 }, (_, i) => ({
+      id: `inc-${i}`,
+      date: addDays(todayLocal(), -i - 2),
+      amount: 100 + i,
+    }));
+    mockApi.get.mockImplementation((url: string) =>
+      Promise.resolve({ data: url.startsWith('/income') ? entries : [] })
+    );
+    renderEntriesPage(['/entries?type=income']);
+
+    const more = await screen.findByRole('button', { name: 'Show all 20' });
+    expect(screen.getAllByRole('button', { name: /Edit/ })).toHaveLength(14);
+    fireEvent.click(more);
+    const rows = screen.getAllByRole('button', { name: /Edit/ });
+    expect(rows).toHaveLength(20);
+    expect(rows[14]).toHaveFocus();
   });
 });

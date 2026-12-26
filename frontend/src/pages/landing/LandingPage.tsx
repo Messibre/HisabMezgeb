@@ -38,7 +38,7 @@ function LanguageLinks({ current }: { current: string }) {
           hrefLang={lang}
           data-lang={lang}
           aria-current={lang === current ? 'page' : undefined}
-          className="flex min-h-12 items-center rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+          className="flex min-h-12 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
         >
           {name}
         </a>
@@ -278,27 +278,10 @@ export default function LandingPage() {
           </dl>
         </section>
 
-        <section
-          aria-labelledby="end"
-          className="mb-10 rounded-xl bg-primary-container px-5 py-8 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-12 lg:py-12"
-        >
-          <h2
-            id="end"
-            className="mb-5 text-2xl font-bold text-on-primary-container lg:mb-0 lg:text-3xl"
-          >
-            {t('landing.end.title')}
-          </h2>
+        <div className="border-t border-border pb-16 pt-10">
           <StartButton language={appLanguage} />
-        </section>
+        </div>
       </main>
-
-      <footer className={wrap}>
-        <p className="border-t border-border py-6 text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{t('brand.name')}</span>
-          {' · '}
-          {t('landing.footer')}
-        </p>
-      </footer>
     </>
   );
 }

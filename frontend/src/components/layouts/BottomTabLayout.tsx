@@ -44,7 +44,7 @@ export default function BottomTabLayout() {
     <div className="relative flex min-h-dvh w-full flex-col bg-background lg:flex-row">
       <aside
         aria-label={t('nav.sidebar')}
-        className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-5 lg:flex"
+        className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-5 lg:flex xl:w-64"
       >
         <BrandMark className="mb-8 px-2" />
 
@@ -54,10 +54,10 @@ export default function BottomTabLayout() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${
+                `flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 ${
                   isActive
-                    ? 'bg-nav-active-bg font-bold text-nav-active-fg'
-                    : 'font-medium text-on-surface-variant hover:bg-muted hover:text-foreground'
+                    ? 'bg-nav-active-bg text-nav-active-fg'
+                    : 'text-on-surface-variant hover:bg-muted hover:text-foreground'
                 }`
               }
             >
@@ -104,9 +104,7 @@ export default function BottomTabLayout() {
                     aria-hidden="true"
                   />
                 </span>
-                <span
-                  className={`max-w-full whitespace-nowrap text-center text-xs leading-tight ${isActive ? 'font-bold' : 'font-medium'}`}
-                >
+                <span className="max-w-full whitespace-nowrap text-center text-xs font-semibold leading-tight">
                   {t(labelKey)}
                 </span>
               </>

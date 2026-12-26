@@ -5,9 +5,9 @@ import { Plus, Search, X } from 'lucide-react';
 import AppHeader from '@/components/common/AppHeader';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
-import FormField from '@/components/common/FormField';
 import { LedgerList } from '@/components/common/LedgerList';
-import SkeletonRow from '@/components/common/SkeletonRow';
+import FormField from '@/components/common/FormField';
+import { SkeletonList } from '@/components/common/Skeletons';
 import TextInput from '@/components/common/TextInput';
 import { Button } from '@/components/ui/button';
 import { buildDebtCustomerDetailPath } from '@/constants';
@@ -64,13 +64,7 @@ export default function DebtsListPage() {
       }
       // Without internet the request waits. Saying "no debts yet" here would be a lie.
       if (fetchStatus === 'paused') return <ErrorState message={t('errors.offline.message')} />;
-      return (
-        <div className="space-y-2">
-          <SkeletonRow />
-          <SkeletonRow />
-          <SkeletonRow />
-        </div>
-      );
+      return <SkeletonList />;
     }
     if (hasNobody) {
       return (
@@ -106,14 +100,18 @@ export default function DebtsListPage() {
 
   return (
     <>
-      <AppHeader title={t('pages.debts')} headingTag={openCustomerId ? 'h2' : 'h1'} />
+      <AppHeader
+        title={t('pages.debts')}
+        className="lg:[&>div]:px-5 xl:[&>div]:px-8"
+        headingTag={openCustomerId ? 'h2' : 'h1'}
+      />
 
-      <div className="mx-auto max-w-xl space-y-6 px-4 pt-2 lg:max-w-none lg:px-8">
+      <div className="mx-auto max-w-xl space-y-6 px-4 pt-2 lg:max-w-none lg:px-5 xl:px-8">
         {!hasNobody && (
           <>
             <div className="space-y-4">
-              <div className="@container rounded-xl border border-border bg-card p-5">
-                <p className="text-sm font-medium text-muted-foreground">{t('money.owedToYou')}</p>
+              <div className="@container">
+                <p className="text-sm text-muted-foreground">{t('money.owedToYou')}</p>
                 <FittedMoney amount={summary?.totalOwedByCustomers ?? null} size="page" />
               </div>
               <Button
@@ -139,7 +137,6 @@ export default function DebtsListPage() {
                   autoComplete="off"
                   value={searchText}
                   onChange={(e) => search(e.target.value)}
-                  placeholder={t('debts.searchPlaceholder')}
                   leadingIcon={<Search className="h-5 w-5" aria-hidden="true" />}
                   trailingElement={
                     searchText && (
@@ -164,20 +161,12 @@ export default function DebtsListPage() {
         )}
 
         <section aria-labelledby="customers-title" className="space-y-3">
-          <div
-            className={
-              hasNobody
-                ? 'sr-only'
-                : 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
-            }
+          <h2
+            id="customers-title"
+            className={hasNobody ? 'sr-only' : 'text-lg font-bold text-foreground'}
           >
-            <h2 id="customers-title" className="text-lg font-bold text-foreground">
-              {t('debts.customers')}
-            </h2>
-            {shown.length > 1 && (
-              <p className="text-sm text-muted-foreground">{t('debts.orderHint')}</p>
-            )}
-          </div>
+            {t('debts.customers')}
+          </h2>
           {list()}
         </section>
       </div>

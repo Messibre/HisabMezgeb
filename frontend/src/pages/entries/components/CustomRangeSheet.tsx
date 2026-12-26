@@ -64,7 +64,7 @@ export function CustomRangeSheet({
           onChange={change(setTo)}
         />
         {error && (
-          <p role="alert" className="text-sm font-medium text-destructive">
+          <p role="alert" className="text-sm font-semibold text-destructive">
             {error}
           </p>
         )}

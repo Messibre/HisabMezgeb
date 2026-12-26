@@ -45,17 +45,6 @@
       "loggedOutOffline": "ካብዚ ስልኪ ወጺእኩም ኣለኹም። ዝመዝገብኩምዎ ኩሉ ተቐሚጡ ኣሎ። ደጊምኩም ንምእታው ኢንተርኔት የድሊ።",
       "passwordChanged": "መሕለፊ ቃልኩም ተቐይሩ። ሕጂ በቲ ሓድሽ መሕለፊ ቃል እተዉ።"
     },
-    "book": {
-      "title": "ናይ ድኳንኩም ናይ መዓልቲ ገንዘብን ዕዳን መዝገብ",
-      "entries": "ናይ መዓልቲ መዓልቲ ኣታዊን ወጻኢን",
-      "entriesHint": "ምሸት ምሸት ሓንሳብ ጽሓፉ።",
-      "debts": "ዕዳታት",
-      "debtsHint": "መን ክንደይ ከም ዝወሰደን ከም ዝኸፈለን።",
-      "reports": "ጸብጻብ",
-      "reportsHint": "ናይ ሰሙንን ወርሕን መጠቃለሊ፣ ንምርኣይን ንምሕታምን።",
-      "safe": "ስልክኹም እንተጠፍአ እውን መዝገብኩም ኣሎ",
-      "safeHint": "ብኻልእ ስልኪ ወይ ኮምፒተር ብቑጽርኹም እተዉ።"
-    },
     "forgotHint": "መሕለፊ ቃልኩም እንተረሲዕኩም፣ ነዚ መተግበሪ ዘጀመረልኩም ሰብ ሕተቱ።"
   },
   "common": {
@@ -76,7 +65,8 @@
     "backOnline": "ኢንተርኔት ተመሊሱ",
     "close": "ዕጸው",
     "edit": "ኣስተኻኽል",
-    "saving": "ይምዝገብ ኣሎ..."
+    "saving": "ይምዝገብ ኣሎ...",
+    "showAll": "ኩሎም {{total}} ኣርኢ"
   },
   "pages": {
     "home": "ቤት",
@@ -89,7 +79,7 @@
   "settings": {
     "language": "ቋንቋ",
     "theme": "ብርሃንን ጸላምን",
-    "themeHelper": "ጸላም ንምሸት ንዓይኒ ይቐልል። \"ባዕሉ\" ናይ ስልክኹም ወይ ኮምፒተርኩም ምርጫ ይኽተል።",
+    "themeHelper": "\"ባዕሉ\" ናይ ስልክኹም ወይ ኮምፒተርኩም ምርጫ ይኽተል።",
     "themeLight": "ብርሃን",
     "themeDark": "ጸላም",
     "themeSystem": "ባዕሉ",
@@ -97,7 +87,7 @@
     "calendar": "ዓውደ ኣዋርሕ",
     "calendarEthiopian": "ናይ ኢትዮጵያ",
     "calendarGregorian": "ናይ ፈረንጂ",
-    "calendarHelper": "ዕለታት በዚ ኣቆጻጽራ ይርኣዩ። ዝመዝገብኩምዎ ኣይቅየርን።",
+    "calendarHelper": "ዝመዝገብኩምዎ ኣይቅየርን።",
     "accountTitle": "ኣካውንትኩም",
     "shopName": "ስም ድኳን",
     "changePassword": "መሕለፊ ቃል ቀይሩ",
@@ -110,8 +100,6 @@
     "passwordUnsure": "ርክብ ተቋሪጹ፣ ምቕያሩ ኣይተረጋገጸን። ደጊምኩም ፈትኑ። ናይ ሕጂ እንተዘይሰሪሑ፣ ወጺእኩም በቲ ሓድሽ እተዉ።",
     "passwordOffline": "ኢንተርኔት የለን። መሕለፊ ቃል ንምቕያር ኢንተርኔት የድሊ።",
     "displayTitle": "ቋንቋን መልክዕን",
-    "appliesAtOnce": "ዝመረጽኩምዎ ብኡንብኡ ይሰርሕ።",
-    "languageHelper": "ኩሉ ጽሑፍ በዚ ቋንቋ ይርአ።",
     "calendarExample": "ሎሚ፦ {{date}}",
     "logoutTitle": "ክትወጹ ትደልዩ ዲኹም?",
     "logoutPhone": "ደጊምኩም እትኣትዉሉ ቁጽሪ ስልኪ",
@@ -206,8 +194,6 @@
     }
   },
   "home": {
-    "greetingWithShop": "ሰላም፣ {{name}}",
-    "greetingDefault": "ሰላም",
     "todayIncomeNotEntered": "ናይ ሎሚ ኣታዊ ገና ኣይተመዝገበን።",
     "addTodayIncome": "ናይ ሎሚ ኣታዊ መዝግብ",
     "todayIncome": "ናይ ሎሚ ኣታዊ",
@@ -218,10 +204,7 @@
     "openDebts": "መን ክንደይ ከም ዘለዎ ኣርኢ",
     "nobodyOwes": "ሕጂ ዕዳ ዘለዎ ዓሚል የለን።",
     "thisWeek": "ኣብዚ ሰሙን",
-    "weekSince": "ካብ {{date}} ክሳብ ሎሚ",
-    "weekStartsToday": "ሓድሽ ሰሙን ሎሚ ጀሚሩ።",
     "weekEmpty": "ኣብዚ ሰሙን ኣታዊ ወይ ወጻኢ ገና ኣይተመዝገበን።",
-    "weekEmptyHint": "ክትምዝግቡ ከለኹም ድምር ናይቲ ሰሙን ኣብዚ ይርአ።",
     "income": "ኣታዊ",
     "familyExpenses": "ናይ ውልቅን ስድራን ወጻኢ",
     "openReport": "ምሉእ ጸብጻብ ኣርኢ",
@@ -264,7 +247,6 @@
     "errorFutureDate": "ናይ መጻኢ ዕለት ክኸውን ኣይኽእልን",
     "typeLabel": "ዓይነት ዝምዝገብ",
     "incomeAmountHelperOther": "ኣብዚ መዓልቲ ዝተቐበልካዮ ጠቕላላ ጥረ ገንዘብ፡ መሸጣን ናይ ዓማዊል ክፍሊትን ሓቢሩ።",
-    "duplicateHint": "ጌጋ እንተሃልዩ ጥራይ ኣስተኻኽልዎ።",
     "recentDays": "ዝሓለፉ 14 መዓልታት",
     "fixedFieldsHint": "ዕለቱ ወይ ምድቡ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ።",
     "fixedDateHint": "ዕለቱ ጌጋ እንተኾይኑ፣ ነዚ ሰሪዝኩም ደጊምኩም መዝግቡ።",
@@ -275,7 +257,6 @@
     "changeRecorded": "ነቲ ዝተመዝገበ ኣስተኻኽል"
   },
   "debts": {
-    "searchPlaceholder": "ስም ወይ ተሌፎን",
     "clearSearch": "ድለይት ኣጽርይ",
     "settled": "ተኸፊሉ",
     "noCustomers": "ክሳብ ሕጂ ዝተመዝገበ ዕዳ የለን",
@@ -286,7 +267,6 @@
     "noteLabel": "መተሓሳሰቢ",
     "notePlaceholder": "ንኣብነት ቁጽሪ ተሌፎን ወይ ሰፈር",
     "nameRequired": "ስም ዓሚል የድሊ",
-    "ledgerTitle": "ሒሳብ ዓሚል",
     "allPaid": "ሙሉእ ብሙሉእ ተኸፊሉ",
     "addBorrow": "ሓድሽ ዕዳ መዝግብ",
     "addPayment": "ክፍሊት መዝግብ",
@@ -312,9 +292,7 @@
     "itemsRequired": "እንታይ ከም ዝወሰዱ ጽሓፉ",
     "selectCustomer": "ካብቲ ዝርዝር ዓሚል ምረጹ",
     "addDebtHere": "ዕዳ ወስኽ",
-    "searchLabel": "ዓሚል ድለ",
     "customers": "ዓማዊል",
-    "orderHint": "ብዙሕ ዕዳ ዘለዎ ኣብ ላዕሊ እዩ",
     "noCustomersHint": "ሓደ ሰብ ብዱቤ ክወስድ ከሎ ኣብዚ መዝግቡዎ። መን ክንደይ ዕዳ ከም ዘለዎ ክትርእዩ ኢኹም።",
     "matchHint": "ካብዚኦም ሓደ እንተኾይኑ ምረጹዎ",
     "choose": "ምረጽ",
@@ -340,8 +318,8 @@
     "deleteFailed": "ኣይተሰረዘን።",
     "noteUnread": "እቲ ናይ ቀደም መተሓሳሰቢ ኣይተረኽበን። ሓድሽ እንተጽሒፍኩም ንናይ ቀደም ክትክኦ እዩ።",
     "deleteCustomerOwesMessage": "እዚ ዕዳ ገና ኣይተኸፍለን። እንተሰሪዝኩምዎ ስሙ፣ ታሪኹን እዚ ገንዘብን ካብቲ ዝርዝር ክጠፍኡ እዮም።",
-    "selectCustomerHint": "ዝወሰዱዎ፣ ዝኸፈሉዎን ዝተረፈ ዕዳን ኣብዚ ክርአ እዩ።",
-    "deleteOffline": "ኢንተርኔት የለን። ሕጂ ምስራዝ ኣይከኣልን።"
+    "deleteOffline": "ኢንተርኔት የለን። ሕጂ ምስራዝ ኣይከኣልን።",
+    "searchLabel": "ብስም ወይ ብተሌፎን ድለ"
   },
   "reports": {
     "title": "ጸብጻባት",
@@ -364,7 +342,6 @@
     "repaid": "ኣብዚ እዋን ዝኸፈልዎ",
     "export": "ጸብጻብ ኣውርድ",
     "noData": "ኣብዚ እዋን ዝተመዝገበ ነገር የለን።",
-    "noDataDescription": "ኣታዊ ወይ ወጻኢ መዝግቡ፣ ወይ ኣብ ላዕሊ ካልእ ግዜ ምረጹ።",
     "period": "ግዜ ጸብጻብ",
     "rangeLine": "ካብ {{from}} ክሳብ {{to}}",
     "changeDates": "ዕለታት ቀይር",
@@ -500,10 +477,6 @@
       "calendarQ": "ዕለትን ቋንቋን ከ?",
       "calendarA": "ናይ ኢትዮጵያ ዓውደ ኣዋርሕ። ትግርኛ፣ ኣምሓርኛን እንግሊዝኛን።"
     },
-    "end": {
-      "title": "ናይ ሎሚ ሒሳብ ሎሚ ምሸት ጽሓፉ"
-    },
-    "footer": "ንናእሽቱ ድኳናት ዝተሰርሐ ናይ ሒሳብ መዝገብ።",
     "notFound": {
       "start": "ናብ መጀመርታ ገጽ",
       "book": "መዝገበይ ክፈት"
